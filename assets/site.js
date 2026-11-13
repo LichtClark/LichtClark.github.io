@@ -18,6 +18,7 @@
         ['filme',  'https://filme.clarkie.de/',  '🎬',       'Filme',            'Empfehlungen'],
         ['system', 'https://webrtc.clarkie.de/', '🖥️', 'System-Info',      'Browser-Analyse'],
         ['linux',  'https://linux.clarkie.de/',  '🐧',       'BrowserLinux',     'Linux im Browser-Tab'],
+        ['ki',     'https://clarkie.de/ki/',     '🧠',       'KI im Tab',        'Sprachmodell im Browser'],
         ['split',  'https://split.clarkie.de/',  '💸',       'Expense Splitter', 'split.clarkie.de'],
         ['code',   'https://github.com/LichtClark/LichtClark.github.io', '📦', 'Quellcode', 'GitHub']
     ];
