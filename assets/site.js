@@ -14,12 +14,15 @@
     /* Ziele sind die Subdomains; der aktuelle Bereich (body data-section)
        wird markiert. Die Startseite hat zusätzlich ihr Klapp-Menü.         */
     var NAV = [
+        /* 22.11.2026 sortiert: Start + Projekte oben, danach alphabetisch, Quellcode zuletzt */
         ['start',  'https://clarkie.de/',        '🏠',       'Start',            'Startseite'],
-        ['filme',  'https://filme.clarkie.de/',  '🎬',       'Filme',            'Empfehlungen'],
-        ['system', 'https://webrtc.clarkie.de/', '🖥️', 'System-Info',      'Browser-Analyse'],
+        ['projekte', 'https://clarkie.de/projekte/', '<b class="ico-txt">~/</b>', 'Projekte', 'Alles nach Themen'],
         ['linux',  'https://linux.clarkie.de/',  '🐧',       'BrowserLinux',     'Linux im Browser-Tab'],
-        ['ki',     'https://clarkie.de/ki/',     '🧠',       'KI im Tab',        'Sprachmodell im Browser'],
         ['split',  'https://split.clarkie.de/',  '💸',       'Expense Splitter', 'split.clarkie.de'],
+        ['filme',  'https://filme.clarkie.de/',  '🎬',       'Filme',            'Empfehlungen'],
+        ['git',    'https://git.clarkie.de/explore/repos', '<b class="ico-txt">git</b>', 'Git-Plattform', 'Öffentliche Projekte'],
+        ['ki',     'https://clarkie.de/ki/',     '🧠',       'KI im Tab',        'Sprachmodell im Browser'],
+        ['system', 'https://webrtc.clarkie.de/', '🖥️', 'System-Info',      'Browser-Analyse'],
         ['code',   'https://github.com/LichtClark/LichtClark.github.io', '📦', 'Quellcode', 'GitHub']
     ];
     (function buildDrawer() {

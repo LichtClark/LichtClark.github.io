@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Clarkie.de</title>
 <link rel="icon" href="favicon.gif">
-<link rel="stylesheet" href="assets/style.css?v=20261113a">
+<link rel="stylesheet" href="assets/style.css?v=20261122b">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://auth.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
 </head>
@@ -25,20 +25,23 @@
             <div class="sub">Persönliche Seite · Statisch · Ohne Tracking</div>
         </div>
 
+        <!-- Hauptmenü (22.11.2026 erweitert + sortiert): Gruppen, darin alphabetisch. Nur öffentliche Ziele. -->
         <nav class="home-menu collapsed" id="homeMenu" aria-label="Hauptmenü">
-            <a class="link-row" href="https://filme.clarkie.de/">
-                <span class="link-ico">🎬</span>
+            <a class="link-row" href="https://clarkie.de/projekte/">
+                <span class="link-ico"><b class="ico-txt">~/</b></span>
                 <span class="link-mid">
-                    <span class="link-title">Filme</span>
-                    <span class="link-meta">Bewertete Thriller-Empfehlungen</span>
+                    <span class="link-title">Projekte</span>
+                    <span class="link-meta">Alles, woran ich baue · nach Themen</span>
                 </span>
-                <span class="link-tag">Liste</span>
+                <span class="link-tag">Übersicht</span>
             </a>
-            <a class="link-row" href="https://webrtc.clarkie.de/">
-                <span class="link-ico">🖥️</span>
+
+            <div class="menu-gruppe">Im Browser</div>
+            <a class="link-row" href="https://linux.clarkie.de/">
+                <span class="link-ico">🐧</span>
                 <span class="link-mid">
-                    <span class="link-title">System-Info</span>
-                    <span class="link-meta">Was dein Browser über dich verrät</span>
+                    <span class="link-title">BrowserLinux</span>
+                    <span class="link-meta">Ein ganzer Linux-PC im Browser-Tab · v86 + WebAssembly</span>
                 </span>
                 <span class="link-tag">Live</span>
             </a>
@@ -48,15 +51,7 @@
                     <span class="link-title">Expense Splitter</span>
                     <span class="link-meta">Gruppenausgaben cent-genau aufteilen</span>
                 </span>
-                <span class="link-tag">Projekt</span>
-            </a>
-            <a class="link-row" href="https://linux.clarkie.de/">
-                <span class="link-ico">🐧</span>
-                <span class="link-mid">
-                    <span class="link-title">BrowserLinux</span>
-                    <span class="link-meta">Ein ganzer Linux-PC im Browser-Tab · v86 + WebAssembly</span>
-                </span>
-                <span class="link-tag">Projekt</span>
+                <span class="link-tag">Live</span>
             </a>
             <a class="link-row" href="https://clarkie.de/ki/">
                 <span class="link-ico">🧠</span>
@@ -64,7 +59,59 @@
                     <span class="link-title">KI im Tab</span>
                     <span class="link-meta">Sprachmodelle laufen komplett in deinem Browser · WebGPU</span>
                 </span>
-                <span class="link-tag">Projekt</span>
+                <span class="link-tag">Live</span>
+            </a>
+            <a class="link-row" href="https://webrtc.clarkie.de/">
+                <span class="link-ico">🖥️</span>
+                <span class="link-mid">
+                    <span class="link-title">System-Info</span>
+                    <span class="link-meta">Was dein Browser über dich verrät</span>
+                </span>
+                <span class="link-tag">Live</span>
+            </a>
+
+            <div class="menu-gruppe">Code &amp; Downloads</div>
+            <a class="link-row" href="https://git.clarkie.de/dasho/dateifreigabe" rel="noopener">
+                <span class="link-ico"><b class="ico-txt">zip</b></span>
+                <span class="link-mid">
+                    <span class="link-title">Dateifreigabe</span>
+                    <span class="link-meta">Ordner ohne Anmeldung freigeben · ZIP-Streaming, fortsetzbar</span>
+                </span>
+                <span class="link-tag">Repo</span>
+            </a>
+            <a class="link-row" href="https://git.clarkie.de/explore/repos" rel="noopener">
+                <span class="link-ico"><b class="ico-txt">git</b></span>
+                <span class="link-mid">
+                    <span class="link-title">Git-Plattform</span>
+                    <span class="link-meta">Alle öffentlichen Projekte samt Downloads</span>
+                </span>
+                <span class="link-tag">Öffnen</span>
+            </a>
+            <a class="link-row" href="https://git.clarkie.de/dasho/pnetlab-konsole" rel="noopener">
+                <span class="link-ico"><b class="ico-txt">&gt;_</b></span>
+                <span class="link-mid">
+                    <span class="link-title">PNETLab-Konsole</span>
+                    <span class="link-meta">Ein Klick aufs Gerät öffnet Telnet/SSH oder RDP · Windows + Linux</span>
+                </span>
+                <span class="link-tag">Repo</span>
+            </a>
+            <a class="link-row" href="https://git.clarkie.de/dasho/ramlaufwerk" rel="noopener">
+                <span class="link-ico"><b class="ico-txt">ram</b></span>
+                <span class="link-mid">
+                    <span class="link-title">RamLaufwerk</span>
+                    <span class="link-meta">Arbeitsspeicher als schnelles Laufwerk · Windows-Tray-App</span>
+                </span>
+                <span class="link-tag">Repo</span>
+            </a>
+
+            <div class="menu-gruppe">Sonstiges</div>
+            <a class="link-row" href="https://filme.clarkie.de/">
+                <span class="link-ico">🎬</span>
+                <span class="link-mid">
+                    <span class="link-title">Filme</span>
+                    <span class="link-meta">Bewertete Thriller-Empfehlungen</span>
+                </span>
+                <span class="link-tag">Liste</span>
             </a>
             <a class="link-row" href="https://github.com/LichtClark/LichtClark.github.io" rel="noopener">
                 <span class="link-ico">📦</span>
@@ -87,7 +134,7 @@
 </div>
 
 <script src="assets/bg.js?v=20260824a"></script>
-<script src="assets/site.js?v=20261113a"></script>
+<script src="assets/site.js?v=20261122b"></script>
 <script>
 (function () {
     /* Mittiges Menü: startet eingeklappt, Klick auf den Titel klappt es auf */

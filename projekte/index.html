@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex, nofollow">
+<title>Projekte · Clarkie.de</title>
+<link rel="icon" href="../favicon.gif">
+<link rel="stylesheet" href="../assets/style.css?v=20261122b">
+<!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
+<script src="https://auth.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
+</head>
+<body data-section="projekte" data-root="../">
+<!-- Projektübersicht. Neuer Eintrag: eine .pj-row im passenden Kapitel kopieren (data-st und .pj-st:
+     live | code | proto | lokal; nur öffentliche Ziele als <a>, sonst <div> ohne Link-Kasten).
+     Zahlen (Masthead, Kacheln, Kapitel) zaehlt das Skript unten selbst. Nur oeffentliche Ziele verlinken. -->
+<div class="wrap wrap-wide">
+
+    <div class="masthead">
+        <h1><a href="https://clarkie.de/">CLARKIE.DE</a></h1>
+        <div class="sub">
+            <span class="badge on">PROJEKTE</span>
+            <span><span data-zahl="gesamt">40</span> Einträge · Stand 22.11.2026</span>
+        </div>
+    </div>
+
+    <div class="stats pj-stats">
+        <div class="stat"><div class="stat-label">Projekte</div><div class="stat-value" data-zahl="gesamt">40</div></div>
+        <div class="stat"><div class="stat-label">Anklickbar</div><div class="stat-value" data-zahl="link">9</div></div>
+        <div class="stat"><div class="stat-label">Code offen</div><div class="stat-value" data-zahl="code">3</div></div>
+    </div>
+
+    <!-- Inhaltsverzeichnis: Kapitel wie in einer man-Page, Legende, Filter -->
+    <div class="card">
+        <div class="card-h"><span class="pj-cmd"><b>$</b> ls ~/projekte</span><span class="link-tag">7 Kapitel</span></div>
+        <div class="card-body">
+            <p>Woran ich baue und gebaut habe: Apps, Werkzeuge, Netzwerk-Kram aus der CCNP-Vorbereitung, Musik,
+            ein eigenes Betriebssystem und das Homelab, auf dem diese Seite läuft. Was öffentlich ist, lässt sich
+            anklicken – der Rest lebt auf meinen Rechnern.</p>
+
+            <nav class="pj-index" aria-label="Kapitel">
+                <a href="#browser"><span class="pj-nr">01</span><span class="pj-dir">im-browser/</span><span class="pj-dots"></span><span class="pj-n" data-fuer="browser">5</span></a>
+                <a href="#programme"><span class="pj-nr">02</span><span class="pj-dir">programme/</span><span class="pj-dots"></span><span class="pj-n" data-fuer="programme">5</span></a>
+                <a href="#werkzeuge"><span class="pj-nr">03</span><span class="pj-dir">werkzeuge/</span><span class="pj-dots"></span><span class="pj-n" data-fuer="werkzeuge">6</span></a>
+                <a href="#netzwerk"><span class="pj-nr">04</span><span class="pj-dir">netzwerk/</span><span class="pj-dots"></span><span class="pj-n" data-fuer="netzwerk">8</span></a>
+                <a href="#klang"><span class="pj-nr">05</span><span class="pj-dir">klang/</span><span class="pj-dots"></span><span class="pj-n" data-fuer="klang">7</span></a>
+                <a href="#eigenbau"><span class="pj-nr">06</span><span class="pj-dir">eigenbau/</span><span class="pj-dots"></span><span class="pj-n" data-fuer="eigenbau">5</span></a>
+                <a href="#homelab"><span class="pj-nr">07</span><span class="pj-dir">homelab/</span><span class="pj-dots"></span><span class="pj-n" data-fuer="homelab">4</span></a>
+            </nav>
+
+            <div class="pj-legende">
+                <span><b class="pj-st live">live</b> öffentlich in Betrieb</span>
+                <span><b class="pj-st code">code</b> Quellcode offen</span>
+                <span><b class="pj-st proto">proto</b> Prototyp</span>
+                <span><b class="pj-st lokal">lokal</b> nicht veröffentlicht</span>
+            </div>
+
+            <!-- Filter: nur mit JavaScript sichtbar, ohne JS ist die Seite vollständig -->
+            <div class="pj-filter" id="pjFilter" hidden>
+                <label class="pj-grep">
+                    <span aria-hidden="true">grep</span>
+                    <input type="search" id="pjSuche" placeholder="z. B. go, musik, cisco" aria-label="Projekte durchsuchen" autocomplete="off" spellcheck="false">
+                </label>
+                <div class="pj-knoepfe" role="group" aria-label="Nach Status filtern">
+                    <button class="btn btn-sm" type="button" data-st="" aria-pressed="true">alle</button>
+                    <button class="btn btn-sm" type="button" data-st="live" aria-pressed="false">live</button>
+                    <button class="btn btn-sm" type="button" data-st="code" aria-pressed="false">code</button>
+                    <button class="btn btn-sm" type="button" data-st="proto" aria-pressed="false">proto</button>
+                    <button class="btn btn-sm" type="button" data-st="lokal" aria-pressed="false">lokal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="empty card" id="pjLeer" role="status" hidden>grep: keine Treffer</div>
+
+    <!-- 01 · Im Browser -->
+    <section class="card pj-kapitel" id="browser" aria-labelledby="h-browser">
+        <div class="card-h"><h2 id="h-browser">01 · Im Browser</h2><span class="link-tag" data-anzahl="5">5</span></div>
+        <p class="pj-intro">Läuft öffentlich – anklicken und ausprobieren, ohne Installation.</p>
+        <div class="pj-list">
+            <a class="pj-row" href="https://clarkie.de/ki/" data-st="live">
+                <b class="pj-st live">live</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">KI im Tab</span><span class="pj-tech">WebGPU</span><span class="pj-tech">WebLLM</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"><span class="link-tag">Öffnen</span></span>
+                    </span>
+                    <span class="link-meta">Sprachmodelle rechnen per WebGPU auf deinem Gerät – keine Eingabe verlässt den Tab.</span>
+                </span>
+            </a>
+            <a class="pj-row" href="https://linux.clarkie.de/" data-st="live">
+                <b class="pj-st live">live</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">BrowserLinux</span><span class="pj-tech">v86</span><span class="pj-tech">WebAssembly</span>
+                        <span class="pj-when">2026-10</span>
+                        <span class="pj-ziel"><span class="link-tag">Öffnen</span></span>
+                    </span>
+                    <span class="link-meta">Ein ganzer x86-PC im Browser-Tab: echtes Linux mit Paketverwaltung, Netzwerk und bleibender Festplatte.</span>
+                </span>
+            </a>
+            <a class="pj-row" href="https://split.clarkie.de/" rel="noopener" data-st="live">
+                <b class="pj-st live">live</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Expense Splitter</span><span class="pj-tech">PWA</span><span class="pj-tech">OCR</span>
+                        <span class="pj-when">v50 · 2026-10</span>
+                        <span class="pj-ziel"><span class="link-tag">Öffnen</span></span>
+                    </span>
+                    <span class="link-meta">Gruppenausgaben fair aufteilen – mit Beleg-Erkennung per Foto und Gruppen über mehrere Geräte hinweg.</span>
+                </span>
+            </a>
+            <a class="pj-row" href="https://webrtc.clarkie.de/" data-st="live">
+                <b class="pj-st live">live</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">System-Info</span><span class="pj-tech">JavaScript</span><span class="pj-tech">WebRTC</span>
+                        <span class="pj-when">2026-10</span>
+                        <span class="pj-ziel"><span class="link-tag">Öffnen</span></span>
+                    </span>
+                    <span class="link-meta">Zeigt, was ein Browser über Gerät und Verbindung preisgibt – erst nach Einwilligung, ausgewertet nur im Browser.</span>
+                </span>
+            </a>
+            <a class="pj-row" href="https://filme.clarkie.de/" data-st="live">
+                <b class="pj-st live">live</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Filme</span><span class="pj-tech">HTML</span>
+                        <span class="pj-when">2026-10</span>
+                        <span class="pj-ziel"><span class="link-tag">Öffnen</span></span>
+                    </span>
+                    <span class="link-meta">Persönliche Filmempfehlungen, bewertet nach Härte und Action.</span>
+                </span>
+            </a>
+        </div>
+    </section>
+
+    <!-- 02 · Programme -->
+    <section class="card pj-kapitel" id="programme" aria-labelledby="h-programme">
+        <div class="card-h"><h2 id="h-programme">02 · Programme</h2><span class="link-tag" data-anzahl="5">5</span></div>
+        <p class="pj-intro">Desktop- und Handy-Apps für Windows, Linux und Android. Downloads liegen bei den Repos.</p>
+        <div class="pj-list">
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Weltempfänger</span><span class="pj-tech">Python</span><span class="pj-tech">FastAPI</span>
+                        <span class="pj-when">v1.3 · 2026-10</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Musikspieler für Windows und Linux: Internetradio aus aller Welt, Online-Musikquellen und die eigene Sammlung in einem – mit Kassetten statt Playlists.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Weltempfänger für Android</span><span class="pj-tech">Kotlin</span><span class="pj-tech">Compose</span>
+                        <span class="pj-when">v1.2 · 2026-10</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Die Handy-Fassung: offline per Smartdownload, Radio aus aller Welt, Equalizer, Android Auto und Abgleich mit dem PC per QR-Code.</span>
+                </span>
+            </div>
+            <a class="pj-row" href="https://git.clarkie.de/dasho/ramlaufwerk" rel="noopener" data-st="code">
+                <b class="pj-st code">code</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">RamLaufwerk</span><span class="pj-tech">C#</span><span class="pj-tech">WinFsp</span>
+                        <span class="pj-when">v1.0.0 · 2026-11</span>
+                        <span class="pj-ziel"><span class="link-tag">Repo</span></span>
+                    </span>
+                    <span class="link-meta">Tray-App für Windows, die einen Teil des Arbeitsspeichers als schnelles Laufwerk bereitstellt.</span>
+                </span>
+            </a>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Nachrüster</span><span class="pj-tech">C#</span><span class="pj-tech">.NET</span>
+                        <span class="pj-when">v1.4.0 · 2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Eine EXE für das, was Windows fehlt: Ton auf mehreren Geräten zugleich, Mikrofone mischen, USB sicher auswerfen samt Blockierer-Suche.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">PowerPilot</span><span class="pj-tech">C#</span><span class="pj-tech">.NET</span>
+                        <span class="pj-when">v1.0.0 · 2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Tray-App, die den Energieplan je nach Last selbst umschaltet – Höchstleistung, Ausbalanciert, Sparen. Steckt inzwischen auch im Nachrüster.</span>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 03 · Werkzeuge -->
+    <section class="card pj-kapitel" id="werkzeuge" aria-labelledby="h-werkzeuge">
+        <div class="card-h"><h2 id="h-werkzeuge">03 · Werkzeuge</h2><span class="link-tag" data-anzahl="6">6</span></div>
+        <p class="pj-intro">Kleine Helfer für den Alltag am Rechner.</p>
+        <div class="pj-list">
+            <a class="pj-row" href="https://git.clarkie.de/dasho/dateifreigabe" rel="noopener" data-st="code">
+                <b class="pj-st code">code</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Dateifreigabe</span><span class="pj-tech">Python</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"><span class="link-tag">Repo</span></span>
+                    </span>
+                    <span class="link-meta">Ordner ohne Anmeldung zum Herunterladen freigeben – im Heimnetz oder per Schnelltunnel, mit ZIP-Streaming und fortsetzbaren Downloads.</span>
+                </span>
+            </a>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">StickRetter</span><span class="pj-tech">Go</span>
+                        <span class="pj-when">v2.0.0 · 2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Rettet Daten von USB-Sticks mit CRC- und Lesefehlern und repariert sie, soweit Software das kann – für Windows und Linux, Oberfläche im Browser.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Agent Chat</span><span class="pj-tech">Go</span><span class="pj-tech">Ollama</span>
+                        <span class="pj-when">v1.5.12 · 2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Lokaler Coding-Agent als eigene Desktop-App: Ollama und Cline ohne Browser, mit Live-Agenten und Auto-Modus.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Fire TV als zweiter Monitor</span><span class="pj-tech">Sunshine</span><span class="pj-tech">Moonlight</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Ein Fire TV Cube wird zum zweiten Bildschirm neben dem PC, gestreamt über einen virtuellen Monitor.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">proj + KI-Zentrale</span><span class="pj-tech">Python</span><span class="pj-tech">PowerShell</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Eine Kommandozeile, die alle eigenen Projekte startet, stoppt und ihren Status zeigt – dazu ein Steuerpult für die lokalen KI-Apps.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">DomainCheck</span><span class="pj-tech">Python</span><span class="pj-tech">RDAP</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Prüft eine Wortliste auf freie Domains und zeigt Preis und Premium-Status.</span>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 04 · Netzwerk & CCNP -->
+    <section class="card pj-kapitel" id="netzwerk" aria-labelledby="h-netzwerk">
+        <div class="card-h"><h2 id="h-netzwerk">04 · Netzwerk &amp; CCNP</h2><span class="link-tag" data-anzahl="8">8</span></div>
+        <p class="pj-intro">Aus der Vorbereitung auf die Cisco-Prüfungen: Werkzeuge, Labor, Nachschlagewerke.</p>
+        <div class="pj-list">
+            <a class="pj-row" href="https://git.clarkie.de/dasho/pnetlab-konsole" rel="noopener" data-st="code">
+                <b class="pj-st code">code</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">PNETLab-Konsole</span><span class="pj-tech">JavaScript</span><span class="pj-tech">PowerShell</span>
+                        <span class="pj-when">v1.4.2 · 2026-11</span>
+                        <span class="pj-ziel"><span class="link-tag">Repo</span></span>
+                    </span>
+                    <span class="link-meta">Ein Klick auf ein Gerät in PNETLab oder EVE-NG öffnet Tabby – Telnet/SSH, geteilt nach Gerätetyp – oder RDP mit Zwischenablage.</span>
+                </span>
+            </a>
+            <div class="pj-row" data-st="proto">
+                <b class="pj-st proto">proto</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">CiscoOps</span><span class="pj-tech">Python</span><span class="pj-tech">React</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Stellwerk für den Netzbetrieb: erkennt Störungen in Cisco-Netzen, belegt die Ursache und korrigiert erst nach Freigabe – mit Backup, Probelauf und Rollback. Noch nicht an echten Geräten erprobt.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Netzkoffer</span><span class="pj-tech">Go</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Netzwerk-Werkzeuge in einem Programm: Ping, Traceroute, mtr, DNS, WLAN-Analyse, Zertifikate und Speedtest.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">NetDoktor</span><span class="pj-tech">PowerShell</span>
+                        <span class="pj-when">v1.0.1 · 2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Spürt kurze Netzwerkaussetzer unter Windows auf, erklärt sie im Klartext und behebt sie auf Wunsch – rückgängig machbar.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">PNETLab-Lernlabor</span><span class="pj-tech">PNETLab</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Virtuelles Netzwerklabor zur CCNP-Vorbereitung mit über 120 Übungslabs und eigenen Linux- und WLAN-Knoten.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">BrowserLab</span><span class="pj-tech">JavaScript</span>
+                        <span class="pj-when">2026-09</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Netzwerksimulator im Browser, der CCNA/CCNP-Übungslabs mit nachgebauter IOS-Kommandozeile abspielt.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">IOS Prompt-Atlas</span><span class="pj-tech">HTML</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Nachschlagewerk aller IOS-Konfigurationsmodi: Prompt, Weg hinein und hinaus, typische Befehle – sortiert nach ENARSI-Themen.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">CCNP-Netzplan</span><span class="pj-tech">Python</span><span class="pj-tech">SVG</span>
+                        <span class="pj-when">2026-10</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Erzeugt den Netzplan eines Multi-Site-Labs als SVG, HTML und Kabelliste – samt Prüfprotokoll.</span>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 05 · Musik & Klang -->
+    <section class="card pj-kapitel" id="klang" aria-labelledby="h-klang">
+        <div class="card-h"><h2 id="h-klang">05 · Musik &amp; Klang</h2><span class="link-tag" data-anzahl="7">7</span></div>
+        <p class="pj-intro">Auflegen, sichtbar machen, mitsingen.</p>
+        <div class="pj-list">
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Mischwerk</span><span class="pj-tech">Python</span><span class="pj-tech">FastAPI</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Automatischer 4-Spur-DJ: beatgenaue, harmonische Übergänge, Gesang und Musik getrennt, Effekte im Takt und eine Sample-Werkstatt.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Klangmandala</span><span class="pj-tech">Electron</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Visualizer für den PC-Ton: 50 Programme aus 18 Motiven nach Naturvorbildern – Kaustik, Blüten, Polarlicht, Rosenfenster.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Karaoke Maker</span><span class="pj-tech">Python</span><span class="pj-tech">Whisper</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Trennt die Stimme per KI vom Lied und zeigt den Text Wort für Wort zum Mitsingen – mit Wertung und Party-Modus.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Playlist-Lader</span><span class="pj-tech">Python</span>
+                        <span class="pj-when">v1.0 · 2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Legt zu jedem Lied einer Playlist eine Instrumental- und eine Gesangsfassung an, mit BPM in den Tags.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">AutoBeat</span><span class="pj-tech">Python</span>
+                        <span class="pj-when">2026-08</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Auto-DJ als Web-App mit KI-erzeugten Tracks und eigenem Synthesizer-Modus.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">DNB Forge</span><span class="pj-tech">Strudel</span>
+                        <span class="pj-when">2026-07</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Remix-Baukasten für Strudel: Drum and Bass, Psytrance und Phonk per Klick – mit Reglern, Zufalls-Remix und Live-Coder.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">EDM-Playlist</span><span class="pj-tech">Python</span>
+                        <span class="pj-when">2026-10</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Erkennt EDM in der eigenen Musiksammlung und baut daraus Playlists.</span>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 06 · Eigenbau & Experimente -->
+    <section class="card pj-kapitel" id="eigenbau" aria-labelledby="h-eigenbau">
+        <div class="card-h"><h2 id="h-eigenbau">06 · Eigenbau &amp; Experimente</h2><span class="link-tag" data-anzahl="5">5</span></div>
+        <p class="pj-intro">Eigenes Betriebssystem, Robotik und andere Basteleien, bei denen der Weg das Ziel war.</p>
+        <div class="pj-list">
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">ClarkieOS</span><span class="pj-tech">NASM</span><span class="pj-tech">x86</span>
+                        <span class="pj-when">v2.0 · 2026-08</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Komplett eigenes Betriebssystem in Assembly: Bootloader, Kernel, Treiber und ein TCP/IP-Stack mit echter Internetverbindung.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">clarkie OS</span><span class="pj-tech">Linux Mint</span><span class="pj-tech">Bash</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Linux Mint umgebaut zum eigenen System: ein Design vom Bootbild bis zu den Symbolen, mit einem Befehl aus frischem Mint wiederherstellbar – samt Dotfiles für den Umzug des PCs.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Rex – KI für einen Roboterhund</span><span class="pj-tech">Python</span><span class="pj-tech">Ollama</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Hört, denkt, sieht und spricht komplett lokal – mit Simulator und Cockpit.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Fensterhüpfer</span><span class="pj-tech">C#</span><span class="pj-tech">WinForms</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Ein Strichmännchen macht Parkour auf den echten Fenstern: Titelleisten sind Plattformen, die Taskleiste ist der Boden.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Sonnenwächter-Maske</span><span class="pj-tech">3D-Druck</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Tragbare Maske aus dem 3D-Drucker in eigenem Design, parametrisch aus einem Höhenfeld erzeugt.</span>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 07 · Homelab & diese Seite -->
+    <section class="card pj-kapitel" id="homelab" aria-labelledby="h-homelab">
+        <div class="card-h"><h2 id="h-homelab">07 · Homelab &amp; diese Seite</h2><span class="link-tag" data-anzahl="4">4</span></div>
+        <p class="pj-intro">Selbst gehostet auf eigener Hardware – dazu diese Seite und ihre Schrift.</p>
+        <div class="pj-list">
+            <a class="pj-row" href="https://git.clarkie.de/explore/repos" rel="noopener" data-st="live">
+                <b class="pj-st live">live</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Git-Plattform</span><span class="pj-tech">Forgejo</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"><span class="link-tag">Öffnen</span></span>
+                    </span>
+                    <span class="link-meta">Eigene Git-Plattform – die öffentlichen Projekte samt Downloads sind ohne Anmeldung einsehbar.</span>
+                </span>
+            </a>
+            <div class="pj-row" data-st="live">
+                <b class="pj-st live">live</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">clarkie.de</span><span class="pj-tech">HTML</span><span class="pj-tech">CSS</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Diese Seite: statisch, im Terminal-Design, ohne Tracking – du bist gerade hier.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Homelab</span><span class="pj-tech">selbst gehostet</span>
+                        <span class="pj-when">2026-11</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Ein kleiner eigener Server-Verbund mit Diensten wie Git, Chat, Cloud, Suche und Grammatikprüfung – mit zentraler Anmeldung.</span>
+                </span>
+            </div>
+            <div class="pj-row" data-st="live">
+                <b class="pj-st live">live</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Clarkie Mono</span><span class="pj-tech">Schrift</span>
+                        <span class="pj-when">2026-10</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Eigene Monospace-Schrift „Schnittkante“: gleich starke Striche, jedes Strichende diagonal angeschnitten. Du liest sie gerade.</span>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <div class="foot">
+        <a href="https://split.clarkie.de/" rel="noopener">split.clarkie.de</a> ·
+        <a href="https://clarkie.de/">Startseite</a> · &copy; <span data-year></span> Clarkie ·
+        <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
+    </div>
+</div>
+<script src="../assets/site.js?v=20261122b"></script>
+<script>
+(function () {
+    'use strict';
+    /* Filter wie grep: Suchwörter (alle müssen passen) + Status-Knopf.
+       Ohne JavaScript bleibt der Filter verborgen und die Liste vollständig. */
+    var feld = document.getElementById('pjFilter');
+    var suche = document.getElementById('pjSuche');
+    var leer = document.getElementById('pjLeer');
+    var knoepfe = feld.querySelectorAll('button[data-st]');
+    var kapitel = document.querySelectorAll('.pj-kapitel');
+    var status = '';
+    var zeilen = [];
+
+    function norm(s) {
+        s = s.toLowerCase();
+        return s.normalize ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : s;
+    }
+
+    /* Kacheln/Masthead aus den echten Zeilen zaehlen */
+    var zahl0 = { gesamt: document.querySelectorAll('.pj-row').length,
+                  link: document.querySelectorAll('a.pj-row').length,
+                  code: document.querySelectorAll('.pj-row[data-st="code"]').length };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-zahl]'), function (el) {
+        el.textContent = zahl0[el.getAttribute('data-zahl')];
+    });
+
+    Array.prototype.forEach.call(kapitel, function (k) {
+        var reihen = k.querySelectorAll('.pj-row');
+        /* Zähler aus den echten Zeilen, falls beim Nachtragen einer vergessen wurde */
+        k.querySelector('[data-anzahl]').setAttribute('data-anzahl', reihen.length);
+        Array.prototype.forEach.call(reihen, function (z) {
+            zeilen.push({ el: z, kap: k.id, st: z.getAttribute('data-st'), text: norm(z.textContent) });
+        });
+    });
+
+    function anwenden() {
+        var woerter = norm(suche.value).split(/\s+/).filter(Boolean);
+        var gefiltert = status !== '' || woerter.length > 0;
+        var zahl = {}, gesamt = 0;
+        zeilen.forEach(function (z) {
+            var passt = (status === '' || z.st === status) &&
+                woerter.every(function (w) { return z.text.indexOf(w) !== -1; });
+            z.el.hidden = !passt;
+            if (passt) { zahl[z.kap] = (zahl[z.kap] || 0) + 1; gesamt++; }
+        });
+        Array.prototype.forEach.call(kapitel, function (k) {
+            var n = zahl[k.id] || 0;
+            var tag = k.querySelector('[data-anzahl]');
+            var alle = tag.getAttribute('data-anzahl');
+            k.hidden = n === 0;
+            tag.textContent = gefiltert ? n + ' / ' + alle : alle;
+            var idx = document.querySelector('.pj-n[data-fuer="' + k.id + '"]');
+            if (idx) {
+                idx.textContent = gefiltert ? n + ' / ' + alle : alle;
+                idx.parentNode.classList.toggle('pj-aus', n === 0);
+            }
+        });
+        leer.hidden = gesamt !== 0;
+    }
+
+    Array.prototype.forEach.call(knoepfe, function (b) {
+        b.addEventListener('click', function () {
+            status = b.getAttribute('data-st');
+            Array.prototype.forEach.call(knoepfe, function (x) {
+                x.setAttribute('aria-pressed', String(x === b));
+            });
+            anwenden();
+        });
+    });
+    suche.addEventListener('input', anwenden);
+    suche.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && suche.value) { suche.value = ''; anwenden(); e.stopPropagation(); }
+    });
+    feld.hidden = false;
+    anwenden();
+})();
+</script>
+</body>
+</html>

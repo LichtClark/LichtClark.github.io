@@ -473,6 +473,16 @@ html.home, body.home { height: 100%; }
     margin: 0;
 }
 .home-menu .link-row:last-child { border-bottom: none; }
+/* Gruppen im Hauptmenü (22.11.2026): kleine Überschrift wie die Kachel-Beschriftungen */
+.home-menu .menu-gruppe {
+    font-size: .58rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--dim);
+    padding: 9px 12px 5px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel2);
+}
 .home-menu .link-row:hover { border-left-color: var(--up); background: var(--panel2); }
 
 /* Menü zugeklappt: sanft ausblenden statt hart wegschalten.
@@ -796,6 +806,151 @@ html.home, body.home { height: 100%; }
     .ki-modell-knopf { grid-template-columns: 1fr; }
     .ki-modell-mass { grid-column: 1; grid-row: auto; text-align: left; margin-top: 4px; }
     .ki-log { max-height: 52vh; }
+}
+
+/* ===== Projekte (/projekte) ====================================== */
+/* Symbol aus Text statt Emoji (Startmenü + Seitenleiste) */
+.ico-txt { font-size: .82rem; font-weight: bold; color: var(--up); letter-spacing: 0; }
+
+/* Kopfzeile als Terminal-Befehl: nicht in Versalien */
+.card-h .pj-cmd { text-transform: none; letter-spacing: .5px; font-weight: normal; color: var(--bright); }
+.pj-cmd b { color: var(--up); font-weight: normal; }
+
+/* Inhaltsverzeichnis mit Punktlinien */
+.pj-index {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 28px;
+    margin: 4px 0 12px;
+}
+.pj-index a {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 2px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: .8rem;
+}
+.pj-index a:hover .pj-dir, .pj-index a:hover .pj-n { color: var(--up); }
+.pj-index a.pj-aus { opacity: .4; }
+.pj-nr { color: var(--dim); font-size: .62rem; letter-spacing: 1px; }
+.pj-dir { color: var(--bright); }
+.pj-dots { flex: 1; min-width: 12px; border-bottom: 1px dotted var(--dim); opacity: .6; transform: translateY(-4px); }
+.pj-n { color: var(--dim); font-size: .7rem; white-space: nowrap; }
+
+/* Status-Kürzel: live grün, code hell, proto gold, lokal gestrichelt */
+.pj-st {
+    flex-shrink: 0;
+    width: 7ch;
+    text-align: center;
+    font-size: .58rem;
+    font-weight: normal;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    line-height: 1.5;
+    color: var(--dim);
+    border: 1px solid var(--border);
+    margin-top: 2px;
+}
+.pj-st.live  { color: var(--up); border-color: var(--up); }
+.pj-st.code  { color: var(--bright); border-color: var(--dim); }
+.pj-st.proto { color: var(--neu); border-color: var(--neu); }
+.pj-st.lokal { border-style: dashed; }
+
+.pj-legende {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-size: .64rem;
+    color: var(--dim);
+    letter-spacing: .3px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+}
+.pj-legende span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.pj-legende .pj-st { margin-top: 0; }
+
+/* Filter (nur mit JavaScript) */
+.pj-filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.pj-grep {
+    flex: 1 1 220px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    padding: 0 9px;
+}
+.pj-grep:focus-within { border-color: var(--up); }
+.pj-grep span { color: var(--up); font-size: .74rem; user-select: none; }
+.pj-grep input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: none;
+    border-radius: 0;
+    outline: none;
+    color: var(--bright);
+    font: .8rem var(--mono);
+    padding: 8px 0;
+}
+.pj-grep input::placeholder { color: var(--dim); }
+.pj-knoepfe { display: flex; flex-wrap: wrap; gap: 4px; }
+.pj-knoepfe .btn[aria-pressed="true"] { color: var(--up); border-color: var(--up); background: var(--panel2); }
+
+/* Kapitel und Zeilen */
+.pj-kapitel { scroll-margin-top: 12px; }
+.pj-intro {
+    font-size: .68rem;
+    color: var(--dim);
+    letter-spacing: .3px;
+    padding: 7px 12px;
+    border-bottom: 1px dashed var(--border);
+}
+.pj-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 9px 12px 9px 9px;
+    border-left: 3px solid transparent;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+}
+.pj-list { margin-bottom: -1px; }              /* untere Linie der letzten Zeile liegt auf dem Kartenrand */
+a.pj-row { cursor: pointer; transition: border-color .12s, background .12s; }
+a.pj-row:hover { border-left-color: var(--up); background: var(--panel2); color: var(--text); }
+a.pj-row:hover .link-tag { color: var(--up); border-color: var(--up); }
+.pj-row .link-title { font-size: .86rem; }
+.pj-row .link-meta { display: block; font-size: .68rem; line-height: 1.45; margin-top: 2px; }
+/* Kopfzeile: Name, Technik, rechts Version/Datum und Link-Kasten;
+   darunter die Beschreibung über die volle Breite */
+.pj-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 6px; }
+.pj-tech {
+    font-size: .6rem;
+    letter-spacing: .5px;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0 5px;
+    white-space: nowrap;
+}
+.pj-when { margin-left: auto; padding-left: 10px; font-size: .62rem; color: var(--dim); white-space: nowrap; }
+.pj-ziel { flex-shrink: 0; width: 5.6rem; text-align: right; }
+.pj-ziel .link-tag { display: inline-block; }
+
+/* breite Seite: der feste Menue-Knopf verdeckt bis ~1000 px den Kapitelkopf -> Abstand */
+@media (max-width: 1000px) { .pj-kapitel { scroll-margin-top: 60px; } body:not(.home) .wrap-wide { padding-top: 52px; } }
+.card-h h2 { font: inherit; letter-spacing: inherit; text-transform: inherit; margin: 0; color: inherit; }
+@media (max-width: 640px) {
+    .pj-when { display: none; }
+    .pj-ziel { width: auto; margin-left: auto; padding-left: 6px; }
+    .pj-ziel:empty { display: none; }
+}
+@media (max-width: 480px) {
+    .stats.pj-stats { grid-template-columns: repeat(3, 1fr); }
+    .pj-index { grid-template-columns: 1fr; }
+    .pj-row { padding: 9px 9px 9px 7px; gap: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
