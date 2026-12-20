@@ -112,7 +112,16 @@ filme/ · filme/thriller/      Filmempfehlungen mit Bewertung
 setting/ · opsec/ · motivation/
 webrtc/index.html             System-Info (Skript index.js unverändert)
 webrtc/datenschutz.html       Datenschutzerklärung
+projekte/                     Projektübersicht (40 Einträge, von Hand gepflegt)
+blog/                         Blog: Beiträge als Markdown, gebaut von blog/bauen.py
 ```
+
+**Blog (seit 20.12.2026):** Beiträge liegen als `blog/beitraege/JJJJ-MM-TT-name.md`, die
+Projektliste als `blog/projekte.json`; `python blog/bauen.py` erzeugt daraus
+`blog/index.html`, je Beitrag `blog/<name>/index.html` und den Atom-Feed `blog/feed.xml`.
+Die erzeugten Dateien werden mit committet. Ausgeliefert unter **blog.clarkie.de** (eigener
+nginx-`server` mit Root `blog/`, Assets per alias wie bei filme.); Entwürfe in `blog/entwuerfe/`
+sind gitignored. Anleitung: `blog/LIESMICH.md`.
 
 ## Design-Tokens
 

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex, nofollow">
+<meta name="generator" content="clarkie-blog">
+<title>DT 990 an der Sound Blaster AE-7: neutral entzerrt und nachgemessen · Blog · Clarkie.de</title>
+<link rel="icon" href="../../favicon.gif">
+<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
+<!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
+<script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
+</head>
+<body data-section="blog" data-root="../../">
+<!-- Erzeugt von blog/bauen.py aus blog/beitraege/*.md und blog/projekte.json – nicht von Hand ändern (Anleitung: blog/LIESMICH.md). -->
+<div class="wrap">
+
+    <div class="masthead">
+        <h1><a href="https://clarkie.de/">CLARKIE.DE</a></h1>
+        <div class="sub">
+            <span class="badge on">BLOG</span>
+            <span>Beitrag vom 20.12.2026</span>
+        </div>
+    </div>
+
+    <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-12-20-dt990-equalizer-apo.md</span></nav>
+
+    <article class="card bl-artikel">
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-12-20-dt990-equalizer-apo.md</span><span class="link-tag">≈ 3 min</span></div>
+        <div class="card-body">
+            <header class="bl-kopf">
+                <h1 class="bl-h1">DT 990 an der Sound Blaster AE-7: neutral entzerrt und nachgemessen</h1>
+                <div class="bl-meta"><time datetime="2026-12-20">So, 20.12.2026</time><span class="pj-tech">Audio</span><span class="pj-tech">Equalizer APO</span><span class="pj-tech">Messen</span></div>
+            </header>
+            <div class="prose bl-prosa">
+<figure class="media bl-bild"><img src="../bilder/2026-12-20-dt990-frequenzgang.png" alt="Gemessene Korrektur (blau, mit Vorverstärkung) und das Crossfeed von links nach rechts (orange)" width="1500" height="690" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Gemessene Korrektur (blau, mit Vorverstärkung) und das Crossfeed von links nach rechts (orange)</figcaption></figure><p>Der Beyerdynamic DT 990 mit 600 Ω klingt ab Werk scharf: Zischlaute und Becken stechen heraus,
+unten fehlt Tiefbass. An meiner Sound Blaster AE-7 läuft er jetzt hinter einer genauen Korrektur
+in Equalizer APO und einem dezenten Crossfeed, so eingestellt, dass nichts übersteuert.
+Nachgemessen habe ich zweimal: einmal ohne Ton, einmal am echten Gerät.</p>
+
+<h2 id="die-kette">Die Kette</h2>
+<ul><li>Kopfhörer-Verstärkung der AE-7 auf <strong>Hoch (150–600 Ω)</strong>, denn 600 Ω brauchen Spannung.</li><li>Creative-Equalizer, SBX und Direktmodus <strong>aus</strong>, damit nur an einer Stelle korrigiert wird.</li><li><strong>Equalizer APO 1.4.2</strong> nur auf dem Ausgang „Lautsprecher (Sound Blaster AE-7)“, an dem der Kopfhörer hängt.</li></ul>
+<h2 id="die-korrektur">Die Korrektur</h2>
+<p>Grundlage ist die AutoEQ-Korrektur für den „DT 990 (fresh earpads)“ aus der Messung von
+oratory1990: zehn parametrische Filter. Für die 600-Ω-Fassung gibt es keine eigene Messung,
+akustisch ist es derselbe Hörer. Die Kurve</p>
+<ul><li>senkt die Schärfe bei 8–10 kHz ab,</li><li>setzt eine schmale Kerbe bei 5,85 kHz, die mit den zehn festen Bändern des Creative-EQ nicht zu treffen ist,</li><li>hebt den Tiefbass an, der beim offenen DT 990 abfällt,</li><li>und füllt die Mitten um 500 Hz etwas auf, damit Stimmen voller klingen.</li></ul>
+<p>Dazu kommt ein Hochpass bei 14 Hz. Ohne ihn hebt der Bass-Filter auch Infraschall an, den
+niemand hört und der nur Reserve kostet. Ich habe mich für die <strong>neutrale</strong> Abstimmung
+entschieden; eine Variante mit Extra-Bass (+3,5 dB bei 60 Hz) liegt fertig in der Datei, ist
+aber ausgeschaltet.</p>
+<h2 id="nie-ins-plus">Nie ins Plus</h2>
+<p>Die größte Anhebung der Kurve liegt bei +5,8 dB um 19 Hz. Die Vorverstärkung steht deshalb auf
+−6,5 dB, die lauteste Stelle landet bei −0,7 dB. Wie es nicht geht, zeigte mein altes
+Creative-Preset „Bass“: +8,5 dB bei 62 Hz <strong>und</strong> +5 dB Vorverstärkung, also bis zu 13,5 dB
+über Vollaussteuerung. Laute Musik übersteuerte digital.</p>
+<h2 id="crossfeed-aus-bordmitteln">Crossfeed aus Bordmitteln</h2>
+<p>Equalizer APO hat kein eingebautes Crossfeed. Eine kleine Datei baut eins aus Mitte und Seite:</p>
+<pre class="bl-code"><code>Channel: all
+Copy: L=L+R
+Copy: R=L+-2*R
+Channel: R
+Filter: ON LSC Fc 700 Hz Gain -6.0 dB Q 0.50
+Channel: all
+Copy: L=0.5*L+0.5*R
+Copy: R=L+-1*R</code></pre>
+<p>Erst werden L und R zu Mitte (L+R) und Seite (L−R), dann wird die Seite unterhalb von etwa
+700 Hz um 6 dB leiser, dann geht es zurück nach L und R. Mono-Inhalt wie Gesang bleibt exakt
+gleich laut. Hart links gemischter Bass kommt rechts mit etwa −12 dB an, ähnlich wie bei
+Lautsprechern. Weil nur L und R angefasst werden, bleiben die Surround-Kanäle von Spielen
+unberührt.</p>
+<h2 id="nachgemessen">Nachgemessen</h2>
+<ul><li><code>messen.py</code> schickt einen Impuls offline durch die aktive Konfiguration (mit <code>Benchmark.exe</code> aus Equalizer APO) und zeichnet daraus das Diagramm oben, ganz ohne Ton.</li><li><code>loopback_test.py</code> spielt vier Sekunden leises Rauschen links und hört über den WASAPI-Loopback der Karte mit, ob die Korrektur wirklich wirkt. Nach einem Neustart meldete er „Equalizer APO AKTIV“, und die Werte stimmten mit der Offline-Messung überein.</li></ul>
+<p>Eine Falle dabei: <code>Benchmark.exe</code> schreibt nur 16 bit. Mit einem schwachen Messimpuls rundet es
+die leisen Bass-Ausläufer weg und zeigt im Tiefbass bis zu 0,5 dB zu wenig Anhebung. Erst mit
+einem kräftigen Impuls passte die Messung zum Filtermodell – und die Vorverstärkung ging von
+−6,0 auf −6,5 dB.</p>
+<h2 id="gut-zu-wissen">Gut zu wissen</h2>
+<ul><li>Exklusivmodus und ASIO, etwa in manchen Playern oder in FL Studio, gehen an Equalizer APO vorbei und klingen unkorrigiert.</li><li>Wer an der AE-7 auf Lautsprecher umschaltet, sollte die Kopfhörer-Korrektur abschalten: ein <code>#</code> vor die beiden <code>Include</code>-Zeilen in <code>config.txt</code>.</li></ul>
+<p>Quellen: <a href="https://github.com/jaakkopasanen/AutoEq" rel="noopener">AutoEQ</a> (Ordner <code>results/oratory1990</code>) und
+die <a href="https://sourceforge.net/p/equalizerapo/wiki/Configuration%20reference/" rel="noopener">Konfigurationsreferenz von Equalizer APO</a>.</p>
+            </div>
+            <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/soundblaster-dt990" rel="noopener" title="Privates Repo – Anmeldung nötig">Repo soundblaster-dt990 →</a><span class="link-tag" title="Privates Repo – Anmeldung nötig">Privat</span></div>
+        </div>
+    </article>
+
+    <div class="card pj-kapitel bl-gehoert">
+        <div class="card-h"><span>Gehört zu</span><a class="link-tag" href="../#projekte">Alle Projekte</a></div>
+        <div class="pj-list">
+            <div class="pj-row bl-pj bl-pj-link" id="projekt-soundblaster-dt990" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <a class="bl-pj-name link-title" href="https://git.clarkie.de/dasho/soundblaster-dt990" rel="noopener" title="Privates Repo – Anmeldung nötig">DT 990 an der AE-7</a><span class="pj-tech">Equalizer APO</span><span class="pj-tech">Python</span>
+                        <span class="pj-when">2026-12</span>
+                        <span class="pj-ziel"><span class="link-tag">Privat</span></span>
+                    </span>
+                    <span class="link-meta">Neutrale Kopfhörer-Korrektur für den DT 990 (600 Ω) an der Sound Blaster AE-7: AutoEQ-Filter und Crossfeed in Equalizer APO, nachgemessen mit eigenen Werkzeugen.</span>
+                </span>
+            </div>
+        </div>
+    </div>
+    <nav class="bl-blaettern" aria-label="Weitere Beiträge"><a class="bl-blatt bl-aelter" href="../2026-12-20-blog-gestartet/"><span>← älter</span>Hier gibt es jetzt einen Blog</a><span class="bl-blatt bl-leer"></span></nav>
+
+    <div class="foot">
+        <a href="https://split.clarkie.de/" rel="noopener">split.clarkie.de</a> ·
+        <a href="https://clarkie.de/">Startseite</a> · &copy; <span data-year></span> Clarkie ·
+        <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
+    </div>
+</div>
+<script src="../../assets/site.js?v=20261220a"></script>
+</body>
+</html>

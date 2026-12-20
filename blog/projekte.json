@@ -1,0 +1,95 @@
+{
+  "_hinweis": "Projekte für blog.clarkie.de – Reihenfolge hier = Reihenfolge auf der Seite (neueste oben). status: live | code | proto | lokal (wie auf /projekte/). Pflicht: id, name, status, text. Frei: tech (Liste), stand, link, linktext, privat (true = Repo braucht Anmeldung), entwurf (true = noch nicht zeigen). Nur öffentliche Ziele verlinken. Danach: python blog/bauen.py",
+  "projekte": [
+    {
+      "id": "soundblaster-dt990",
+      "name": "DT 990 an der AE-7",
+      "status": "lokal",
+      "text": "Neutrale Kopfhörer-Korrektur für den DT 990 (600 Ω) an der Sound Blaster AE-7: AutoEQ-Filter und Crossfeed in Equalizer APO, nachgemessen mit eigenen Werkzeugen.",
+      "tech": ["Equalizer APO", "Python"],
+      "stand": "2026-12",
+      "link": "https://git.clarkie.de/dasho/soundblaster-dt990",
+      "privat": true
+    },
+    {
+      "id": "clarkie-steine",
+      "name": "clarkie Steine",
+      "status": "live",
+      "text": "Set-Nummer eingeben, Druckplatten bekommen: wandelt die Teile eines Klemmbaustein-Sets aus der LDraw-Bibliothek in .3mf-Platten für den 3D-Drucker und zeigt das Set gebaut in 3D.",
+      "tech": ["Python", "LDraw", "3MF"],
+      "stand": "2026-12",
+      "link": "https://steine.clarkie.de/",
+      "entwurf": true
+    },
+    {
+      "id": "clarkie-de",
+      "name": "clarkie.de",
+      "status": "live",
+      "text": "Diese Seite: statisch, im Terminal-Design, ohne Tracking – seit Dezember mit Blog.",
+      "tech": ["HTML", "CSS"],
+      "stand": "2026-12"
+    },
+    {
+      "id": "ki-im-tab",
+      "name": "KI im Tab",
+      "status": "live",
+      "text": "Sprachmodelle rechnen per WebGPU auf deinem Gerät – keine Eingabe verlässt den Tab.",
+      "tech": ["WebGPU", "WebLLM"],
+      "stand": "2026-11",
+      "link": "https://clarkie.de/ki/"
+    },
+    {
+      "id": "ramlaufwerk",
+      "name": "RamLaufwerk",
+      "status": "code",
+      "text": "Tray-App für Windows, die einen Teil des Arbeitsspeichers als schnelles Laufwerk bereitstellt.",
+      "tech": ["C#", "WinFsp"],
+      "stand": "v1.0.0 · 2026-11",
+      "link": "https://git.clarkie.de/dasho/ramlaufwerk"
+    },
+    {
+      "id": "pnetlab-konsole",
+      "name": "PNETLab-Konsole",
+      "status": "code",
+      "text": "Ein Klick auf ein Gerät in PNETLab oder EVE-NG öffnet Tabby – Telnet/SSH, geteilt nach Gerätetyp – oder RDP mit Zwischenablage.",
+      "tech": ["JavaScript", "PowerShell"],
+      "stand": "v1.4.2 · 2026-11",
+      "link": "https://git.clarkie.de/dasho/pnetlab-konsole"
+    },
+    {
+      "id": "weltempfaenger",
+      "name": "Weltempfänger",
+      "status": "code",
+      "text": "Musikspieler für Windows und Linux: Internetradio aus aller Welt, Online-Musikquellen und die eigene Sammlung in einem – mit Kassetten statt Playlists.",
+      "tech": ["Python", "FastAPI"],
+      "stand": "v1.3 · 2026-10",
+      "link": "https://git.clarkie.de/dasho/weltempfaenger"
+    },
+    {
+      "id": "clarkie-mono",
+      "name": "Clarkie Mono",
+      "status": "live",
+      "text": "Eigene Monospace-Schrift „Schnittkante“: gleich starke Striche, jedes Strichende diagonal angeschnitten. Du liest sie gerade.",
+      "tech": ["Schrift", "Python"],
+      "stand": "2026-10"
+    },
+    {
+      "id": "browserlinux",
+      "name": "BrowserLinux",
+      "status": "live",
+      "text": "Ein ganzer x86-PC im Browser-Tab: echtes Linux mit Paketverwaltung, Netzwerk und bleibender Festplatte.",
+      "tech": ["v86", "WebAssembly"],
+      "stand": "2026-10",
+      "link": "https://linux.clarkie.de/"
+    },
+    {
+      "id": "expense-splitter",
+      "name": "Expense Splitter",
+      "status": "live",
+      "text": "Gruppenausgaben fair aufteilen – mit Beleg-Erkennung per Foto und Gruppen über mehrere Geräte hinweg.",
+      "tech": ["PWA", "OCR"],
+      "stand": "v50 · 2026-10",
+      "link": "https://split.clarkie.de/"
+    }
+  ]
+}

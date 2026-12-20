@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex, nofollow">
+<meta name="generator" content="clarkie-blog">
+<title>Eine eigene Schrift: Clarkie Mono · Blog · Clarkie.de</title>
+<link rel="icon" href="../../favicon.gif">
+<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
+<!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
+<script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
+</head>
+<body data-section="blog" data-root="../../">
+<!-- Erzeugt von blog/bauen.py aus blog/beitraege/*.md und blog/projekte.json – nicht von Hand ändern (Anleitung: blog/LIESMICH.md). -->
+<div class="wrap">
+
+    <div class="masthead">
+        <h1><a href="https://clarkie.de/">CLARKIE.DE</a></h1>
+        <div class="sub">
+            <span class="badge on">BLOG</span>
+            <span>Beitrag vom 28.10.2026</span>
+        </div>
+    </div>
+
+    <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-10-28-clarkie-mono.md</span></nav>
+
+    <article class="card bl-artikel">
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-28-clarkie-mono.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-body">
+            <header class="bl-kopf">
+                <h1 class="bl-h1">Eine eigene Schrift: Clarkie Mono</h1>
+                <div class="bl-meta"><time datetime="2026-10-28">Mi, 28.10.2026</time><span class="pj-tech">Schrift</span><span class="pj-tech">Python</span><span class="pj-tech">clarkie.de</span></div>
+            </header>
+            <div class="prose bl-prosa">
+<p>Seit heute ist clarkie.de in einer eigenen Schrift gesetzt: Clarkie Mono. Die erste Fassung war
+eine Pixelschrift aus 5 × 7 Punkten, sah aber aus wie jede andere Terminalschrift. Die zweite
+folgt einer einzigen Idee, der <strong>Schnittkante</strong>: Alle Striche sind gleich stark, und jedes freie
+Strichende ist entlang derselben Diagonale „/“ abgeschnitten.</p>
+
+<h2 id="die-regeln">Die Regeln</h2>
+<ul><li>Strichstärke überall 90 von 1000 Einheiten</li><li>jedes freie Strichende und jede äußere Ecke oben links und unten rechts schräg angeschnitten, immer im selben Winkel</li><li>Innenräume kleiner angefast, Bögen eckig</li><li>die Null mit Schrägstrich, i und l mit Füßen, damit nichts verwechselt wird</li></ul>
+<p>Die Zeilen unten sind kein Bild, sondern die Schrift selbst:</p>
+<pre class="bl-code"><code>ABCDEFGHIJKLMNOPQRSTUVWXYZ ÄÖÜ
+abcdefghijklmnopqrstuvwxyz äöü ß
+0123456789  € § °  „Anführung“  «»
+→ ← ↑ ↓  ✓ ✗  ┌──┬──┐ █▓▒░</code></pre>
+<h2 id="wie-sie-entsteht">Wie sie entsteht</h2>
+<p>Gezeichnet ist keine Glyphe von Hand. Ein Python-Skript setzt jedes Zeichen aus Strichen
+zusammen, vereinigt sie mit shapely, schneidet die Enden an, fast die Innenräume und schreibt mit
+fontTools eine TTF- und eine WOFF2-Datei. 144 Zeichen sind drin: ASCII, Umlaute und ß, €, §, °,
+deutsche Anführungszeichen, Pfeile, Häkchen und Kreuz, Block- und Rahmenzeichen. Einen fetten
+Schnitt gibt es noch nicht; was hier fett aussieht, rechnet der Browser.</p>
+            </div>
+        </div>
+    </article>
+
+    <div class="card pj-kapitel bl-gehoert">
+        <div class="card-h"><span>Gehört zu</span><a class="link-tag" href="../#projekte">Alle Projekte</a></div>
+        <div class="pj-list">
+            <div class="pj-row bl-pj" id="projekt-clarkie-mono" data-st="live">
+                <b class="pj-st live">live</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <span class="link-title">Clarkie Mono</span><span class="pj-tech">Schrift</span><span class="pj-tech">Python</span>
+                        <span class="pj-when">2026-10</span>
+                        <span class="pj-ziel"></span>
+                    </span>
+                    <span class="link-meta">Eigene Monospace-Schrift „Schnittkante“: gleich starke Striche, jedes Strichende diagonal angeschnitten. Du liest sie gerade.</span>
+                </span>
+            </div>
+        </div>
+    </div>
+    <nav class="bl-blaettern" aria-label="Weitere Beiträge"><a class="bl-blatt bl-aelter" href="../2026-10-23-git-plattform/"><span>← älter</span>Eine eigene Git-Plattform</a><a class="bl-blatt bl-neuer" href="../2026-11-02-agent-chat/"><span>neuer →</span>Agent Chat: ein Coding-Agent, der zu Hause bleibt</a></nav>
+
+    <div class="foot">
+        <a href="https://split.clarkie.de/" rel="noopener">split.clarkie.de</a> ·
+        <a href="https://clarkie.de/">Startseite</a> · &copy; <span data-year></span> Clarkie ·
+        <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
+    </div>
+</div>
+<script src="../../assets/site.js?v=20261220a"></script>
+</body>
+</html>

@@ -14,8 +14,9 @@
     /* Ziele sind die Subdomains; der aktuelle Bereich (body data-section)
        wird markiert. Die Startseite hat zusätzlich ihr Klapp-Menü.         */
     var NAV = [
-        /* 22.11.2026 sortiert: Start + Projekte oben, danach alphabetisch, Quellcode zuletzt */
+        /* 22.11.2026 sortiert: Start, Blog + Projekte oben, danach alphabetisch, Quellcode zuletzt */
         ['start',  'https://clarkie.de/',        '🏠',       'Start',            'Startseite'],
+        ['blog',   'https://blog.clarkie.de/',   '<b class="ico-txt">log</b>', 'Blog', 'Neuigkeiten & Projekte'],
         ['projekte', 'https://clarkie.de/projekte/', '<b class="ico-txt">~/</b>', 'Projekte', 'Alles nach Themen'],
         ['linux',  'https://linux.clarkie.de/',  '🐧',       'BrowserLinux',     'Linux im Browser-Tab'],
         ['split',  'https://split.clarkie.de/',  '💸',       'Expense Splitter', 'split.clarkie.de'],

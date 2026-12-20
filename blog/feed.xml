@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="de">
+  <title>clarkie.de – Blog</title>
+  <subtitle>Neuigkeiten und Projekte von David (dasho)</subtitle>
+  <link href="https://blog.clarkie.de/" rel="alternate" type="text/html"/>
+  <link href="https://blog.clarkie.de/feed.xml" rel="self" type="application/atom+xml"/>
+  <id>https://blog.clarkie.de/</id>
+  <updated>2026-12-20T12:00:00+01:00</updated>
+  <author><name>David (dasho)</name><uri>https://clarkie.de/</uri></author>
+  <entry>
+    <title>DT 990 an der Sound Blaster AE-7: neutral entzerrt und nachgemessen</title>
+    <link href="https://blog.clarkie.de/2026-12-20-dt990-equalizer-apo/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-12-20-dt990-equalizer-apo/</id>
+    <published>2026-12-20T12:00:00+01:00</published>
+    <updated>2026-12-20T12:00:00+01:00</updated>
+    <category term="Audio"/>
+    <category term="Equalizer APO"/>
+    <category term="Messen"/>
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-12-20-dt990-frequenzgang.png&quot; alt=&quot;Gemessene Korrektur (blau, mit Vorverstärkung) und das Crossfeed von links nach rechts (orange)&quot; width=&quot;1500&quot; height=&quot;690&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Gemessene Korrektur (blau, mit Vorverstärkung) und das Crossfeed von links nach rechts (orange)&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Der Beyerdynamic DT 990 mit 600 Ω klingt ab Werk scharf: Zischlaute und Becken stechen heraus,
+unten fehlt Tiefbass. An meiner Sound Blaster AE-7 läuft er jetzt hinter einer genauen Korrektur
+in Equalizer APO und einem dezenten Crossfeed, so eingestellt, dass nichts übersteuert.
+Nachgemessen habe ich zweimal: einmal ohne Ton, einmal am echten Gerät.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-12-20-dt990-equalizer-apo/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Hier gibt es jetzt einen Blog</title>
+    <link href="https://blog.clarkie.de/2026-12-20-blog-gestartet/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-12-20-blog-gestartet/</id>
+    <published>2026-12-20T12:00:00+01:00</published>
+    <updated>2026-12-20T12:00:00+01:00</updated>
+    <category term="clarkie.de"/>
+    <content type="html">&lt;p&gt;Ab heute hat clarkie.de einen Blog. Hier schreibe ich auf, was in meinen Projekten passiert:
+wenn etwas fertig wird, wenn ich beim Bauen über eine Falle stolpere oder wenn sich etwas Neues
+anzuschauen lohnt.&lt;/p&gt;
+&lt;p&gt;Unter den Neuigkeiten stehen die Projekte, an denen ich zuletzt gearbeitet habe, mit Stand und
+Link. Die ganze Liste, nach Themen sortiert, bleibt auf &lt;a href=&quot;https://clarkie.de/projekte/&quot;&gt;clarkie.de/projekte&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Wer mitlesen will, ohne vorbeizuschauen, kann den &lt;a href=&quot;https://blog.clarkie.de/feed.xml&quot;&gt;Feed&lt;/a&gt; in einen Feed-Reader
+eintragen. Kommentare gibt es keine; wer etwas loswerden will, schreibt an
+&lt;a href=&quot;mailto:kontakt@clarkie.de&quot;&gt;kontakt@clarkie.de&lt;/a&gt;.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Ein Netzwerklabor zum Mitnehmen</title>
+    <link href="https://blog.clarkie.de/2026-12-06-pnetlab-lernlabor/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-12-06-pnetlab-lernlabor/</id>
+    <published>2026-12-06T12:00:00+01:00</published>
+    <updated>2026-12-06T12:00:00+01:00</updated>
+    <category term="CCNP"/>
+    <category term="PNETLab"/>
+    <content type="html">&lt;p&gt;Seit Ende August übe ich für CCNP in einem virtuellen Netzwerklabor mit PNETLab. Jetzt lässt es
+sich mit einem Installer auf einem anderen PC einrichten, statt alles von Hand nachzubauen.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-12-06-pnetlab-lernlabor/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Alle Projekte auf einer Seite</title>
+    <link href="https://blog.clarkie.de/2026-11-22-projekte-seite/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-11-22-projekte-seite/</id>
+    <published>2026-11-22T12:00:00+01:00</published>
+    <updated>2026-11-22T12:00:00+01:00</updated>
+    <category term="clarkie.de"/>
+    <content type="html">&lt;p&gt;Unter &lt;a href=&quot;https://clarkie.de/projekte/&quot;&gt;clarkie.de/projekte&lt;/a&gt; steht jetzt alles, woran ich baue und
+gebaut habe: 40 Projekte in sieben Kapiteln, von Programmen im Browser über Netzwerk-Werkzeuge
+aus der CCNP-Vorbereitung bis zu Musik und einem eigenen Betriebssystem. Jede Zeile zeigt den
+Stand auf einen Blick: &lt;em&gt;live&lt;/em&gt; läuft öffentlich, &lt;em&gt;code&lt;/em&gt; hat offenen Quellcode, &lt;em&gt;proto&lt;/em&gt; ist ein
+Prototyp, &lt;em&gt;lokal&lt;/em&gt; ist nicht veröffentlicht.&lt;/p&gt;
+&lt;p&gt;Oben filtert ein kleines &lt;code&gt;grep&lt;/code&gt; die Liste nach Stichworten und Status. Ohne JavaScript bleibt
+die Seite vollständig, der Filter ist nur eine Hilfe. Bei der Gelegenheit ist auch das
+Hauptmenü der Startseite in Gruppen sortiert worden.&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Klangmandala: Bilder zum PC-Ton</title>
+    <link href="https://blog.clarkie.de/2026-11-21-klangmandala/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-11-21-klangmandala/</id>
+    <published>2026-11-21T12:00:00+01:00</published>
+    <updated>2026-11-21T12:00:00+01:00</updated>
+    <category term="Musik"/>
+    <category term="Electron"/>
+    <category term="WebGL"/>
+    <content type="html">&lt;p&gt;Klangmandala ist ein Visualizer für alles, was der PC gerade abspielt. Aus dem Ton entstehen
+Bilder: Fraktale, Mandalas, Kaustik, Blüten, Polarlicht und Rosenfenster.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-21-klangmandala/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>IOS Prompt-Atlas: wo bin ich gerade?</title>
+    <link href="https://blog.clarkie.de/2026-11-21-ios-prompt-atlas/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-11-21-ios-prompt-atlas/</id>
+    <published>2026-11-21T12:00:00+01:00</published>
+    <updated>2026-11-21T12:00:00+01:00</updated>
+    <category term="CCNP"/>
+    <category term="Cisco IOS"/>
+    <content type="html">&lt;p&gt;In Cisco IOS hängt alles am Prompt: &lt;code&gt;Router(config-router)#&lt;/code&gt; ist ein anderer Ort als
+&lt;code&gt;Router(config-if)#&lt;/code&gt;. Der Prompt-Atlas ist ein Nachschlagewerk aller Konfigurationsmodi,
+sortiert nach den ENARSI-Themen.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-21-ios-prompt-atlas/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>DomainCheck: freie Domains finden</title>
+    <link href="https://blog.clarkie.de/2026-11-20-domaincheck/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-11-20-domaincheck/</id>
+    <published>2026-11-20T12:00:00+01:00</published>
+    <updated>2026-11-20T12:00:00+01:00</updated>
+    <category term="Werkzeug"/>
+    <category term="Python"/>
+    <category term="RDAP"/>
+    <content type="html">&lt;p&gt;Wer eine Domain sucht, tippt Namen einzeln in Suchmasken. DomainCheck nimmt eine Wortliste und
+prüft alle Wörter auf einmal gegen viele Endungen.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-20-domaincheck/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Sonnenwächter: eine Maske aus dem 3D-Drucker</title>
+    <link href="https://blog.clarkie.de/2026-11-18-sonnenwaechter-maske/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-11-18-sonnenwaechter-maske/</id>
+    <published>2026-11-18T12:00:00+01:00</published>
+    <updated>2026-11-18T12:00:00+01:00</updated>
+    <category term="Eigenbau"/>
+    <category term="3D-Druck"/>
+    <category term="Python"/>
+    <content type="html">&lt;p&gt;Sonnenwächter ist eine tragbare Maske in eigenem Design: eine Sonne mit dreizehn Strahlen,
+Nietenring, Mandelaugen und Spiralen auf den Wangen, gedruckt auf dem eigenen 3D-Drucker.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-18-sonnenwaechter-maske/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Ein Fire TV als zweiter Monitor</title>
+    <link href="https://blog.clarkie.de/2026-11-18-firetv-monitor/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-11-18-firetv-monitor/</id>
+    <published>2026-11-18T12:00:00+01:00</published>
+    <updated>2026-11-18T12:00:00+01:00</updated>
+    <category term="Werkzeug"/>
+    <category term="Sunshine"/>
+    <category term="Moonlight"/>
+    <content type="html">&lt;p&gt;Ein Fire TV Cube ist jetzt mein zweiter Bildschirm rechts neben dem PC. Windows hält ihn für einen
+echten Monitor.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-18-firetv-monitor/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Mischwerk: ein DJ mit vier Spuren</title>
+    <link href="https://blog.clarkie.de/2026-11-17-mischwerk/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-11-17-mischwerk/</id>
+    <published>2026-11-17T12:00:00+01:00</published>
+    <updated>2026-11-17T12:00:00+01:00</updated>
+    <category term="Musik"/>
+    <category term="Python"/>
+    <category term="FastAPI"/>
+    <content type="html">&lt;p&gt;Mischwerk ist ein automatischer DJ mit vier Spuren. Er mischt beatgenau und harmonisch passend,
+und weil jedes Lied als Original, Instrumental und Gesang vorliegt, kann er Stimme und Musik
+getrennt überblenden.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-17-mischwerk/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>clarkie OS: Linux Mint im eigenen Design</title>
+    <link href="https://blog.clarkie.de/2026-11-14-clarkie-os/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-11-14-clarkie-os/</id>
+    <published>2026-11-14T12:00:00+01:00</published>
+    <updated>2026-11-14T12:00:00+01:00</updated>
+    <category term="Linux"/>
+    <category term="Linux Mint"/>
+    <category term="Bash"/>
+    <content type="html">&lt;p&gt;Auf meinem Laptop läuft jetzt clarkie OS: Linux Mint, umgebaut zu einem System im
+clarkie-Design, vom Startbild über das Fensterdesign bis zu den Symbolen.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-14-clarkie-os/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Nachrüster: was Windows fehlt</title>
+    <link href="https://blog.clarkie.de/2026-11-13-nachruester/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-11-13-nachruester/</id>
+    <published>2026-11-13T12:00:00+01:00</published>
+    <updated>2026-11-13T12:00:00+01:00</updated>
+    <category term="Windows"/>
+    <category term="C#"/>
+    <category term=".NET"/>
+    <content type="html">&lt;p&gt;Der Nachrüster ist eine einzige EXE für Dinge, die Windows nicht kann: Ton auf mehreren Geräten
+zugleich, mehrere Mikrofone mischen, USB-Laufwerke sicher auswerfen und herausfinden, welches
+Programm das Auswerfen blockiert.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-13-nachruester/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>KI im Tab: ein Sprachmodell im Browser</title>
+    <link href="https://blog.clarkie.de/2026-11-13-ki-im-tab/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-11-13-ki-im-tab/</id>
+    <published>2026-11-13T12:00:00+01:00</published>
+    <updated>2026-11-13T12:00:00+01:00</updated>
+    <category term="Browser"/>
+    <category term="WebGPU"/>
+    <category term="WebLLM"/>
+    <content type="html">&lt;p&gt;Unter clarkie.de/ki läuft ein Sprachmodell direkt im Browser. Es rechnet per WebGPU auf der
+eigenen Grafikkarte; keine Eingabe verlässt den Tab.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-13-ki-im-tab/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>StickRetter: Daten von kaputten USB-Sticks</title>
+    <link href="https://blog.clarkie.de/2026-11-12-stickretter/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-11-12-stickretter/</id>
+    <published>2026-11-12T12:00:00+01:00</published>
+    <updated>2026-11-12T12:00:00+01:00</updated>
+    <category term="Werkzeug"/>
+    <category term="Go"/>
+    <content type="html">&lt;p&gt;Ein USB-Stick meldete beim Kopieren CRC-Fehler, also Daten, die nicht mehr so zurückkommen, wie
+sie geschrieben wurden. StickRetter rettet, was noch zu lesen ist, und repariert den Stick, soweit
+Software das kann.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-12-stickretter/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Playlist-Lader: jedes Lied in drei Fassungen</title>
+    <link href="https://blog.clarkie.de/2026-11-12-playlist-lader/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-11-12-playlist-lader/</id>
+    <published>2026-11-12T12:00:00+01:00</published>
+    <updated>2026-11-12T12:00:00+01:00</updated>
+    <category term="Musik"/>
+    <category term="Python"/>
+    <content type="html">&lt;p&gt;Der Playlist-Lader legt zu jedem Lied einer Playlist drei Fassungen an: das Original, eine
+Instrumental- und eine Gesangsfassung. Die Trennung übernimmt eine KI.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-12-playlist-lader/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>CiscoOps: ein Stellwerk für Cisco-Netze</title>
+    <link href="https://blog.clarkie.de/2026-11-10-ciscoops/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-11-10-ciscoops/</id>
+    <published>2026-11-10T12:00:00+01:00</published>
+    <updated>2026-11-10T12:00:00+01:00</updated>
+    <category term="Netzwerk"/>
+    <category term="Python"/>
+    <category term="React"/>
+    <content type="html">&lt;p&gt;CiscoOps ist ein Prototyp für den Netzbetrieb: Es erkennt Störungen in Cisco-Netzen, belegt die
+Ursache und schlägt eine Korrektur vor, die erst nach Freigabe ausgeführt wird.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-10-ciscoops/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Netzkoffer: alle Netzwerk-Werkzeuge in einem Programm</title>
+    <link href="https://blog.clarkie.de/2026-11-02-netzkoffer/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-11-02-netzkoffer/</id>
+    <published>2026-11-02T12:00:00+01:00</published>
+    <updated>2026-11-02T12:00:00+01:00</updated>
+    <category term="Netzwerk"/>
+    <category term="Go"/>
+    <content type="html">&lt;p&gt;Ping, Traceroute, mtr, DNS-Abfragen, WLAN-Analyse, Zertifikate, Speedtest: Für jedes davon hatte
+ich ein anderes Programm. Netzkoffer packt sie in eine einzige Datei.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-02-netzkoffer/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Agent Chat: ein Coding-Agent, der zu Hause bleibt</title>
+    <link href="https://blog.clarkie.de/2026-11-02-agent-chat/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-11-02-agent-chat/</id>
+    <published>2026-11-02T12:00:00+01:00</published>
+    <updated>2026-11-02T12:00:00+01:00</updated>
+    <category term="Werkzeug"/>
+    <category term="Go"/>
+    <category term="Ollama"/>
+    <content type="html">&lt;p&gt;Agent Chat ist ein Coding-Agent, der komplett auf dem eigenen Rechner läuft: Ein lokales
+Sprachmodell über Ollama schreibt und ändert Code, Cline führt die Schritte aus. Seit heute gibt
+es ihn auch als Kommandozeile in Go.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-02-agent-chat/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Eine eigene Schrift: Clarkie Mono</title>
+    <link href="https://blog.clarkie.de/2026-10-28-clarkie-mono/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-10-28-clarkie-mono/</id>
+    <published>2026-10-28T12:00:00+01:00</published>
+    <updated>2026-10-28T12:00:00+01:00</updated>
+    <category term="Schrift"/>
+    <category term="Python"/>
+    <category term="clarkie.de"/>
+    <content type="html">&lt;p&gt;Seit heute ist clarkie.de in einer eigenen Schrift gesetzt: Clarkie Mono. Die erste Fassung war
+eine Pixelschrift aus 5 × 7 Punkten, sah aber aus wie jede andere Terminalschrift. Die zweite
+folgt einer einzigen Idee, der &lt;strong&gt;Schnittkante&lt;/strong&gt;: Alle Striche sind gleich stark, und jedes freie
+Strichende ist entlang derselben Diagonale „/“ abgeschnitten.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-10-28-clarkie-mono/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Eine eigene Git-Plattform</title>
+    <link href="https://blog.clarkie.de/2026-10-23-git-plattform/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-10-23-git-plattform/</id>
+    <published>2026-10-23T12:00:00+01:00</published>
+    <updated>2026-10-23T12:00:00+01:00</updated>
+    <category term="Homelab"/>
+    <category term="Forgejo"/>
+    <content type="html">&lt;p&gt;Meine Projekte liegen jetzt auf einer eigenen Git-Plattform: Forgejo, dieselbe Software, die auch
+hinter Codeberg steckt. Die öffentlichen Repos samt Downloads kann man ohne Anmeldung ansehen.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-10-23-git-plattform/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+</feed>
