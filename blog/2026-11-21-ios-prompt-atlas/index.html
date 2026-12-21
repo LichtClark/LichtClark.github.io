@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>IOS Prompt-Atlas: wo bin ich gerade? · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,21 +28,53 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-11-21-ios-prompt-atlas.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-21-ios-prompt-atlas.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-21-ios-prompt-atlas.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">IOS Prompt-Atlas: wo bin ich gerade?</h1>
                 <div class="bl-meta"><time datetime="2026-11-21">Sa, 21.11.2026</time><span class="pj-tech">CCNP</span><span class="pj-tech">Cisco IOS</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>In Cisco IOS hängt alles am Prompt: <code>Router(config-router)#</code> ist ein anderer Ort als
-<code>Router(config-if)#</code>. Der Prompt-Atlas ist ein Nachschlagewerk aller Konfigurationsmodi,
-sortiert nach den ENARSI-Themen.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-11-21-ios-prompt-atlas-leiter.png" alt="Der Kopf des Atlas mit der Leiter: sechs Stufen von R1&gt; bis in den EIGRP Named Mode" width="1200" height="806" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Der Kopf des Atlas mit der Leiter: sechs Stufen von R1&gt; bis in den EIGRP Named Mode</figcaption></figure><p>In Cisco IOS hängt alles am Prompt: <code>Router(config-router)#</code> ist ein anderer Ort als
+<code>Router(config-if)#</code>. Der Prompt-Atlas ist ein Nachschlagewerk aller Konfigurationsmodi, die mir
+beim Lernen für ENARSI begegnen. Zu jedem steht, wie man hineinkommt, was man dort tippt und wie
+man wieder herauskommt.</p>
 
-<p>Zu jedem Modus steht, wie man hineinkommt, wie man wieder herauskommt und welche Befehle dort
-typisch sind. Eine Suche findet einen Modus über den Prompt oder über einen Befehl. Entstanden ist
-der Atlas beim Lernen für die ENARSI-Prüfung, als mir bei EIGRP und OSPF die vielen Klammern im
-Prompt durcheinandergingen.</p>
+<h2 id="warum-ein-atlas">Warum ein Atlas</h2>
+<p>Bei EIGRP und OSPF gingen mir die vielen Klammern im Prompt durcheinander. Ein Befehl wie
+<code>area 3 stub</code> funktioniert nur unter <code>router ospf</code>, nicht im globalen Modus. Tippt man ihn an der
+falschen Stelle, kommt nur „Invalid input“. Die Frage ist dann immer dieselbe: Wo bin ich, und
+wie komme ich dorthin, wo der Befehl hingehört?</p>
+<h2 id="was-drinsteht">Was drinsteht</h2>
+<ul><li><strong>79 Modi</strong> mit <strong>68 verschiedenen Prompts</strong>. Es sind mehr Modi als Prompts, weil sich manche einen Prompt teilen. <code>(config-router)#</code> steht für OSPF, klassisches EIGRP und BGP.</li><li><strong>1147 Befehle mit Erklärung</strong>, in 65 Gruppen.</li><li><strong>11 Themen</strong>, wie sie ENARSI ordnet: Grundlagen, Statisch &amp; RIP, EIGRP, OSPF, BGP, Route-Maps &amp; PBR, VRF &amp; MPLS, DMVPN &amp; IPsec, Sicherheit, Dienste und Verwaltung.</li><li>ein Index von A bis Z und ein Abschnitt mit typischen Fallen.</li></ul>
+<p>Zu jedem Modus gehört der Befehl, der hineinführt, der Weg zurück und eine Liste der Befehle, die
+dort erlaubt sind.</p>
+<h2 id="die-leiter">Die Leiter</h2>
+<p>Ganz oben steht ein Beispiel, das bis zur tiefsten Verschachtelung geht, die in ENARSI vorkommt:
+EIGRP im Named Mode. Von <code>R1&gt;</code> über <code>R1#</code>, <code>(config)</code>, <code>(config-router)</code> und
+<code>(config-router-af)</code> bis <code>(config-router-af-interface)</code> sind es sechs Stufen. Daneben stehen die
+Wege zurück: <code>exit</code> eine Stufe, <code>end</code> oder Strg+Z ganz nach <code>R1#</code>, <code>do</code> für einen
+EXEC-Befehl, ohne den Modus zu verlassen.</p>
+<p>Eine Beobachtung, die mir geholfen hat: Die Einrückung in der <code>running-config</code> verrät den Modus.
+Was eingerückt unter <code>router eigrp</code> steht, wurde in dessen Untermodus getippt.</p>
+<h2 id="suche-mit-ganzen-lab-zeilen">Suche mit ganzen Lab-Zeilen</h2>
+<p>Die Suche nimmt ganze Zeilen aus einem Lab, mit Prompt. Werte wie Nummern oder Adressen ignoriert
+sie und sucht nach dem Befehl selbst. Abkürzungen versteht sie wie IOS, <code>sh ip int br</code> findet
+<code>show ip interface brief</code>.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-11-21-ios-prompt-atlas-suche.png" alt="Suche nach einer Lab-Zeile mit Treffern im Modus config-router" width="1200" height="568" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Die Suche mit einer Zeile aus einem Lab: Treffer im passenden Modus, mit dem Weg dorthin</figcaption></figure>
+<p>Jeder Treffer zeigt, in welchem Prompt man ihn tippt und welche Befehle dorthin führen. Genau
+diese Zeile war übrigens der Anlass für die zweite Fassung. In der ersten fehlte <code>area 3 stub</code>,
+weil die Listen nur typische Befehle enthielten. Seitdem sind die Befehlslisten je Modus
+vollständig.</p>
+<h2 id="aufbau-und-pruefung">Aufbau und Prüfung</h2>
+<p>Der Atlas ist eine einzelne Webseite ohne Server. Die Daten liegen in einer eigenen
+JavaScript-Datei, getrennt von der Darstellung. So lassen sich Modi und Befehle ergänzen, ohne
+das Layout anzufassen. Ein kleines Prüfskript lädt die Seite mit einer DOM-Attrappe in Node und
+testet sie ohne Browser.</p>
+<h2 id="was-noch-offen-ist">Was noch offen ist</h2>
+<p>Nicht alles habe ich am Gerät nachgeprüft. Offen sind der Weg zurück aus
+<code>(config-ip-sla-echo)</code> und die genauen Prompts von <code>(config-sisf-sourceguard)</code>,
+<code>(config-nd-inspection)</code>, <code>(config-bfd)</code>, <code>(conf-isa-prof)</code> und <code>(conf-keyring)</code>.</p>
             </div>
         </div>
     </article>
@@ -55,6 +87,6 @@ Prompt durcheinandergingen.</p>
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

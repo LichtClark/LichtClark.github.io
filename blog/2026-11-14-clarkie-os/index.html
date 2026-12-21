@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>clarkie OS: Linux Mint im eigenen Design · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,20 +28,52 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-11-14-clarkie-os.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-14-clarkie-os.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-14-clarkie-os.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">clarkie OS: Linux Mint im eigenen Design</h1>
                 <div class="bl-meta"><time datetime="2026-11-14">Sa, 14.11.2026</time><span class="pj-tech">Linux</span><span class="pj-tech">Linux Mint</span><span class="pj-tech">Bash</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Auf meinem Laptop läuft jetzt clarkie OS: Linux Mint, umgebaut zu einem System im
-clarkie-Design, vom Startbild über das Fensterdesign bis zu den Symbolen.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-11-14-clarkie-os-hintergrund.jpg" alt="Einer der Hintergründe, gerendert mit bau_grafik.py in 3840 × 2160" width="1200" height="675" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Einer der Hintergründe, gerendert mit bau_grafik.py in 3840 × 2160</figcaption></figure><p>Auf meinem Laptop läuft jetzt clarkie OS: Linux Mint, umgebaut zu einem System im
+clarkie-Design, vom Startbild über das Fensterdesign bis zu den Symbolen. Mein Ziel war, dass man
+nicht mehr erkennt, dass es Mint ist, auch nicht an der Taskleiste.</p>
 
-<p>Das Mint-Branding ist raus, beim Hochfahren erscheint ein eigener Startbildschirm. Damit das
-beim nächsten Neuaufsetzen nicht verloren ist, gibt es seit dem 20. November Dotfiles: Ein Skript
-stellt das ganze System aus einem frischen Mint wieder her und zeigt vorher im Trockenlauf, was
-es ändern würde.</p>
+<h2 id="die-grundlage">Die Grundlage</h2>
+<p>Unter der Haube ist es Linux Mint 22.3 mit Cinnamon 6.6 auf einem Dell Inspiron 17 5770. Ich habe
+nichts neu erfunden, sondern umgefärbt, ersetzt und entschlackt. Alles, was ich ändere, kommt aus
+Skripten. So lässt es sich auf einem zweiten Rechner wiederholen.</p>
+<h2 id="was-ich-geaendert-habe">Was ich geändert habe</h2>
+<p><strong>Hintergründe.</strong> <code>bau_grafik.py</code> rendert sie mit Pillow in 3840 × 2160: ein Partikelfeld mit der
+Wortmarke, eine ruhige Variante und einen Hintergrund für die Anmeldung. Schrift ist Cascadia Mono.</p>
+<p><strong>Startbildschirm.</strong> Ein Plymouth-Theme im Script-Modus zeigt die Wortmarke mit blinkendem grünem
+Cursor und darunter eine Ladeleiste von 2 Pixeln Höhe.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-11-14-clarkie-os-plymouth.png" alt="Plymouth-Startbildschirm mit Wortmarke und Ladeleiste" width="600" height="230" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Der Startbildschirm beim Hochfahren</figcaption></figure>
+<p><strong>Fensterdesign.</strong> Das Theme „Clarkie“ ist aus Mint-Y-Dark umgefärbt. Fenster sind eckig,
+Kontrollkästchen zeigen ein Kreuz statt eines Hakens, die Leiste ist schwarz und unterstreicht das
+aktive Fenster grün. Die Uhr steht in Cascadia Mono.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-11-14-clarkie-os-theme.png" alt="Vorschau des Themes mit Einstellungsfenster und Farbpalette" width="1200" height="425" loading="lazy" decoding="async"><figcaption><b>Abb. 3</b> · Das Theme Clarkie in der Vorschau, rechts die Palette</figcaption></figure>
+<p><strong>Symbole.</strong> Die Symbol-Ebene „Clarkie-Symbole“ erbt von Papirus-Dark und ersetzt nur, was nach
+Mint aussieht: Logos, das Startmenü-Symbol, die Mint-eigenen Programme.</p>
+<p><strong>Name.</strong> <code>PRETTY_NAME</code> heißt jetzt „clarkie OS 22.3“, ebenso die Anzeige in <code>lsb-release</code> und
+beim Anmelden. <code>ID=linuxmint</code> bleibt aber stehen, damit Updates weiter funktionieren. Die
+Originaldateien liegen als Sicherung daneben.</p>
+<h2 id="fallen">Fallen</h2>
+<ul><li>Die grünen Ordner von Papirus entstehen durch umgebogene Symlinks. Ein Paket-Update setzt sie zurück.</li><li>Der Anmeldebildschirm (slick-greeter) setzt sein Logo unten links. Damit die Wortmarke nicht doppelt erscheint, hat der Anmelde-Hintergrund keine.</li><li><code>org.cinnamon.desktop.interface</code> hat keinen Schlüssel für die Monospace-Schrift. Sie steht unter <code>org.gnome.desktop.interface</code>.</li><li>Ein neues Uhrformat in der Leiste greift erst nach einem Neustart von Cinnamon.</li></ul>
+<h2 id="schlanker-als-vorher">Schlanker als vorher</h2>
+<p>Neben dem Aussehen habe ich unnötige Autostarts, Applets und Dienste abgeschaltet.</p>
+<div class="bl-tabelle"><table><thead><tr><th>Messwert</th><th>vorher</th><th>nachher</th></tr></thead><tbody><tr><td>Start bis Desktop</td><td>32,7 s</td><td>18,1 s</td></tr><tr><td>RAM nach dem Anmelden</td><td>1,3 GB</td><td>1,05 GB</td></tr><tr><td>Speicher der eigenen Programme (PSS)</td><td>719 MB</td><td>etwa 400 MB</td></tr></tbody></table></div>
+<h2 id="neu-aufsetzen">Neu aufsetzen</h2>
+<p>Damit das alles beim nächsten Neuaufsetzen nicht verloren ist, gibt es zwei Wege. Der erste ist eine
+automatische Installation vom USB-Stick mit Preseed. Getippt werden nur Name und Passwort. Eine
+Sicherheitsbremse sorgt dafür, dass der Stick nur auf einem Dell Inspiron ohne Nachfrage die
+Platte löscht.</p>
+<p>Der zweite sind Dotfiles, seit dem 20. November in einem eigenen Repo. <code>install.sh</code> stellt das
+System aus einem frischen Mint wieder her. Es ändert nur, was abweicht, und legt vorher
+Sicherungen an. Mit <code>--trocken</code> zeigt es nur, was es tun würde. Dazu kommen <code>--nur</code>, <code>--ohne</code>
+und <code>--erzwingen</code>, um Schritte auszuwählen oder zu erzwingen. Gebaut habe ich die
+Dotfiles, während der Laptop aus war. Getestet sind sie bisher nur in einer Sandbox mit
+Attrappen, auf dem Laptop selbst noch nicht.</p>
 <p>Nicht zu verwechseln mit ClarkieOS, dem Betriebssystem in Assembly.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/clarkie-os" rel="noopener" title="Privates Repo – Anmeldung nötig">Repo ansehen →</a><span class="link-tag" title="Privates Repo – Anmeldung nötig">Privat</span></div>
@@ -56,6 +88,6 @@ es ändern würde.</p>
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

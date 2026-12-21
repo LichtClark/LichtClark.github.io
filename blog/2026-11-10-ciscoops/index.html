@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>CiscoOps: ein Stellwerk für Cisco-Netze · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,20 +28,47 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-11-10-ciscoops.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-10-ciscoops.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-10-ciscoops.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">CiscoOps: ein Stellwerk für Cisco-Netze</h1>
                 <div class="bl-meta"><time datetime="2026-11-10">Di, 10.11.2026</time><span class="pj-tech">Netzwerk</span><span class="pj-tech">Python</span><span class="pj-tech">React</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>CiscoOps ist ein Prototyp für den Netzbetrieb: Es erkennt Störungen in Cisco-Netzen, belegt die
-Ursache und schlägt eine Korrektur vor, die erst nach Freigabe ausgeführt wird.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-11-10-ciscoops-uebersicht.jpg" alt="Die Übersicht im Demo-Modus: Betriebslage, Signallampen für Alarme und das Gleisbild der Topologie" width="800" height="600" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Die Übersicht im Demo-Modus: Betriebslage, Signallampen für Alarme und das Gleisbild der Topologie</figcaption></figure><p>CiscoOps ist ein Prototyp für den Netzbetrieb: Es erkennt Störungen in Cisco-Netzen, belegt die
+Ursache und schlägt eine Korrektur vor, die erst nach Freigabe ausgeführt wird. Wichtig vorweg:
+An echten Geräten ist es noch nicht erprobt, bisher nur mit Tests und einem simulierten Netz.</p>
 
-<p>Untersucht werden unter anderem STP, OSPF, EIGRP, BGP, HSRP und DMVPN. Jede Korrektur läuft mit
-Sicherung vorher, Probelauf und einem Weg zurück. Die Oberfläche ist einem Stellwerk
-nachempfunden, dahinter steckt FastAPI. Wichtig: An echten Geräten ist CiscoOps noch nicht
-erprobt, bisher nur mit Tests.</p>
+<h2 id="ein-stellwerk-als-vorbild">Ein Stellwerk als Vorbild</h2>
+<p>Ein Stellwerk ist ein gutes Bild für den Netzbetrieb. Niemand stellt dort eine Weiche, ohne dass
+es aufgeschrieben und gegengezeichnet ist. Die Oberfläche übernimmt die Begriffe:</p>
+<div class="bl-tabelle"><table><thead><tr><th>Stellwerk</th><th>CiscoOps</th></tr></thead><tbody><tr><td>Gleisbild</td><td>Topologie</td></tr><tr><td>Signallampen</td><td>Alarme</td></tr><tr><td>schriftlicher Befehl mit Gegenzeichnung</td><td>Change Request mit Freigabe</td></tr><tr><td>Fahrplan</td><td>Wartungsfenster</td></tr><tr><td>Zugmeldebuch</td><td>Audit-Log</td></tr></tbody></table></div>
+<p>Untersucht werden unter anderem STP, OSPF, EIGRP, BGP, HSRP und DMVPN. Zwölf Diagnose-Engines
+arbeiten Prüfketten in fester Reihenfolge ab und sammeln Belege. Am Ende steht eine Ursache mit
+Konfidenz.</p>
+<h2 id="nur-ein-weg-aufs-geraet">Nur ein Weg aufs Gerät</h2>
+<p>Das wichtigste Prinzip steckt im Code: Es gibt genau einen Schreibweg. Konfiguration erreicht
+ein Gerät nur über einen freigegebenen Change Request. Der Adapter verlangt dafür einen
+Freigabe-Kontext. Fehlt er, bricht der Aufruf mit einem <code>UnapprovedWriteError</code> ab.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-11-10-ciscoops-kette.png" alt="Die Kette von Detect bis Verify, darunter Rollback und verbotene Auto-Muster" width="1185" height="396" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Jede Änderung läuft durch diese Kette</figcaption></figure>
+<ul><li><strong>Vier Augen:</strong> Antragsteller und Genehmiger müssen verschiedene Personen sein.</li><li><strong>Kritische Befehle:</strong> Eine Liste von Mustern wie <code>router ospf</code>, <code>crypto</code>, <code>ip nat</code>, <code>reload</code> oder jedes <code>no …</code> außer <code>no shutdown</code> macht einen Change kritisch. Dann braucht er Freigabe und ein Wartungsfenster, automatisch läuft er nie.</li><li><strong>Vor dem Schreiben:</strong> Backup der Konfiguration, dann ein Probelauf.</li><li><strong>Nach dem Schreiben:</strong> Prüfungen je Protokoll. Schlagen sie fehl, spielt CiscoOps das Backup zurück.</li><li><strong>Nachweis:</strong> Das Audit-Log ist nur anhängbar und über eine Hash-Kette gesichert.</li><li><strong>Keine Geheimnisse in der Datenbank:</strong> Dort steht je Gerät nur ein Verweis. Die Zugangsdaten selbst werden erst zur Laufzeit aus der Umgebung oder einem Vault geholt.</li></ul>
+<h2 id="der-demo-fall">Der Demo-Fall</h2>
+<p>Im Demo-Modus läuft ein simuliertes Netz mit zwölf Geräten an zwei Standorten. Sieben eingebaute
+Fehler erzeugen 18 Alarme. Durchgespielt habe ich einen OSPF-Fall: Ein Router und ein
+Core-Switch werden keine Nachbarn, weil die MTU auf beiden Seiten verschieden ist, 1400 gegen</p>
+<ol><li>Die Nachbarschaft bleibt im Zustand EXSTART hängen.</li></ol>
+<figure class="media bl-bild"><img src="../bilder/2026-11-10-ciscoops-alarm.jpg" alt="Alarmzentrale mit dem OSPF-Alarm und seiner Prüfkette" width="800" height="500" loading="lazy" decoding="async"><figcaption><b>Abb. 3</b> · Ein Alarm im simulierten Demo-Netz: Die dritte Prüfung findet den MTU-Unterschied</figcaption></figure>
+<p>CiscoOps findet den Unterschied, schlägt die Korrektur vor, wartet auf die Freigabe, führt aus
+und prüft nach. Auch den Rückweg habe ich in diesem Fall ausprobiert.</p>
+<h2 id="technik-und-umfang">Technik und Umfang</h2>
+<p>Das Backend ist FastAPI mit Python 3.11, SQLAlchemy 2 asynchron, PostgreSQL 16, Redis 7 und
+Celery 5. Das Frontend ist React 18 mit TypeScript und Vite. Auf der Python-Seite sind es rund
+29 300 Zeilen mit 132 Routen und 17 Regeln in YAML, im Frontend rund 10 600 Zeilen. 581 Tests
+laufen in etwa zweieinhalb Minuten durch.</p>
+<h2 id="was-schiefging">Was schiefging</h2>
+<ul><li><strong>Vier Augen mit nur einem Admin:</strong> Einen Vorschlag, den der Admin der Demo selbst angelegt hat, kann niemand genehmigen. In der Demo schlägt deshalb der Operator vor, der Admin zeichnet gegen.</li><li><strong>FastAPI ignoriert unbekannte Parameter.</strong> Das Frontend schickte <code>device_id</code>, neun Listen erwarteten <code>device</code>. Statt eines Fehlers zeigte die Geräteseite die Daten aller Geräte. Der Mock hatte den falschen Namen ebenfalls angenommen, deshalb fiel es in den Tests nicht auf.</li><li><strong>Das simulierte Netz lebt im Speicher eines Prozesses.</strong> Ein Celery-Worker hatte seine eigene, fehlerfreie Kopie untersucht und 15 der 18 Demo-Alarme geschlossen.</li><li><strong>Zwei Audit-Schreiber gleichzeitig</strong> gaben beim Neuladen einer Seite einen Fehler 500, weil beide dasselbe Kettenglied anhängen wollten. Abhilfe: Savepoint und neu verketten, unter SQLite <code>BEGIN IMMEDIATE</code>.</li><li><strong>Die Testsuite hing einmal 20 Minuten.</strong> Sie lief gegen einen Broker ohne Worker. Seitdem läuft sie nur mit Zeitlimit.</li></ul>
+<p>Nicht erprobt sind der Betrieb mit Docker und echte Geräte. Bis dahin bleibt CiscoOps ein
+Prototyp.</p>
             </div>
         </div>
     </article>
@@ -54,6 +81,6 @@ erprobt, bisher nur mit Tests.</p>
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

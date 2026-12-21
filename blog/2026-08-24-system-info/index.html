@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>System-Info: was ein Browser verrät · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,20 +28,61 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-08-24-system-info.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-08-24-system-info.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-08-24-system-info.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">System-Info: was ein Browser verrät</h1>
                 <div class="bl-meta"><time datetime="2026-08-24">Mo, 24.08.2026</time><span class="pj-tech">Browser</span><span class="pj-tech">JavaScript</span><span class="pj-tech">WebRTC</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Die System-Info-Seite zeigt, was eine Webseite über Gerät und Verbindung erfahren kann:
-Bildschirm, Sprache, Zeitzone, Eckdaten der Hardware und über WebRTC auch Netzwerkadressen.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-08-24-system-info-quellen.png" alt="Woher die Werte der System-Info kommen. Das meiste liefert der Browser selbst, für IP und Stadt fragt die Seite drei fremde Dienste." width="1185" height="773" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Woher die Werte der System-Info kommen. Das meiste liefert der Browser selbst, für IP und Stadt fragt die Seite drei fremde Dienste.</figcaption></figure><p>Die System-Info zeigt, was eine Webseite über Gerät und Verbindung erfahren kann, ohne dass man
+etwas installiert oder freigibt: Betriebssystem, Grafikkarte, Prozessor, Bildschirm, Sprache,
+Zeitzone und die eigene IP-Adresse. Ende August habe ich die Seite gründlich durchgesehen und zwei
+alte Fehler behoben.</p>
 
-<p>Die Auswertung läuft nur im Browser und startet erst nach einer Einwilligung. Ende August habe
-ich die Seite durchgesehen. Das Datum zeigte den Vormonat an, und in Firefox und Safari blieb
-die WebRTC-Auswertung leer, weil der Code zuerst nach einer veralteten Schreibweise suchte.
-Beides ist behoben. Seit Oktober hat die Seite eine eigene Adresse.</p>
+<h2 id="was-die-seite-zeigt">Was die Seite zeigt</h2>
+<p>Die Werte stehen in Karten nach Themen: Netzwerk und Standort, Hardware, Prozessor, Speicher,
+Browser, Zeit und ganz unten ein Fingerabdruck. Das meiste davon liefert der Browser auf Nachfrage
+selbst:</p>
+<ul><li><code>navigator</code> nennt Sprache, Anzahl der logischen Kerne und den Arbeitsspeicher, grob gerundet.</li><li><strong>Client Hints</strong> verraten in Chromium-Browsern Architektur, Wortbreite und die genaue Windows-Version.</li><li><strong>WebGL</strong> nennt den Namen der Grafikkarte, <strong>WebGPU</strong> zusätzlich die Chip-Generation.</li><li><code>screen</code>, <code>Intl</code> und die Akku-Schnittstelle liefern Auflösung, Zeitzone und Ladestand.</li></ul>
+<p>Für die öffentliche IP, getrennt nach IPv4 und IPv6, und für die Stadt fragt die Seite drei
+fremde Dienste: cloudflare.com, icanhazip.com und geojs.io. Die sehen dabei die IP-Adresse, das
+steht auch so auf der Seite. Mehr als Stadt und Region lässt sich aus einer IP nicht ablesen.
+Andere Dienste lagen bei Kabelanschlüssen sogar daneben und nannten den Sitz des Anbieters. Eine
+genaue Adresse gibt es nur über die Standortfreigabe des Browsers. Dafür hat die Seite einen
+eigenen Knopf, und erst nach Klick und Freigabe macht photon.komoot.io aus den Koordinaten eine
+Anschrift.</p>
+<p>Über <strong>WebRTC</strong>, den Verbindungsaufbau für Video-Telefonie im Browser, konnte man früher die
+lokalen Adressen im Heimnetz auslesen. Aktuelle Browser geben stattdessen meist nur einen
+zufälligen Namen auf <code>.local</code> heraus. Die Seite zeigt, was im jeweiligen Browser noch durchkommt.</p>
+<h2 id="schaetzen-statt-messen">Schätzen statt messen</h2>
+<p>Zwei Werte gibt der Browser absichtlich nicht her, die Seite nähert sich ihnen an und sagt das
+dazu.</p>
+<p><strong>Prozessor:</strong> Einen Modellnamen gibt keine Schnittstelle heraus, er wäre ein starkes
+Wiedererkennungsmerkmal. Aus der Zahl der logischen Kerne schlägt die Seite deshalb passende
+Modelle vor, bei 16 etwa Ryzen 7 3700X, Core i9-9900K oder Core i5-12600K. Bei Intel-Chips mit
+Leistungs- und Effizienzkernen zählen nur die großen Kerne doppelt. Eindeutig wird es nie. Auf
+Android steht im Client Hint immerhin die Gerätebezeichnung, daraus folgt der verbaute Chip.</p>
+<p><strong>Speicherplatz:</strong> <code>navigator.storage.estimate()</code> sieht aus, als nenne es die Größe der Platte.
+Chromium meldet dort aber fest „Belegung plus 10 GiB“, damit man Inkognito-Fenster nicht am
+kleineren Kontingent erkennt. Ein Rechner mit großer Platte und ein Handy mit einem Achtel davon
+meldeten fast denselben Wert, rund 9 GiB. Die Seite ordnet deshalb nur die Geräteklasse zu und
+schreibt „Zuordnung, keine Messung“ daneben.</p>
+<p>Auch Windows 11 erkennt man nicht am User-Agent. Der steht bei „Windows NT 10.0“ fest. Erst der
+Client Hint <code>platformVersion</code> ab 13 verrät die neuere Version.</p>
+<h2 id="die-zwei-fehler">Die zwei Fehler</h2>
+<ul><li><strong>Das Datum zeigte den Vormonat.</strong> <code>getMonth()</code> zählt in JavaScript ab 0, das <code>+ 1</code> fehlte.</li><li><strong>Firefox und Safari blieben bei WebRTC leer.</strong> Der Code fragte nur nach den alten Schreibweisen mit Herstellerpräfix, die Standardfassung war auskommentiert. Jetzt kommt <code>RTCPeerConnection</code> ohne Präfix zuerst. Fehlt WebRTC ganz, steht dort ein klarer Satz statt „Error.“.</li></ul>
+<p>Schon im Juli war ein anderer Fehler aufgefallen: Ein alter Einwilligungsblock in <code>index.js</code>
+schickte nach der Umstellung jeden Besuch auf die Startseite. Er suchte die Zustimmung unter
+einem Schlüssel, den es nicht mehr gab. Der Block ist ersatzlos raus.</p>
+<h2 id="der-hinweis-vorab">Der Hinweis vorab</h2>
+<p>Wer die Seite öffnet, sieht zuerst einen Hinweis zur Datenerhebung mit einem Häkchen für die
+Datenschutzerklärung. Wer ihn ohne Bestätigung schließt, landet wieder auf der Startseite. Die
+Bestätigung gilt nur für die laufende Sitzung. Gespeichert wird auf keinem Server etwas.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-08-24-system-info-einwilligung.png" alt="Hinweis zur Datenerhebung über der System-Info, alle Felder leer" width="750" height="600" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Der Hinweis beim Öffnen. Für dieses Bild habe ich die Messskripte entfernt, alle Felder bleiben leer.</figcaption></figure>
+<p>Der Fingerabdruck unten stammt von FingerprintJS 3 und fasst viele dieser Werte zu einer Kennung
+zusammen. Sie zeigt, wie gut sich ein Browser auch ohne Cookie wiedererkennen ließe. Seit
+Oktober hat die System-Info eine eigene Adresse.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://webrtc.clarkie.de/" rel="noopener">System-Info öffnen →</a></div>
         </div>
@@ -55,6 +96,6 @@ Beides ist behoben. Seit Oktober hat die Seite eine eigene Adresse.</p>
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

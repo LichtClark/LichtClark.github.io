@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>Dateifreigabe: ein Ordner, ein Link · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,19 +28,51 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-10-01-dateifreigabe.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-01-dateifreigabe.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-01-dateifreigabe.md</span><span class="link-tag">≈ 2 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Dateifreigabe: ein Ordner, ein Link</h1>
                 <div class="bl-meta"><time datetime="2026-10-01">Do, 01.10.2026</time><span class="pj-tech">Werkzeug</span><span class="pj-tech">Python</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Manchmal will man jemandem einfach einen Ordner geben, ohne Cloud-Konto und ohne Anmeldung.
-Dateifreigabe macht genau das: Ordner auf die Startdatei ziehen, Link verschicken.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-10-01-dateifreigabe-uebersicht.png" alt="So sieht der Empfänger die Freigabe, hier mit einem Testordner voller Beispieldateien" width="1200" height="388" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · So sieht der Empfänger die Freigabe, hier mit einem Testordner voller Beispieldateien</figcaption></figure><p>Manchmal will man jemandem einfach einen Ordner geben, ohne Cloud-Konto und ohne Anmeldung.
+Dateifreigabe macht genau das: Ordner auf die Startdatei ziehen, Link verschicken. Der Empfänger
+braucht nur einen Browser.</p>
 
-<p>Im Heimnetz reicht die lokale Adresse. Für unterwegs baut das Programm einen Schnelltunnel mit
-zufälliger Adresse auf. Ganze Ordner kommen als ZIP, das erst beim Herunterladen entsteht, und
-abgebrochene Downloads lassen sich fortsetzen. Nötig ist nur Python, ohne zusätzliche Pakete.</p>
+<h2 id="so-laeuft-es">So läuft es</h2>
+<p>Ich ziehe einen Ordner auf <code>Freigabe.bat</code>. Ein Doppelklick ohne Ordner gibt den Unterordner
+<code>Freigabe</code> frei. Das Skript startet einen kleinen Webserver und baut einen Cloudflare-Schnelltunnel
+mit zufälliger Adresse auf. Der Link landet in der Zwischenablage. Wer nur im eigenen Netz teilen
+will, nimmt <code>Freigabe nur lokal.bat</code>, dann gibt es keinen Tunnel.</p>
+<p>Der Tunnel lebt nur, solange das Fenster offen ist. Fenster zu, Link tot. Jeder Start gibt einen
+neuen Link. Ein Konto bei Cloudflare ist dafür nicht nötig.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-10-01-dateifreigabe-ablauf.png" alt="Ablauf vom Ordner bis zum Link und die echte Hilfe-Ausgabe" width="1185" height="839" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Vom Ordner zum Link, darunter die Ausgabe von freigabe.py --help</figcaption></figure>
+<h2 id="nur-lesen-nichts-sonst">Nur lesen, nichts sonst</h2>
+<p><code>freigabe.py</code> hat 682 Zeilen und kommt mit der Standardbibliothek von Python aus. Weil die
+Freigabe ohne Anmeldung läuft, ist sie bewusst eng gebaut:</p>
+<ul><li>Der Server beantwortet nur <code>GET</code> und <code>HEAD</code>. Hochladen, Löschen oder Umbenennen gibt es nicht.</li><li>Versteckte Dateien, also alles, was mit einem Punkt beginnt, bleiben privat.</li><li>Pfade, die aus dem freigegebenen Ordner herausführen, werden abgewiesen.</li></ul>
+<h2 id="ordner-als-zip-ohne-zwischendatei">Ordner als ZIP, ohne Zwischendatei</h2>
+<p>Jeder Unterordner lässt sich am Stück als ZIP holen. Das ZIP entsteht erst beim Herunterladen und
+wird direkt in die Antwort geschrieben, ohne Kopie auf der Platte. Dafür nutze ich <code>zipfile</code> mit
+einem kleinen Schreibstrom, der nicht zurückspringen kann. Komprimiert wird nicht (<code>ZIP_STORED</code>),
+das ZIP ist nur eine Hülle um die Dateien. Zip64 ist eingeschaltet, damit auch Ordner über 4 GB
+gehen.</p>
+<p>Weil die Länge eines solchen ZIP vorher nicht feststeht, endet die Antwort einfach mit dem Ende
+der Verbindung. Einzelne große Dateien dagegen unterstützen <code>Range</code>-Anfragen. Ein abgebrochener
+Download lässt sich so fortsetzen, statt von vorn zu beginnen.</p>
+<h2 id="wer-laedt-gerade">Wer lädt gerade?</h2>
+<p>Unter <code>/_admin</code> gibt es eine Live-Ansicht der laufenden Downloads, die sich alle 1,5 Sekunden
+erneuert. Sie zeigt auch, von wo geladen wird. Deshalb bekommt sie mit Internet-Link bei jedem
+Start einen Zufallstoken, sonst sähe jeder, der den Link hat, die Adressen der anderen. Den
+Admin-Link sieht nur der Freigebende im Konsolenfenster. Gäste bekommen keinen Knopf dafür.</p>
+<p>Am 2. November fand ich einen Fehler: Das JavaScript der Live-Ansicht hängte den Token als
+<code>&amp;t=</code> statt <code>?t=</code> an die Datenabfrage. Mit eigenem <code>--admin-token</code> blieb die Ansicht deshalb leer.</p>
+<h2 id="der-tunnel">Der Tunnel</h2>
+<p>Der Tunnel läuft über <code>cloudflared</code> mit einer leeren, eigenen Konfiguration. So kann eine schon
+vorhandene Konfigurationsdatei nicht dazwischenfunken.
+Den Link zeigt das Skript erst, wenn <code>cloudflared</code> eine registrierte Verbindung meldet.</p>
+<p>Eine Falle bleibt: Manchmal meldet der Tunnel „registriert“, und der Name lässt sich trotzdem nicht
+auflösen (NXDOMAIN). Dann hilft nur Fenster schließen und neu starten, mit einem neuen Link.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/dateifreigabe" rel="noopener">Repo ansehen →</a></div>
         </div>
@@ -54,6 +86,6 @@ abgebrochene Downloads lassen sich fortsetzen. Nötig ist nur Python, ohne zusä
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>Hier gibt es jetzt einen Blog · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,21 +28,51 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-12-20-blog-gestartet.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-12-20-blog-gestartet.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-12-20-blog-gestartet.md</span><span class="link-tag">≈ 2 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Hier gibt es jetzt einen Blog</h1>
                 <div class="bl-meta"><time datetime="2026-12-20">So, 20.12.2026</time><span class="pj-tech">clarkie.de</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Ab heute hat clarkie.de einen Blog. Hier schreibe ich auf, was in meinen Projekten passiert:
-wenn etwas fertig wird, wenn ich beim Bauen über eine Falle stolpere oder wenn sich etwas Neues
-anzuschauen lohnt.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-12-20-blog-gestartet-bauen.png" alt="Aus Textdateien werden Seiten. Ein Python-Skript baut die Übersicht, eine Seite je Beitrag und den Feed." width="1185" height="443" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Aus Textdateien werden Seiten. Ein Python-Skript baut die Übersicht, eine Seite je Beitrag und den Feed.</figcaption></figure><p>Ab heute hat clarkie.de einen Blog. Hier schreibe ich auf, was in meinen Projekten passiert: wenn
+etwas fertig wird, wenn ich beim Bauen über eine Falle stolpere oder wenn sich etwas Neues
+anzuschauen lohnt. Zum Start stehen 44 Beiträge drin, sie reichen zurück bis Juli 2026.</p>
+
+<h2 id="statisch-wie-der-rest">Statisch wie der Rest</h2>
+<p>Der Blog ist statisches HTML wie die übrige Seite. Es gibt keine Datenbank, kein CMS und nichts,
+was beim Aufruf rechnet. Geschrieben wird in kleinen Markdown-Dateien, eine je Beitrag. Oben
+steht ein kurzer Kopf mit Titel, Datum und Stichworten, darunter der Text:</p>
+<pre class="bl-code"><code>---
+titel: Mein neues Projekt
+datum: 2027-01-05
+tags: Python, Netzwerk
+---
+Erster Absatz. Er steht in der Übersicht.
+
+## Abschnitt
+Der Rest steht nur auf der Seite des Beitrags.</code></pre>
+<p>Zwischen den ersten Absatz und den Rest kommt eine Trennmarke als HTML-Kommentar. Sie ist hier
+nicht abgedruckt, weil sie in jedem Beitrag nur einmal vorkommen darf.</p>
+<p>Aus diesen Dateien baut <code>bauen.py</code> die Seiten. Das Skript hat rund 750 Zeilen und braucht nur die
+Standardbibliothek von Python, kein Paket, nichts zu installieren. Es versteht eine kleine
+Auswahl an Markdown: Überschriften, Listen, Tabellen, Codeblöcke, Links und Bilder. HTML im Text
+reicht es nicht durch.</p>
+<h2 id="was-dabei-herauskommt">Was dabei herauskommt</h2>
+<ul><li><strong>Die Übersicht.</strong> Alle Beiträge, das Neueste oben, nach Monaten gruppiert. Von längeren Beiträgen steht dort nur der Anfang bis zur Trennmarke, dazu eine geschätzte Lesezeit bei 200 Wörtern pro Minute.</li><li><strong>Eine Seite je Beitrag</strong> unter einer festen Adresse aus Datum und Namen.</li><li><strong>Ein Feed</strong> im Atom-Format mit den 20 neuesten Beiträgen.</li></ul>
 <p>Unter den Neuigkeiten stehen die Projekte, an denen ich zuletzt gearbeitet habe, mit Stand und
-Link. Die ganze Liste, nach Themen sortiert, bleibt auf <a href="https://clarkie.de/projekte/">clarkie.de/projekte</a>.</p>
+Link. Zum Start sind es neun. Die ganze Liste, nach Themen sortiert, bleibt auf
+<a href="https://clarkie.de/projekte/">clarkie.de/projekte</a>.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-12-20-blog-gestartet-uebersicht.png" alt="Kopf der Blog-Übersicht mit Monaten und Feed-Link" width="690" height="352" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Die Übersicht am ersten Tag: Monate wie Verzeichnisse, rechts oben der Feed</figcaption></figure>
+<h2 id="kleine-regeln-die-das-skript-prueft">Kleine Regeln, die das Skript prüft</h2>
+<p>Ein paar Dinge erzwingt <code>bauen.py</code>, statt dass ich daran denken muss:</p>
+<ul><li>Das Datum im Kopf muss zum Dateinamen passen. Ist nur der Monat bekannt, geht auch <code>datum: 2026-08</code>, dann zeigt der Beitrag nur den Monat.</li><li>Bilder müssen als Datei im Blog liegen. Adressen fremder Server lehnt es ab, so lädt keine Seite etwas von Dritten nach.</li><li>Jedes Bild bekommt Breite und Höhe ins HTML, damit beim Laden nichts springt.</li><li>Mit <code>--pruefen</code> baut es alles im Speicher und schreibt nichts. Es meldet nur, ob die erzeugten Dateien noch zur Quelle passen, und nennt Fehler mit Datei und Zeile.</li></ul>
+<p>Unfertiges liegt in einem eigenen Ordner für Entwürfe. Der wird nicht gebaut und landet auch nie
+im öffentlichen Repo.</p>
+<h2 id="mitlesen">Mitlesen</h2>
 <p>Wer mitlesen will, ohne vorbeizuschauen, kann den <a href="../feed.xml">Feed</a> in einen Feed-Reader
-eintragen. Kommentare gibt es keine; wer etwas loswerden will, schreibt an
-<a href="mailto:kontakt@clarkie.de">kontakt@clarkie.de</a>.</p>
+eintragen. Kommentare gibt es keine. Wer etwas loswerden will, findet die Kontaktadresse im
+<a href="https://clarkie.de/impressum/">Impressum</a>.</p>
             </div>
         </div>
     </article>
@@ -71,6 +101,6 @@ eintragen. Kommentare gibt es keine; wer etwas loswerden will, schreibt an
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

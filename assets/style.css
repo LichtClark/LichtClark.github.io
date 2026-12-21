@@ -1061,6 +1061,13 @@ a.bl-feed:hover, .bl-gehoert a.link-tag:hover { color: var(--up); border-color: 
 .bl-tabelle th, .bl-tabelle td { padding: 6px 9px; border-bottom: 1px dashed var(--border); vertical-align: top; }
 .bl-tabelle tbody tr:last-child td { border-bottom: none; }
 .bl-bild { margin: 2px 0 12px; }
+.bl-bild img { border: 1px solid var(--border); }
+/* Übersicht: Kopfbild als einheitlicher Streifen (oberer Teil), Klick öffnet den Beitrag */
+.bl-eintrag .bl-bild { margin: 10px 0 4px; }
+.bl-eintrag .bl-bild img { aspect-ratio: 3 / 1; object-fit: cover; object-position: center top; transition: border-color .12s; }
+.bl-eintrag .bl-bild figcaption { display: none; }
+.bl-eintrag .bl-bildlink { display: block; }
+.bl-eintrag .bl-bildlink:hover img { border-color: var(--up); }
 .bl-bild figcaption { line-height: 1.45; font-size: .64rem; color: var(--dim); letter-spacing: .3px; padding: 7px 2px 1px; }
 .bl-bild figcaption b { color: var(--text); font-weight: normal; letter-spacing: 1px; text-transform: uppercase; }
 

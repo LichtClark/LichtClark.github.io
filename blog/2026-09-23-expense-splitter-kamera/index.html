@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>Expense Splitter liest Belege mit der Kamera · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,19 +28,56 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-09-23-expense-splitter-kamera.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-09-23-expense-splitter-kamera.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-09-23-expense-splitter-kamera.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Expense Splitter liest Belege mit der Kamera</h1>
                 <div class="bl-meta"><time datetime="2026-09-23">Mi, 23.09.2026</time><span class="pj-tech">Browser</span><span class="pj-tech">PWA</span><span class="pj-tech">OCR</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Der Expense Splitter teilt Gruppenausgaben fair auf: wer was bezahlt hat und wer wem wie viel
-schuldet. Seit heute liest er Belege mit der Kamera, statt dass man Beträge abtippt.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-09-23-expense-splitter-kamera-ablauf.png" alt="Vom Foto zum Betrag an einem selbst erzeugten Testbon. Ecken und Ergebnis stammen aus echten Läufen von docscan.js und parseReceipt(), der OCR-Text mit typischen Lesefehlern ist nachgestellt." width="1185" height="554" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Vom Foto zum Betrag an einem selbst erzeugten Testbon. Ecken und Ergebnis stammen aus echten Läufen von docscan.js und parseReceipt(), der OCR-Text mit typischen Lesefehlern ist nachgestellt.</figcaption></figure><p>Der Expense Splitter teilt Gruppenausgaben fair auf: wer was bezahlt hat und wer wem wie viel
+schuldet. Seit heute liest er Kassenbons mit der Kamera. Betrag, Datum und Geschäft tragen sich
+selbst ein, und alles passiert auf dem Handy, kein Foto geht an einen fremden Dienst.</p>
 
-<p>Man hält den Kassenbon vor die Kamera, die Texterkennung liest die Beträge heraus, und man
-ordnet sie zu. Gruppen funktionieren über mehrere Geräte hinweg. Gleichzeitig habe ich das
-Rechtemodell umgebaut: Ausgaben und Belege sieht nur, wer zur Gruppe gehört.</p>
+<h2 id="bon-finden-und-gerade-ruecken">Bon finden und gerade rücken</h2>
+<p>„Beleg scannen“ öffnet die Kamera direkt in der App. <code>docscan.js</code> sucht im verkleinerten
+Graubild die größte helle Fläche, legt eine konvexe Hülle darum und daraus das Viereck mit der
+größten Fläche. Hält man kurz still, löst die App von selbst aus. Eine Homographie entzerrt dann
+die Perspektive, sodass aus einem schräg fotografierten Bon ein gerades Rechteck wird. Passt der
+Rahmen nicht, zieht man die vier Ecken zurecht. Eine Bibliothek brauchte das nicht, es ist reine
+Bildrechnung in JavaScript.</p>
+<p>Dazu gibt es einen Blitz-Knopf für dunkle Restaurants, und Fotos aus der Galerie lassen sich genauso
+zuschneiden. Die Kamera geht nach der Aufnahme sofort aus. Gespeichert wird nur der
+zugeschnittene Beleg, verkleinert und ohne Standortdaten.</p>
+<h2 id="texterkennung-im-browser">Texterkennung im Browser</h2>
+<p>Gelesen wird mit Tesseract.js 7, das ich selbst ausliefere, samt deutscher Sprachdatei mit
+1,3 MB. Geladen wird erst beim ersten Scan, einmalig rund 5 MB. Die Dateien liegen danach in einem
+eigenen Cache, der App-Updates übersteht. Vor dem Lesen wird das Bild in Graustufen umgerechnet,
+im Kontrast angehoben und auf höchstens 1800 × 3200 Pixel begrenzt.</p>
+<p>Eine Falle steckte im Seitenlayout-Modus von Tesseract. Die Modi 3 (automatisch) und 4 (eine
+Spalte) trennten die rechte Preisspalte vom Rest und verloren die Beträge. Modus 6 liest den Bon
+als einen Textblock und behält die Zeilen zusammen. Ist das Ergebnis unsicher, folgt ein zweiter
+Durchgang mit Modus 11 für verstreuten Text.</p>
+<h2 id="aus-text-werden-zahlen">Aus Text werden Zahlen</h2>
+<p>Die eigentliche Arbeit macht <code>parseReceipt()</code>. Es ordnet jede Zeile ein: Summe, Zahlung,
+Zwischensumme oder Rauschen. Dabei</p>
+<ul><li>erkennt es Schlüsselwörter auch mit einem Lesefehler,</li><li>repariert typische Verwechsler wie <code>O</code> statt <code>0</code> oder <code>l</code> statt <code>1</code>,</li><li>rechnet bei Barzahlung „Gegeben minus Rückgeld“ nach,</li><li>erkennt Trinkgeld auf Kartenbelegen und überspringt Steuertabellen,</li><li>nimmt kein Datum aus der Zukunft,</li><li>und erkennt bekannte Marken im Kopf des Bons.</li></ul>
+<p>Bei Franken, Kronen, Złoty, Pfund oder Dollar stellt sich die Währung um. Liegt die App daneben,
+tippt man einen der anderen Beträge vom Beleg an. Was man selbst eingetippt hat, überschreibt sie
+nie.</p>
+<h2 id="die-lektion-vom-auswendiglernen">Die Lektion vom Auswendiglernen</h2>
+<p>Mein erster Parser bestand eine Sammlung von 84 Bons aus acht Ländern. Dann kam eine zweite
+Sammlung mit 61 gezielt schweren Bons aus zwölf Ländern, und er las nur 32 davon richtig. Er
+hatte die erste Sammlung gelernt, nicht Kassenbons. Ich habe ihn danach an vielen Stellen
+umgebaut, etwa mit einer eigenen Klasse für „zu zahlen“ in mehreren Sprachen und Regeln für
+getrennte Wort- und Zahlenspalten.</p>
+<p>Der eigentliche Test kam danach: 50 Bons, die vor der Überarbeitung niemand angesehen hatte.
+Ergebnis: Betrag, Datum und Geschäft 50 von 50, die Währung 49 von 50. Beim fünfzigsten blieb sie
+offen, falsch war keine. Alle drei Sammlungen laufen seitdem mit festen Mindestquoten in der
+Testsuite mit. Im Dezember meldete ein Lauf 7815 bestandene Tests.</p>
+<h2 id="nur-fuer-die-gruppe">Nur für die Gruppe</h2>
+<p>Mit den Belegfotos habe ich auch das Rechtemodell umgebaut. Ausgaben, Zahlungen und Belege sieht
+nur, wer Mitglied der Gruppe ist. Gruppen funktionieren dabei über mehrere Geräte hinweg.</p>
 <p>Seit dem 20. Oktober läuft die App nicht mehr bei einem Cloud-Anbieter, sondern auf eigener
 Hardware. Angemeldet wird man mit dem clarkie-Konto.</p>
             </div>
@@ -72,6 +109,6 @@ Hardware. Angemeldet wird man mit dem clarkie-Konto.</p>
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

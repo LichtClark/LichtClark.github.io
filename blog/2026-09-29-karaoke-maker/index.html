@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>Karaoke Maker: jedes Lied zum Mitsingen · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,19 +28,50 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-09-29-karaoke-maker.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-09-29-karaoke-maker.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-09-29-karaoke-maker.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Karaoke Maker: jedes Lied zum Mitsingen</h1>
                 <div class="bl-meta"><time datetime="2026-09-29">Di, 29.09.2026</time><span class="pj-tech">Musik</span><span class="pj-tech">Python</span><span class="pj-tech">Whisper</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Karaoke Maker macht aus einem Lied eine Karaoke-Fassung: Eine KI trennt die Stimme von der Musik,
-der Text läuft Wort für Wort mit.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-09-29-karaoke-maker-ablauf.png" alt="Die sechs Schritte vom Lied bis zur Bühne" width="1185" height="417" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Die sechs Schritte vom Lied bis zur Bühne</figcaption></figure><p>Karaoke Maker macht aus einem Lied eine Karaoke-Fassung: Eine KI trennt die Stimme von der Musik,
+der Text läuft Wort für Wort mit. Gesungen wird mit Wertung, allein, zu zweit oder als Party mit
+Handys. Alles läuft lokal am PC.</p>
 
-<p>Den Gesang trennt Demucs ab. Den Liedtext holt das Programm aus einer freien Textdatenbank und
-legt ihn mit Whisper Wort für Wort auf die Zeit. Eine Notenbahn zeigt die Tonhöhe. Gesungen wird
-mit Wertung und Bestenliste, im Party-Modus auch in Teams. Alles läuft lokal am PC.</p>
+<h2 id="worum-es-geht">Worum es geht</h2>
+<p>Ich wollte nicht auf fertige Karaoke-Fassungen angewiesen sein. Jedes Lied, das man findet, soll in
+einer halben Minute singbar sein. Gebaut ist es als FastAPI-Server mit einer Weboberfläche. Eine
+Fassung als Windows-Programm mit Symbol im Infobereich gibt es auch.</p>
+<h2 id="wie-es-funktioniert">Wie es funktioniert</h2>
+<p>Das Lied kommt per Suche, YouTube-Link oder als eigene Datei. Zuerst trennt ein Modell die Stimme von
+der Musik, anfangs demucs, später BS-RoFormer mit getrennter Haupt- und Chorstimme. Den Text sucht das
+Programm in mehreren freien Quellen und gleicht jede Fassung gegen das ab, was Whisper auf der
+Gesangsspur hört. Die Wertung dafür: Übereinstimmung mit dem Gesang 55 Prozent, Einigkeit der Quellen
+30 Prozent, passende Länge 10 Prozent, vorhandene Zeitmarken 5 Prozent.</p>
+<p>Für die Wortzeiten läuft faster-whisper mit large-v3-turbo. Die Zeiten von Whisper lagen aber oft
+0,5 s zu früh, weil das erste Wort einer Phrase am Ende der vorigen klebte. Deshalb richtet ein
+zweiter Schritt den fertigen Text per CTC-Feinausrichtung auf die Gesangsspur aus, Wort für Wort.
+Die Notenbahn zeigt die Tonhöhe der Originalstimme je Wort.</p>
+<h2 id="singen-und-wertung">Singen und Wertung</h2>
+<p>Die Wertung reicht von 0 bis 100 Punkten: 60 für den Text, 30 für die Töne, 10 für saubere Zeilen.
+Den Text jeder gesungenen Zeile prüft Whisper in etwa 0,1 s. Die Tonhöhe misst der Browser live mit dem
+YIN-Verfahren. Zu zweit gibt es Duett und Duell, inzwischen bis zu vier Stimmen. Im Party-Modus
+treten Gäste per QR-Code bei, wünschen Lieder und singen am Handy mit.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-09-29-karaoke-maker-messwerte.png" alt="Messwerte zu Tempo und Wortprüfung" width="1186" height="484" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Verarbeitung je Lied vorher und nachher, Wortprüfung mit und ohne Summen</figcaption></figure>
+<h2 id="was-knifflig-war">Was knifflig war</h2>
+<ul><li><strong>Whisper glaubt, was man ihm sagt.</strong> Den Liedtitel als Hinweis mitzugeben schadete: In einem Test erkannte Whisper damit 21 statt 75 Wörter. Und gab ich bei der Wertung die erwartete Zeile vor, zählte sogar Summen zu 30 Prozent als gesungen. Jetzt hört Whisper erst ohne Vorgabe zu. Nur wenn mindestens 40 Prozent passen, folgt ein zweiter Durchgang mit der Zeile.</li><li><strong>Feinausrichtung in Stücken.</strong> Das Ausrichtungsmodell normiert über die ganze Eingabe. In 30-Sekunden-Stücken erkannte es fast nichts, in 8-Sekunden-Stücken lag es genau auf den Einsätzen.</li><li><strong>Schleifen.</strong> Whisper hängt manchmal und schreibt dieselbe Phrase Dutzende Male, in einem Fall 58-mal in 56 Sekunden. Solche Schleifen erkennt das Programm und hört die Stelle neu ab.</li><li><strong>Die Sprache.</strong> Einfach eine Sprache fest einzustellen half nicht: Bei einem niederländischen Lied erkannte Whisper so 25 Prozent, mit falsch geratenem Deutsch 47 Prozent. Umgekehrt hörte es bei einem mongolischen Lied englische Floskeln. Jetzt bestimmt die Mehrheit der gefundenen Liedtexte die Sprache, bei gemischten Texten bleibt Whisper mehrsprachig.</li><li><strong>Gesangsreste.</strong> demucs ließ etwa 23 dB unter der Stimme noch hörbaren Gesang im Instrumental. Ein zweiter Durchgang über das Instrumental entfernt ihn.</li><li><strong>Browser-Cache.</strong> Nach Updates mischte der Browser alte und neue Skripte. Seitdem muss er die Oberfläche bei jedem Laden neu prüfen.</li></ul>
+<h2 id="tempo">Tempo</h2>
+<p>In der ersten Fassung brauchte ein Lied 35,6 Sekunden. Danach bleiben die Modelle auf der
+Grafikkarte, die Gesangsspur geht direkt als Array an Whisper, Online-Abfragen laufen parallel, und
+das nächste Lied wird schon vorbereitet. Jetzt sind es 13,7 Sekunden, zwölf Lieder in 124 Sekunden.</p>
+<h2 id="ein-installer-in-einer-datei">Ein Installer in einer Datei</h2>
+<p>Das Programm sollte als eine einzige Datei ohne Internet installierbar sein. Windows und Inno Setup
+kommen aber nur bis etwa 4,2 GB je EXE. Doppelte NVIDIA-Bibliotheken flogen raus, Whisper läuft jetzt
+als int8-Modell: gleiche Erkennung, dreimal schneller. Das Ganze steckt als 7z-Archiv in einem
+selbstentpackenden Starter. Eine Falle zum Schluss: Heißt eine EXE ohne Manifest „Setup“, verlangt
+Windows Administratorrechte. Ein eigenes Manifest erlaubt jetzt die Installation nur für den eigenen
+Benutzer.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/karaoke-maker" rel="noopener" title="Privates Repo – Anmeldung nötig">Repo ansehen →</a><span class="link-tag" title="Privates Repo – Anmeldung nötig">Privat</span></div>
         </div>
@@ -54,6 +85,6 @@ mit Wertung und Bestenliste, im Party-Modus auch in Teams. Alles läuft lokal am
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

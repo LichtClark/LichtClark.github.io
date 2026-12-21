@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>DomainCheck: freie Domains finden · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,20 +28,51 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-11-20-domaincheck.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-20-domaincheck.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-20-domaincheck.md</span><span class="link-tag">≈ 2 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">DomainCheck: freie Domains finden</h1>
                 <div class="bl-meta"><time datetime="2026-11-20">Fr, 20.11.2026</time><span class="pj-tech">Werkzeug</span><span class="pj-tech">Python</span><span class="pj-tech">RDAP</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Wer eine Domain sucht, tippt Namen einzeln in Suchmasken. DomainCheck nimmt eine Wortliste und
-prüft alle Wörter auf einmal gegen viele Endungen.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-11-20-domaincheck-ablauf.png" alt="Von der Wortliste zur Tabelle: erst DNS, dann RDAP, auf Wunsch Preise" width="1185" height="587" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Von der Wortliste zur Tabelle: erst DNS, dann RDAP, auf Wunsch Preise</figcaption></figure><p>Wer eine Domain sucht, tippt Namen einzeln in Suchmasken. DomainCheck nimmt eine Wortliste und
+prüft alle Wörter auf einmal gegen viele Endungen. Dabei habe ich gelernt, dass „frei“ und
+„günstig“ zwei verschiedene Dinge sind.</p>
 
-<p>Die Abfrage läuft über RDAP, den Nachfolger von WHOIS, direkt bei den Registrys. Manche bremsen
-bei vielen Anfragen, darauf nimmt das Programm Rücksicht. Die Ergebnisse landen als Text- und
-CSV-Datei. Preis und Premium-Status freier Domains soll es über die Schnittstelle eines
-Registrars anzeigen; dafür fehlt noch ein API-Schlüssel.</p>
+<h2 id="das-prinzip">Das Prinzip</h2>
+<p>Eine Textdatei mit einem Wort pro Zeile, dazu eine Auswahl an Endungen. Standard sind <code>.com</code>,
+<code>.online</code>, <code>.space</code> und <code>.site</code>, mit „viele“ werden es 14. Jedes Wort wird mit jeder Endung
+kombiniert und in zwei Stufen geprüft.</p>
+<p><strong>Erst DNS.</strong> Löst ein Name auf, ist er vergeben. Das geht schnell. Vorher macht das Tool eine Gegenprobe mit einem erfundenen Namen. Manche DNS-Server beantworten
+nämlich auch Namen, die es nicht gibt, mit einer Adresse, etwa für eine Werbeseite. Dann wäre jede
+Domain scheinbar vergeben.</p>
+<p><strong>Dann RDAP.</strong> Was nicht auflöst, kann trotzdem registriert sein. RDAP ist der Nachfolger von
+WHOIS und antwortet in JSON. Welcher Server für welche Endung zuständig ist, steht in einer Liste
+der IANA. DomainCheck lädt sie und hält sie sieben Tage vor. <code>.de</code> und <code>.io</code> fehlen dort, die habe
+ich von Hand ergänzt. Antwortet der Server mit 200, ist die Domain vergeben, bei 404 ist sie frei.</p>
+<h2 id="die-radix-bremse">Die Radix-Bremse</h2>
+<p>Die Endungen <code>.online</code>, <code>.space</code>, <code>.site</code>, <code>.store</code>, <code>.tech</code> und <code>.website</code> gehören alle zur
+Registry Radix. Deren RDAP-Server lässt etwa 20 Anfragen am Stück zu, danach nur noch eine pro
+Sekunde. Wer schneller fragt, bekommt HTTP 429. DomainCheck hat dafür eine Bremse, die ihren Takt
+selbst einregelt. 60 Wörter mit vier Endungen dauern so etwa dreieinhalb Minuten.</p>
+<h2 id="frei-heisst-nicht-guenstig">Frei heißt nicht günstig</h2>
+<p>RDAP meldete <code>pixel.online</code>, <code>pixel.space</code> und <code>pixel.site</code> als frei. Bei Hostinger sind sie aber
+Premium-Domains und kosten 750 bis 3 250 Dollar im ersten Jahr. RDAP verrät das nicht.</p>
+<p>Deshalb gibt es eine dritte, freiwillige Stufe: Preise über die Schnittstelle eines Registrars.
+Hostinger kam dafür nicht in Frage. Die Schnittstelle hinter der Suchseite ist per Cloudflare gegen
+Skripte gesperrt, und das umgehe ich nicht. Porkbun dagegen hat eine offizielle API. Sie prüft bis
+zu 25 Domains pro Anfrage, höchstens 200 pro Minute, und liefert Preis, Verlängerung und ob die
+Domain Premium ist.</p>
+<h2 id="was-herauskommt">Was herauskommt</h2>
+<p>Am Ende stehen zwei Dateien im Ordner <code>ergebnisse</code>: eine Textdatei nur mit den freien Namen und
+eine CSV mit allem. In der Tabelle steht je Domain einer dieser Werte:</p>
+<div class="bl-tabelle"><table><thead><tr><th>Wert</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>frei</code></td><td>nicht registriert, ohne Schlüssel weiß das Tool nicht mehr</td></tr><tr><td><code>1.03$</code></td><td>normal buchbar, Preis fürs erste Jahr</td></tr><tr><td><code>P750$</code></td><td>Premium: frei, aber teuer</td></tr><tr><td><code>gesp.</code></td><td>nicht registriert, aber nicht buchbar, weil reserviert</td></tr><tr><td><code>?</code></td><td>Abfrage fehlgeschlagen</td></tr><tr><td><code>n/a</code></td><td>Registry ohne RDAP</td></tr></tbody></table></div>
+<p>Eine kleine Falle zum Schluss: Preise wie <code>25.08</code> macht deutsches Excel beim Öffnen zu einem Datum.
+In der CSV stehen sie deshalb mit Komma.</p>
+<h2 id="stand">Stand</h2>
+<p><code>domaincheck.py</code> hat 587 Zeilen und braucht nur die Standardbibliothek von Python. Die Prüfung über
+DNS und RDAP läuft. Für die Preise fehlt mir noch ein API-Schlüssel von Porkbun. Diesen Teil habe
+ich bisher nur mit nachgebauten Antworten getestet.</p>
             </div>
         </div>
     </article>
@@ -54,6 +85,6 @@ Registrars anzeigen; dafür fehlt noch ein API-Schlüssel.</p>
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

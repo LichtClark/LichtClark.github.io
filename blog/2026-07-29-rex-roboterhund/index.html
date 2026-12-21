@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>Rex: ein Roboterhund, der zuhört · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,22 +28,54 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-07-29-rex-roboterhund.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-07-29-rex-roboterhund.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-07-29-rex-roboterhund.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Rex: ein Roboterhund, der zuhört</h1>
                 <div class="bl-meta"><time datetime="2026-07-29">Mi, 29.07.2026</time><span class="pj-tech">Eigenbau</span><span class="pj-tech">Python</span><span class="pj-tech">Ollama</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Rex ist die KI für einen vierbeinigen Roboterhund. Er hört zu, denkt nach, sieht sich um und
-antwortet mit eigener Stimme – alles lokal, ohne Cloud-Dienst.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-07-29-rex-roboterhund-render.png" alt="Der Hiwonder ROSPug als CAD-Render aus dem Repo. Zwölf Servos tragen den Körper, gedacht wird auf dem PC." width="1200" height="750" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Der Hiwonder ROSPug als CAD-Render aus dem Repo. Zwölf Servos tragen den Körper, gedacht wird auf dem PC.</figcaption></figure><p>Rex ist die KI für einen vierbeinigen Roboterhund. Er hört zu, denkt nach, sieht sich um und
+antwortet mit eigener Stimme, alles lokal und ohne Cloud-Dienst. Am 29. Juli lief er zum ersten
+Mal auf dem Roboter. Am selben Tag lag er auf dem Rücken.</p>
 
-<p>Seit Ende Juli läuft er auf dem Roboter. Die Kette dahinter: Whisper erkennt die Sprache, ein
-Sprachmodell über Ollama überlegt die Antwort, Piper spricht sie. Später kamen ein Simulator
-dazu, mit dem sich Gespräche am PC testen lassen, ohne dass der Hund danebensteht, und ein
-Cockpit zum Steuern.</p>
-<p>Inzwischen kann Rex auch seufzen, lachen und husten. Die Geräusche entstehen aus derselben
-Stimme, leicht verfremdet, damit sie zu ihm passen.</p>
+<h2 id="der-hund-und-das-gehirn">Der Hund und das Gehirn</h2>
+<p>Der Körper ist ein Hiwonder ROSPug: zwölf Servos, 333 × 197 × 224 mm, darin ein Jetson Nano mit
+4 GB, Ubuntu 18.04 und ROS Melodic. Für Sprachmodelle ist der Jetson zu schwach. Deshalb denkt Rex
+auf meinem PC mit einer RTX 4080 (16 GB). Der Hund liefert Ton und Bild und führt die Bewegungen
+aus.</p>
+<div class="bl-tabelle"><table><thead><tr><th>Aufgabe</th><th>Modell</th></tr></thead><tbody><tr><td>Hören</td><td>Whisper large-v3-turbo</td></tr><tr><td>Denken</td><td>qwen3 über Ollama</td></tr><tr><td>Sehen</td><td>qwen2.5vl:7b</td></tr><tr><td>Sprechen</td><td>Piper, Stimme „Thorsten“</td></tr><tr><td>Geräusche erkennen</td><td>PANNs CNN14</td></tr></tbody></table></div>
+<p>Zusammen belegen die Modelle rund 13,8 der 16 GB Grafikspeicher. Das ist knapp, aber es passt.</p>
+<h2 id="der-erste-tag">Der erste Tag</h2>
+<p>Rex fiel um, weil zwei Gleichgewichtsregler gegeneinander arbeiteten: der eingebaute des Hundes
+und meiner. Seitdem regelt nur noch der Hund selbst. Ab 60 Grad Neigung wird jede Bewegung
+gesperrt.</p>
+<p>Am Tag danach habe ich zwei Bausteine getauscht. Vosk als Spracherkennung wich Whisper, Chatterbox
+als Stimme wich Piper. Chatterbox hatte allein 15 der 16 GB Grafikspeicher belegt. Das nächste
+Problem war der Lüfter. Bei voller Drehzahl maß das Mikrofon einen Grundpegel von 316 (RMS), mit
+ausgeschaltetem Lüfter 87. Jetzt springt er erst ab 60 °C an.</p>
+<h2 id="schneller-antworten">Schneller antworten</h2>
+<figure class="media bl-bild"><img src="../bilder/2026-07-29-rex-roboterhund-gespraech.png" alt="Ein Gesprächsschritt von Mikrofon bis Sprache" width="1200" height="514" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Ein Gesprächsschritt, wie er in rex_brain.py läuft, mit der gemessenen Zeit bis zum ersten Ton</figcaption></figure>
+<p>Anfangs wartete Rex die ganze Antwort des Modells ab, bevor er sprach: 2,95 Sekunden nach dem Ende
+meines Satzes. Mit Streaming spricht er ab dem ersten fertigen Satz, im August waren es so etwa
+1,45 Sekunden. Nach einem Umbau im September liegt die Zeit bei 0,6 bis 1,4 Sekunden. Der
+Kaltstart des Modells kostete vorher 11 Sekunden. Ein Warmlauf beim Start hat das behoben.</p>
+<h2 id="zwei-lektionen-ueber-sprachmodelle">Zwei Lektionen über Sprachmodelle</h2>
+<ul><li>Jede Anweisung im Prompt kann irgendwann als Antwort zurückkommen. Was dort im Befehlston steht, sagt das Modell manchmal wörtlich auf.</li><li>Whisper erfindet bei Stille Sätze, typischerweise Floskeln aus Fernsehuntertiteln. Rex schneidet deshalb vorher nach Pegel und Stille zu und filtert seine eigene Stimme heraus.</li></ul>
+<h2 id="simulator-statt-wohnzimmer">Simulator statt Wohnzimmer</h2>
+<figure class="media bl-bild"><img src="../bilder/2026-07-29-rex-roboterhund-simulator.png" alt="Simulator mit Grundriss, Kamerabild und Zustandsanzeige" width="1200" height="723" loading="lazy" decoding="async"><figcaption><b>Abb. 3</b> · Der Simulator: Grundriss mit Lidar-Werten, links die winkende Person, rechts das Kamerabild für das Bildmodell</figcaption></figure>
+<p>Seit dem 20. September gibt es einen Simulator. Er ersetzt den Körper: Rex steht in einem
+Grundriss mit Möbeln, eine Person lässt sich setzen und winken lassen, dazu kommen Lidar-Werte und
+ein Kamerabild für das Bildmodell. <code>sim_test.py</code> prüft mit 77 Fällen, ob der Simulator sich wie der
+echte Körper verhält. Die Tabellen dafür liest er per AST direkt aus <code>rex_body.py</code>, damit beide
+nicht auseinanderlaufen. So lassen sich Gespräche und Bewegungen am PC testen, ohne dass der Hund
+danebensteht.</p>
+<h2 id="was-er-heute-kann">Was er heute kann</h2>
+<p>Rex kennt 71 Bewegungen und 23 Choreografien. Dazu kommen 26 selbst gebaute Geräusche in 16 Arten,
+etwa Seufzen, Lachen und Husten. Sie entstehen aus der Piper-Stimme, mit verschobener Tonhöhe und
+Filter, damit sie zu ihm passen. Seit dem 28. September läuft ein Modul, das ich „Bewusstsein“
+nenne: ein eigener Takt mit 1 Hz, angelehnt an das Modell von Antonio Damasio.</p>
+<div class="bl-tabelle"><table><thead><tr><th>Datei</th><th>Zeilen</th></tr></thead><tbody><tr><td>rex_brain.py</td><td>15 266</td></tr><tr><td>rex_body.py</td><td>2 495</td></tr><tr><td>rex_sim.py</td><td>2 067</td></tr><tr><td>rex_bewusstsein.py</td><td>1 728</td></tr><tr><td>rex_dashboard.py</td><td>1 207</td></tr></tbody></table></div>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/rospug-rex" rel="noopener" title="Privates Repo – Anmeldung nötig">Repo ansehen →</a><span class="link-tag" title="Privates Repo – Anmeldung nötig">Privat</span></div>
         </div>
@@ -57,6 +89,6 @@ Stimme, leicht verfremdet, damit sie zu ihm passen.</p>
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

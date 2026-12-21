@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>EDM-Playlist: die eigene Sammlung sortiert · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,19 +28,56 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-10-06-edm-playlist.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-06-edm-playlist.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-06-edm-playlist.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">EDM-Playlist: die eigene Sammlung sortiert</h1>
                 <div class="bl-meta"><time datetime="2026-10-06">Di, 06.10.2026</time><span class="pj-tech">Musik</span><span class="pj-tech">Python</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Eine große Musiksammlung, und ich wollte daraus nur die elektronische Musik. EDM-Playlist erkennt
-EDM in der eigenen Sammlung und baut daraus Playlists.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-10-06-edm-playlist-punkte.png" alt="Jeder Hinweis bringt Punkte, ab drei Punkten kommt ein Titel in die Playlist" width="1185" height="739" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Jeder Hinweis bringt Punkte, ab drei Punkten kommt ein Titel in die Playlist</figcaption></figure><p>Eine große Musiksammlung, und ich wollte daraus nur die elektronische Musik. EDM-Playlist erkennt
+EDM in der eigenen Sammlung und baut daraus Playlists. Was fehlt, lädt es auf Wunsch nach.</p>
 
-<p>Es ist bewusst eine einzige Python-Datei mit einem kleinen Menü. Sie läuft unter Windows und
-Linux, sogar unter NixOS, wo sie sich die nötigen Pakete selbst holt. Heraus kommen gewöhnliche
-<code>.m3u8</code>-Listen, die jeder Player öffnet.</p>
+<h2 id="das-problem">Das Problem</h2>
+<p>Die Sammlung hat praktisch keine Genre-Tags. Ein Filter auf „Electronic“ hätte fast nichts gefunden.
+Die Erkennung muss also aus dem arbeiten, was da ist: Dateinamen, Ordner, Künstler, Zusätze wie
+„(… Remix)“ im Titel, dazu ein Blick ins Netz. Mein Anspruch war, dass auch Titel von Kanälen wie NCS
+oder Monstercat sicher drin landen und Rap oder Rock sicher draußen bleiben.</p>
+<h2 id="punkte-statt-ja-oder-nein">Punkte statt Ja oder Nein</h2>
+<p>Jeder Hinweis bringt Punkte, ein paar ziehen welche ab. Ab drei Punkten gilt ein Titel als EDM. Die
+Grundlage sind Listen im Skript: 575 Künstler, 139 Labels und Kanäle, 127 Genre-Begriffe. Was danach
+noch unsicher ist, fragt das Skript bei der offenen Deezer-API nach, ohne Schlüssel und mit kleiner
+Pause zwischen den Anfragen. Zuerst sucht es nach dem Künstler und zählt die Genres seiner Alben.
+Bringt das nichts Eindeutiges, sucht es nach dem konkreten Titel. Alle Antworten landen in einer
+SQLite-Datei und werden nie zweimal abgefragt.</p>
+<p>Im dritten Durchgang lernt das Skript: Wer mindestens zwei Punkte über der Schwelle liegt, gilt als
+sicherer EDM-Künstler, und seine anderen Titel bekommen vier Punkte dazu. Bei Remixen lernt es nur
+den Remixer. Sonst würde ein Popsänger mit einem einzigen Remix plötzlich zum EDM-Künstler.</p>
+<p>Am Ende steht ein Bericht mit einer Begründung je Titel, etwa „Label/Kanal …; Deezer: Dance“.
+Titel mit ein oder zwei Punkten stehen dort als Grenzfälle, und man kann die Schwelle senken. Im
+ersten richtigen Lauf landeten 2441 Titel in der Playlist, 8 waren Grenzfälle, 149 kein EDM.</p>
+<h2 id="drei-wege-zur-playlist">Drei Wege zur Playlist</h2>
+<ul><li><code>auto</code> erkennt EDM selbst, wie oben beschrieben. Optional misst es das Tempo: 30 Sekunden aus der Mitte des Stücks, Autokorrelation der Anschläge, Ergebnis gespeichert.</li><li><code>liste</code> nimmt eine Textdatei mit „Künstler - Titel“ je Zeile oder eine CSV.</li><li><code>link</code> liest eine YouTube- oder Spotify-Playlist.</li></ul>
+<p>Heraus kommen gewöhnliche <code>.m3u8</code>-Listen, die jeder Player öffnet. Mit <code>--laden</code> holt das Skript
+fehlende Titel per yt-dlp, acht gleichzeitig. Die Sammlung wird einmal in einer Datenbank indiziert.
+Beim ersten Lauf über rund 100 GB dauert das einige Minuten, danach liest es nur neue oder geänderte
+Dateien.</p>
+<h2 id="was-knifflig-war">Was knifflig war</h2>
+<ul><li><strong>YouTube sperrt reine Audio-Streams.</strong> Ohne PO-Token kam bei Downloads 403. Das Skript schaltet nach dem ersten Fehler für alle weiteren Downloads auf das HLS-Format um, AAC mit etwa 130 kbit/s.</li><li><strong>Spotify zeigt nicht alles.</strong> Ohne API-Schlüssel liefert die Einbettungsseite nur etwa 100 Titel. Für größere Playlists geht der Weg über einen CSV-Export, etwa mit Exportify.</li><li><strong>Deezer verwechselt Namen.</strong> Gleichnamige Künstler bekommen falsche Genres. Ein Deezer-„Nein“ überstimmt deshalb keine eindeutigen Hinweise wie ein bekanntes Label.</li></ul>
+<h2 id="eine-datei-fuer-windows-und-nixos">Eine Datei für Windows und NixOS</h2>
+<p>Das Skript sollte bewusst eine einzige Datei bleiben. Ohne Argumente zeigt es ein kleines Menü.
+Fehlende Pakete installiert es beim Start selbst, yt-dlp hält es aktuell, ffmpeg holt es unter Windows
+per winget. Für Linux ist der Kopf ein Polyglott, also gleichzeitig gültiges Shell-Skript und Python:</p>
+<pre class="bl-code"><code>#!/bin/sh
+&#x27;&#x27;&#x27;&#x27;python3 -c &#x27;import sys; sys.exit(sys.version_info &lt; (3, 8))&#x27; 2&gt;/dev/null &amp;&amp; exec python3 &quot;$0&quot; &quot;$@&quot; # &#x27;&#x27;&#x27;
+&#x27;&#x27;&#x27;&#x27;command -v nix &gt;/dev/null 2&gt;&amp;1 &amp;&amp; exec nix --extra-experimental-features &quot;nix-command flakes&quot; run nixpkgs#python3 -- &quot;$0&quot; &quot;$@&quot; # &#x27;&#x27;&#x27;
+&#x27;&#x27;&#x27;&#x27;exec nix-shell -p python3 --run &quot;python3 \&quot;$0\&quot; $*&quot; # &#x27;&#x27;&#x27;</code></pre>
+<p>Die Shell führt diese Zeilen aus, für Python sind es nur Zeichenketten. Fehlt <code>python3</code>, wie oft
+unter NixOS, holt sich das Skript Python über Nix. Weil pip dort nicht in den schreibgeschützten Store
+installieren kann, startet es sich in einer Nix-Umgebung mit allen Paketen, ffmpeg und deno neu. Das
+yt-dlp aus nixpkgs war zu alt, deshalb lädt das Skript ein frisches Zipapp in den Cache. Getestet habe
+ich das auf einer Linux-VM mit nix-portable. Eine Falle bleibt: Die Datei muss LF-Zeilenenden behalten,
+sonst scheitert schon die erste Zeile.</p>
             </div>
         </div>
     </article>
@@ -53,6 +90,6 @@ Linux, sogar unter NixOS, wo sie sich die nötigen Pakete selbst holt. Heraus ko
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

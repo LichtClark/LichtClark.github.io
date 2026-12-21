@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>Netzkoffer: alle Netzwerk-Werkzeuge in einem Programm · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,20 +28,51 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-11-02-netzkoffer.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-02-netzkoffer.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-02-netzkoffer.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Netzkoffer: alle Netzwerk-Werkzeuge in einem Programm</h1>
                 <div class="bl-meta"><time datetime="2026-11-02">Mo, 02.11.2026</time><span class="pj-tech">Netzwerk</span><span class="pj-tech">Go</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Ping, Traceroute, mtr, DNS-Abfragen, WLAN-Analyse, Zertifikate, Speedtest: Für jedes davon hatte
-ich ein anderes Programm. Netzkoffer packt sie in eine einzige Datei.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-11-02-netzkoffer-banner.png" alt="Netzkoffer: 51 Netzwerk-Werkzeuge in einer einzigen Exe" width="1200" height="320" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Netzkoffer: 51 Netzwerk-Werkzeuge in einer einzigen Exe</figcaption></figure><p>Ping, Traceroute, mtr, DNS-Abfragen, WLAN-Analyse, Zertifikate, Speedtest: Für jedes davon hatte
+ich ein anderes Programm. Netzkoffer packt sie in eine einzige Datei. Mit Menü für den schnellen
+Griff und mit Unterbefehlen für Skripte.</p>
 
-<p>Es ist ein Go-Programm mit Menü für den schnellen Griff und Unterbefehlen für Skripte. In den
-Tagen danach kamen WHOIS- und IP-Abfragen ohne Konto dazu, ein Rechner für Subnetze und eine
-Funktion, die zeigt, an welchem Switch-Port der Rechner hängt. Dafür lauscht sie passiv auf die
-Ankündigungen, die Switches ohnehin verschicken.</p>
+<h2 id="eine-exe-51-werkzeuge">Eine Exe, 51 Werkzeuge</h2>
+<p>Netzkoffer ist in Go geschrieben, gut 14 700 Zeilen, gebaut mit Go 1.26.4. Heraus kommt eine
+Exe von 16 MB ohne Installation. Die 51 Werkzeuge sind in 13 Kategorien sortiert. Das Menü hat
+zwei Stufen: erst die Kategorie, dann das Werkzeug. Wer den Namen kennt, tippt ihn direkt ein,
+zum Beispiel <code>ping</code>.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-11-02-netzkoffer-menue.png" alt="Hauptmenü von Netzkoffer mit 13 Kategorien" width="1180" height="563" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Das Hauptmenü. Kategorien mit Fähnchen enthalten Werkzeuge, die Adminrechte brauchen</figcaption></figure>
+<p>Jedes Werkzeug meldet sich beim Start selbst an, über eine <code>init()</code>-Funktion in seiner eigenen
+Datei. Ein neues Werkzeug ist damit eine neue Datei, sonst nichts. Dazu kommen wenige
+Bibliotheken: gopacket für Pakete, miekg/dns für DNS, x/crypto für SSH und go.bug.st/serial für
+die serielle Konsole.</p>
+<h2 id="ohne-adminrechte-wo-es-geht">Ohne Adminrechte, wo es geht</h2>
+<p>Ping und Traceroute brauchen normalerweise Rohsockets und damit Adminrechte. Netzkoffer nutzt
+stattdessen die Windows-Funktion <code>IcmpSendEcho</code>. Sie braucht keine Rechte und lässt trotzdem die
+TTL setzen, was für Traceroute reicht. Nur Mitschnitt und das Versenden eigener Pakete brauchen
+Npcap. Diese beiden Teile werden mit CGO gebaut.</p>
+<p>Die offenen Verbindungen holt Netzkoffer über <code>GetExtendedTcpTable</code> direkt aus Windows. Eine
+Falle dabei: Die Ports kommen in Netzwerk-Byte-Reihenfolge zurück und müssen erst umgedreht
+werden. Aus Port 443 wird sonst 47873.</p>
+<h2 id="abfragen-ohne-konto">Abfragen ohne Konto</h2>
+<p>Ab dem 05.11. kamen WHOIS- und IP-Abfragen dazu. Alle Quellen funktionieren ohne Schlüssel:
+WHOIS, RDAP, RIPEstat und crt.sh für Zertifikate. Zwei Dinge musste ich lernen:</p>
+<ul><li>RIPEstat liefert XML, wenn man nicht ausdrücklich <code>Accept: application/json</code> mitschickt.</li><li>AS-Namen frage ich zuerst per DNS ab, als TXT-Eintrag unter <code>AS&lt;nummer&gt;.asn.cymru.com</code>.</li></ul>
+<p>Für Subnetze gibt es einen Rechner. Er teilt ein Netz nach Hostbedarf auf (VLSM) und prüft, ob
+eine Adresse in einem Netz liegt:</p>
+<figure class="media bl-bild"><img src="../bilder/2026-11-02-netzkoffer-rechner.png" alt="Terminal mit Subnetz-Aufteilung und Prüfung einer Adresse" width="1184" height="584" loading="lazy" decoding="async"><figcaption><b>Abb. 3</b> · Echte Ausgabe, mit Adressen aus den Dokumentationsbereichen</figcaption></figure>
+<h2 id="an-welchem-port-haenge-ich">An welchem Port hänge ich?</h2>
+<p>Das Werkzeug „Nachbarn“ zeigt, an welchem Switch-Port der Rechner hängt. Es sendet dafür nichts,
+sondern lauscht auf LLDP- und CDP-Ankündigungen, die Switches ohnehin regelmäßig verschicken.
+Ein Test baut dafür echte LLDP-Pakete mit gopacket und prüft, ob Switch, Port und VLAN richtig
+erkannt werden. Die Länge jedes Feldes muss man dabei selbst eintragen.</p>
+<h2 id="bedienung-im-terminal">Bedienung im Terminal</h2>
+<ul><li>Das Paket <code>flag</code> von Go hört beim ersten freien Argument auf zu lesen. Optionen hinter dem Ziel gingen so verloren. Netzkoffer hat deshalb einen eigenen Parser.</li><li>Zurück geht es überall mit <code>b</code> oder Esc. Intern löst die Eingabe dafür ein <code>panic</code> mit einem eigenen Typ aus, das Menü fängt es mit <code>recover</code> wieder auf. So muss nicht jedes Werkzeug den Rückweg selbst durchreichen.</li><li>Strg+C beendet das Programm nur im Hauptmenü. In einem Werkzeug wird es ignoriert, damit etwa eine SSH-Sitzung nicht die ganze App schließt.</li><li>Telnet verhandelt seine Optionen selbst, ohne fremde Bibliothek.</li><li><code>--color</code> erzwingt Farben auch dann, wenn die Ausgabe umgeleitet wird. Damit entstehen die Bilder für die Doku.</li></ul>
+<p>Den Anfang machte Netzkoffer am 02.11.2026. Am 05. und 06.11. kamen die Abfragen, der Rechner und
+die Nachbarn dazu.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/netzkoffer" rel="noopener" title="Privates Repo – Anmeldung nötig">Repo ansehen →</a><span class="link-tag" title="Privates Repo – Anmeldung nötig">Privat</span></div>
         </div>
@@ -55,6 +86,6 @@ Ankündigungen, die Switches ohnehin verschicken.</p>
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

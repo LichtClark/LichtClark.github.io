@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>KI im Tab: ein Sprachmodell im Browser · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,19 +28,55 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-11-13-ki-im-tab.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-13-ki-im-tab.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-13-ki-im-tab.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">KI im Tab: ein Sprachmodell im Browser</h1>
                 <div class="bl-meta"><time datetime="2026-11-13">Fr, 13.11.2026</time><span class="pj-tech">Browser</span><span class="pj-tech">WebGPU</span><span class="pj-tech">WebLLM</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Unter clarkie.de/ki läuft ein Sprachmodell direkt im Browser. Es rechnet per WebGPU auf der
-eigenen Grafikkarte; keine Eingabe verlässt den Tab.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-11-13-ki-im-tab-modelle.png" alt="Die Modellauswahl in drei Größen, jeweils mit dem ungefähren Bedarf an Grafikspeicher. Aufgenommen in einem Browser ohne freigegebene Grafikkarte, daher stehen hier die Werte der 32-Bit-Fassung." width="740" height="825" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Die Modellauswahl in drei Größen, jeweils mit dem ungefähren Bedarf an Grafikspeicher. Aufgenommen in einem Browser ohne freigegebene Grafikkarte, daher stehen hier die Werte der 32-Bit-Fassung.</figcaption></figure><p>Unter clarkie.de/ki läuft ein Sprachmodell direkt im Browser. Es rechnet per WebGPU auf der
+eigenen Grafikkarte, und keine Eingabe verlässt den Tab. Ist das Modell einmal geladen, geht es
+sogar ohne Internet weiter.</p>
 
-<p>Beim ersten Besuch lädt die Seite das Modell herunter, danach liegt es im Speicher des Browsers.
-Die erste Antwort dauert etwas länger, weil die Grafikkarte ihre Programme erst übersetzen muss;
-danach geht es flüssig. Dahinter steckt WebLLM. Nötig ist ein Browser mit WebGPU-Unterstützung.</p>
+<h2 id="was-dahinter-steckt">Was dahinter steckt</h2>
+<p>Die Arbeit macht WebLLM, eine Bibliothek, die Sprachmodelle als WebGPU-Programme ausführt. Ich
+liefere sie in Version 0.2.88 selbst mit aus, sie steht unter der Apache-2.0-Lizenz. Das Modell
+läuft in einem Web Worker. So bleibt die Seite bedienbar, auch während die Grafikkarte rechnet.</p>
+<p>Die Modelle selbst sind auf 4 Bit verkleinert, die Rechnung läuft mit 16-Bit-Zahlen. Das braucht
+die WebGPU-Erweiterung <code>shader-f16</code>. Fehlt sie, nimmt die Seite automatisch die Fassung mit
+32-Bit-Zahlen. Die ist etwas größer, läuft aber auf mehr Geräten.</p>
+<h2 id="erst-das-geraet-dann-das-modell">Erst das Gerät, dann das Modell</h2>
+<p>Bevor man etwas auswählt, prüft die Seite das Gerät: Gibt es WebGPU, gibt der Browser eine
+Grafikkarte frei, kann sie 16-Bit-Shader, und liegen schon Modelle im Speicher? Fehlt etwas,
+steht dort, mit welchen Browsern es klappt: aktuelles Chrome oder Edge auf dem Rechner und unter
+Android, Firefox ab 141 unter Windows und Safari ab 26.</p>
+<p>Die Auswahl ist in drei Rubriken sortiert:</p>
+<ul><li><strong>Klein, auch fürs Handy:</strong> SmolLM2 mit 360 Millionen Parametern und Llama 3.2 1B</li><li><strong>Mittel, für den Laptop:</strong> Qwen 3.5 2B und 4B, Llama 3.2 3B, Phi-4 mini</li><li><strong>Groß, für kräftige Grafikkarten:</strong> Qwen 2.5 Coder 7B, DeepSeek R1 7B, Qwen 3.5 9B</li></ul>
+<p>Ein Balken zeigt, wie viel Grafikspeicher jedes Modell ungefähr braucht. Wer mehr will, klappt
+die ganze Liste der Bibliothek auf, gerade 159 Modelle. Die Auswahl selbst ist eine feste Liste
+von Kennungen. Fehlt eine davon nach einem Update der Bibliothek, fällt die Zeile einfach weg. So
+ist es gerade Gemma 3 1B ergangen, das in der mitgelieferten Fassung der Bibliothek fehlt.</p>
+<h2 id="laden-mit-probelauf">Laden mit Probelauf</h2>
+<figure class="media bl-bild"><img src="../bilder/2026-11-13-ki-im-tab-ablauf.png" alt="Ablauf beim Laden in fünf Schritten" width="1185" height="437" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Was beim ersten Laden passiert. Danach braucht die Seite kein Netz mehr.</figcaption></figure>
+<p>Beim ersten Mal lädt die Seite das Modell herunter: die Gewichte von huggingface.co, das
+passende Rechenprogramm von raw.githubusercontent.com. Beide Dienste sehen dabei die IP-Adresse,
+sonst nichts. Die Dateien sind je nach Modell 0,3 bis 6 GB groß und bleiben im Speicher des
+Browsers, bis man sie in der Liste wieder löscht.</p>
+<p>Die erste Antwort nach dem Laden dauerte anfangs auffällig lange. Die Grafikkarte übersetzt
+ihre Rechenschritte beim ersten Durchgang, das kostet rund zehn Sekunden.
+Deshalb schickt die Seite noch während des Ladens eine Probefrage mit einem einzigen Wortteil als
+Antwort und verwirft das Ergebnis. Die Wartezeit steckt damit im Ladebalken und nicht in der
+ersten echten Frage.</p>
+<p>Danach geht nichts mehr ins Netz. Die Seite sagt das auch so: Man kann das WLAN ausschalten und
+weiterschreiben.</p>
+<h2 id="im-gespraech">Im Gespräch</h2>
+<p>Die Antwort läuft Wort für Wort ein, dazu zeigt die Seite das Tempo in Wortteilen pro Sekunde. In
+den Einstellungen lassen sich die Anweisung an das Modell, der Einfallsreichtum (Temperatur,
+voreingestellt 0,7) und die längste Antwort (1024 Wortteile) ändern. Das Gespräch ist flüchtig:
+Tab zu oder „Neu beginnen“, und es ist weg. Außer den Modelldateien merkt sich die Seite nur, welches
+Modell zuletzt lief. Das markiert sie beim nächsten Besuch, geladen wird es erst auf Klick.</p>
+<p>Kleine Modelle klingen sicher und liegen trotzdem oft daneben. Auch das steht auf der Seite.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://clarkie.de/ki/">KI im Tab öffnen →</a></div>
         </div>
@@ -70,6 +106,6 @@ danach geht es flüssig. Dahinter steckt WebLLM. Nötig ist ein Browser mit WebG
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

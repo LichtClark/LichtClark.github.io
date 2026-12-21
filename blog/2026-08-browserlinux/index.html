@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>BrowserLinux: ein ganzer PC im Browser-Tab · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,20 +28,55 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-08-browserlinux.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-08-browserlinux.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-08-browserlinux.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">BrowserLinux: ein ganzer PC im Browser-Tab</h1>
                 <div class="bl-meta"><time datetime="2026-08">August 2026</time><span class="pj-tech">Browser</span><span class="pj-tech">v86</span><span class="pj-tech">WebAssembly</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>BrowserLinux startet einen kompletten x86-PC im Browser: echtes Linux mit Paketverwaltung,
-Netzwerk und einer Festplatte, die nach dem Schließen des Tabs erhalten bleibt.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-08-browserlinux-startseite.png" alt="Die Startseite von linux.clarkie.de. Alpine ist das volle System, Buildroot der schnelle Einstieg." width="1200" height="570" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Die Startseite von linux.clarkie.de. Alpine ist das volle System, Buildroot der schnelle Einstieg.</figcaption></figure><p>BrowserLinux startet einen kompletten x86-PC im Browser: echtes Linux mit Paketverwaltung,
+Netzwerk und einer Festplatte, die nach dem Schließen des Tabs erhalten bleibt. Es gibt kein
+Backend. Kernel, Emulator und Oberfläche sind statische Dateien, gerechnet wird auf dem eigenen
+Gerät.</p>
 
-<p>Der Emulator v86 übersetzt x86-Maschinencode in WebAssembly, das ganze System läuft also auf
-dem eigenen Gerät. Im August kam der Internetzugang dazu. Weil ein Browser keine rohen
-Netzwerkpakete verschicken darf, läuft das über einen kleinen Vermittler. Seit Oktober hat
-BrowserLinux eine eigene Adresse.</p>
+<h2 id="wie-das-geht">Wie das geht</h2>
+<p>Der Emulator v86 übersetzt x86-Maschinencode zur Laufzeit in WebAssembly. Er bildet einen
+32-Bit-PC samt Interrupt-Controller, Timer, IDE-Platte, VGA-Karte und Netzwerkkarte nach. Je nach
+Last kommt er auf 100 bis 500 MIPS. Die serielle Konsole zeigt xterm.js an, den Bildschirm
+zeichnet v86 selbst.</p>
+<p>Gemessen mit 512 MB Arbeitsspeicher in Chrome:</p>
+<div class="bl-tabelle"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Live-Start bis Login</td><td>ca. 58 s</td></tr><tr><td>Start von der Festplatte</td><td>ca. 37 s</td></tr><tr><td><code>apk update</code></td><td>5969 Pakete verfügbar</td></tr><tr><td>39 Pakete nachinstalliert</td><td>64,2 MiB, gut anderthalb Minuten</td></tr><tr><td>Installation auf die Platte</td><td>ca. 6 min</td></tr></tbody></table></div>
+<p>Danach laufen curl 8.21, git 2.54, Python 3.14 und bash 5.3 nativ für i686, ohne Nachbau. Beim
+ersten Start lädt der Browser einmalig rund 65 MB.</p>
+<h2 id="sechs-systeme-und-ein-eigenes">Sechs Systeme und ein eigenes</h2>
+<p>Neben Alpine Linux 3.24 (49 MB) gibt es Buildroot mit Kernel 6.8 (10 MB, in wenigen Sekunden
+oben), Damn Small Linux und Tiny Core mit grafischem Desktop, KolibriOS (1,4 MB, komplett in
+Assembler) und FreeDOS. Dazu kommt ein eigenes Abbild von der Platte.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-08-browserlinux-buildroot.png" alt="Buildroot läuft in BrowserLinux, Ausgabe von uname, cpuinfo und free" width="1200" height="609" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Buildroot auf der seriellen Konsole, Netz aus. Der emulierte Prozessor meldet sich als Pentium III.</figcaption></figure>
+<p>Ein Xubuntu-Abbild startet dagegen nicht: Es ist 64 Bit, v86 emuliert nur 32 Bit. Damit nicht
+still ein schwarzer Bildschirm bleibt, untersucht <code>isoinfo.js</code> jede ausgewählte ISO vor dem
+Start: Bootdateien unter <code>/EFI/BOOT/</code> und das 64-Bit-Kennzeichen im Kopf des Kernels. Weil nur
+einzelne Sektoren gelesen werden, dauert das 1 bis 3 ms.</p>
+<h2 id="netzwerk-ohne-rohe-pakete">Netzwerk ohne rohe Pakete</h2>
+<p>Ein Browser darf keine rohen Netzwerkpakete verschicken. BrowserLinux hat deshalb drei
+Betriebsarten:</p>
+<ul><li><strong>aus:</strong> keine Verbindung.</li><li><strong>Browser-Fetch:</strong> v86 spielt selbst Router, DHCP und DNS und leitet Anfragen über <code>fetch()</code> weiter. Kein fremder Server ist beteiligt, aber es gilt die Same-Origin-Policy. Ziele ohne CORS-Freigabe antworten mit <code>502</code>. Für den Paketmanager reicht das nicht.</li><li><strong>Relay:</strong> volles TCP über einen WebSocket-Vermittler mit dem WISP-Protokoll. Damit gehen <code>apk</code>, ssh und beliebige Ports. Der Betreiber des Relays kann den Verkehr sehen. Das steht in der Oberfläche, und wer will, trägt einen eigenen Relay ein.</li></ul>
+<h2 id="eine-festplatte-die-bleibt">Eine Festplatte, die bleibt</h2>
+<p>v86 bekommt die Platte als ArrayBuffer. Beim Sichern schreibt BrowserLinux sie in Blöcken zu 4 MB
+in die IndexedDB des Browsers, und zwar nur die Blöcke, deren Prüfsumme sich geändert hat. Eine
+1-GB-Platte braucht beim ersten Sichern etwa 30 Sekunden. Nach der Installation von Alpine
+änderten sich 56 von 256 Blöcken, nach einer kleinen Konfigurationsänderung noch 4.</p>
+<h2 id="zwei-stellen-an-denen-der-start-hing">Zwei Stellen, an denen der Start hing</h2>
+<p><strong>Entropie.</strong> Über den ISO-Bootloader blieb Alpine jedes Mal nach „Starting busybox mdev“
+stehen, die CPU fiel auf 0,7 MIPS. Der Kernel wartete auf Zufall, den ein Emulator ohne echte
+Hardware nicht liefert. Jetzt bekommt v86 Kernel und initramfs direkt, mit
+<code>random.trust_cpu=on</code> in der Kommandozeile.</p>
+<p><strong>Hardware-Scan.</strong> Ein frisch installiertes Alpine riss die Emulation beim Hardware-Scan von
+mdev in einen Neustart und hing danach bei 0,4 MIPS in der PCI-Erkennung. Die Hardware von v86
+ist fest verdrahtet, die Treiber stecken im initramfs. Das Installationsrezept nimmt den Dienst
+<code>hwdrivers</code> deshalb aus dem Start.</p>
+<p>Seit dem 23. August läuft BrowserLinux öffentlich, seit Oktober unter einer eigenen Adresse.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://linux.clarkie.de/" rel="noopener">BrowserLinux starten →</a></div>
         </div>
@@ -71,6 +106,6 @@ BrowserLinux eine eigene Adresse.</p>
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

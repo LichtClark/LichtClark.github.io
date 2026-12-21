@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>Nachrüster: was Windows fehlt · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,22 +28,55 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-11-13-nachruester.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-13-nachruester.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-13-nachruester.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Nachrüster: was Windows fehlt</h1>
                 <div class="bl-meta"><time datetime="2026-11-13">Fr, 13.11.2026</time><span class="pj-tech">Windows</span><span class="pj-tech">C#</span><span class="pj-tech">.NET</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Der Nachrüster ist eine einzige EXE für Dinge, die Windows nicht kann: Ton auf mehreren Geräten
+<figure class="media bl-bild"><img src="../bilder/2026-11-13-nachruester-ton.png" alt="Die Seite Ton: jedes angekreuzte Gerät spielt mit, je Gerät mit eigener Verzögerung und Lautstärke" width="1000" height="440" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Die Seite Ton: jedes angekreuzte Gerät spielt mit, je Gerät mit eigener Verzögerung und Lautstärke</figcaption></figure><p>Der Nachrüster ist eine einzige EXE für Dinge, die Windows nicht kann: Ton auf mehreren Geräten
 zugleich, mehrere Mikrofone mischen, USB-Laufwerke sicher auswerfen und herausfinden, welches
-Programm das Auswerfen blockiert.</p>
+Programm das Auswerfen blockiert. Am schwierigsten war, drei Lautsprecher in denselben Takt zu
+bringen.</p>
 
-<p>Auf mehreren Ausgaben gleichzeitig zu spielen klingt einfach, bis man merkt, dass jedes Gerät
-eine andere Verzögerung hat. Der Nachrüster misst sie über das Mikrofon ein. Später kamen eine
-Seite für die Bildschirmhelligkeit dazu, die direkt am Monitor regelt statt mit einem
-Software-Filter, und PowerPilot als eingebauter Baustein. Alles läuft ohne Installation auf dem
-.NET, das in Windows ohnehin steckt.</p>
+<h2 id="sieben-seiten">Sieben Seiten</h2>
+<p>Angefangen hat es am 13. November mit vier Seiten, bis zum 19. November waren es sieben.</p>
+<div class="bl-tabelle"><table><thead><tr><th>Seite</th><th>Was sie macht</th></tr></thead><tbody><tr><td>Ton</td><td>spielt den Windows-Ton auf beliebig vielen Ausgaben, je Gerät mit Verzögerung und Lautstärke</td></tr><tr><td>Mikrofone</td><td>mischt mehrere Aufnahmegeräte auf ein Ausgabegerät</td></tr><tr><td>Netzwerk</td><td>lokaler Proxy (SOCKS5, SOCKS4a, HTTP), der jede Verbindung an einen gewählten Netzwerkadapter bindet</td></tr><tr><td>Bildschirm</td><td>Helligkeit und Kontrast direkt am Monitor, dazu ein Abendmodus</td></tr><tr><td>USB</td><td>Laufwerke auswerfen und zeigen, wer sie blockiert</td></tr><tr><td>Updates</td><td>Windows-Updates suchen und installieren</td></tr><tr><td>Energie</td><td>PowerPilot, als Baustein eingebaut</td></tr></tbody></table></div>
+<p>PowerPilot ist dabei nicht kopiert. Das Bauskript kompiliert dessen Quelltext einfach mit, und ein
+gemeinsamer Mutex verhindert, dass zwei PowerPilots gleichzeitig laufen.</p>
+<h2 id="drei-lautsprecher-ein-takt">Drei Lautsprecher, ein Takt</h2>
+<p>Ton auf mehreren Ausgaben klingt einfach, bis man es hört. Mein Aufbau: die Sound Blaster am Kabel,
+dazu zwei Bluetooth-Lautsprecher von EDIFIER und JBL. Bluetooth kommt deutlich später an als Kabel.
+Gemessen waren es 59, 303 und 315 Millisekunden, also ein Versatz von 256 ms und damit ein klares
+Echo.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-11-13-nachruester-einmessen.png" alt="Laufzeiten vor und nach dem Einmessen" width="1184" height="481" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Gemessene Laufzeiten vorher und die eingestellten Verzögerungen nach dem Einmessen</figcaption></figure>
+<p>Der Synchron-Modus stellt den Windows-Standard auf ein stilles Gerät und verteilt den Ton von dort
+auf alle gewählten Ausgaben. Zum Einmessen spielt der Nachrüster über jedes Gerät einen Chirp,
+also einen Ton mit gleitender Frequenz. Ein Mikrofon nimmt ihn auf, und eine Kreuzkorrelation
+findet die genaue Laufzeit. Daraus setzt das Programm die Verzögerungen: EDIFIER
+0 ms, JBL 14 ms, Sound Blaster 228 ms.</p>
+<p>Danach kamen alle drei zwischen 329 und 336 ms an. Weil jedes Gerät seine eigene Uhr hat, laufen
+sie mit der Zeit trotzdem auseinander. Eine Feinregelung streckt oder staucht den Ton deshalb um
+höchstens 0,4 Prozent und hält die Abweichung unter einer Millisekunde.</p>
+<h2 id="wer-blockiert-den-stick">Wer blockiert den Stick?</h2>
+<figure class="media bl-bild"><img src="../bilder/2026-11-13-nachruester-blockiert.png" alt="Dialog mit den Programmen, die ein Laufwerk festhalten" width="776" height="559" loading="lazy" decoding="async"><figcaption><b>Abb. 3</b> · Lässt sich ein Laufwerk nicht auswerfen, zeigt der Nachrüster, wer es festhält</figcaption></figure>
+<p>Ausgeworfen wird mit <code>CM_Request_Device_Eject</code>. Lehnt Windows ab, liest der
+Nachrüster die Handle-Tabelle des Systems über <code>NtQuerySystemInformation</code> und zeigt, welche
+Programme noch Dateien oder Ordner auf dem Laufwerk offen haben. Angekreuzte werden beendet, erst
+höflich, nach drei Sekunden hart. Adminaufgaben erledigt dieselbe EXE als Helfer mit erhöhten
+Rechten. Das Programm selbst läuft ohne.</p>
+<h2 id="helligkeit-am-monitor">Helligkeit am Monitor</h2>
+<p>Statt mit einem Software-Filter stellt der Nachrüster Helligkeit und Kontrast per DDC/CI direkt am
+Monitor ein (VCP-Codes <code>0x10</code> und <code>0x12</code>), am Laptop über WMI. Für den Abendmodus
+wollte ich auch die Farbtemperatur am Monitor senken. Mein AOC ignoriert die Farb-Codes aber. Die
+Wärme kommt deshalb über <code>SetDeviceGammaRamp</code> aus der Grafikkarte.</p>
+<h2 id="fallen">Fallen</h2>
+<ul><li><code>Application.DoEvents()</code> wirft den SynchronizationContext von WinForms weg. Ein <code>await</code> landet danach auf einem fremden Thread.</li><li>Ein TableLayoutPanel mit einer Zeile ohne RowStyle lässt ein Panel mit Standardhöhe 100 die Zeilenhöhe bestimmen, und der Inhalt rutscht aus der Karte.</li><li>Eine ListView mit dunklem Thema malt Spaltenlinien in den leeren Bereich. Ich übermale sie nach <code>WM_PAINT</code>.</li><li>Die Windows-Update-Schnittstelle meldet bei Sammelupdates eine Fantasiegröße von 90 GB als <code>MaxDownloadSize</code>. Brauchbar ist nur <code>MinDownloadSize</code>.</li><li>Das schmale Leerzeichen U+202F fehlt in Cascadia Mono.</li></ul>
+<h2 id="gebaut">Gebaut</h2>
+<p>C# auf dem .NET Framework 4.8, das in Windows ohnehin steckt, 6 542 Zeilen, keine Installation.
+Zum Prüfen ohne Nebenwirkungen gibt es <code>--diag</code> für einzelne Bereiche, <code>--trocken</code> und <code>--bilder</code>,
+das alle Seiten als PNG rendert. Daher stammen auch die Bildschirmfotos hier.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/nachruester" rel="noopener" title="Privates Repo – Anmeldung nötig">Repo ansehen →</a><span class="link-tag" title="Privates Repo – Anmeldung nötig">Privat</span></div>
         </div>
@@ -57,6 +90,6 @@ Software-Filter, und PowerPilot als eingebauter Baustein. Alles läuft ohne Inst
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

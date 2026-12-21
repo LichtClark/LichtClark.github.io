@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>BrowserLab: Netzwerklabore ohne Cisco-Geräte · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,22 +28,53 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-09-02-browserlab.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-09-02-browserlab.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-09-02-browserlab.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">BrowserLab: Netzwerklabore ohne Cisco-Geräte</h1>
                 <div class="bl-meta"><time datetime="2026-09-02">Mi, 02.09.2026</time><span class="pj-tech">CCNP</span><span class="pj-tech">Netzwerk</span><span class="pj-tech">JavaScript</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>BrowserLab ist ein Netzwerksimulator, der im Browser läuft und CCNA/CCNP-Übungslabs abspielt –
-ohne Cisco-Images, ohne virtuelle Maschine, per Doppelklick auf eine HTML-Datei.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-09-02-browserlab-ospf-dreieck.png" alt="Das Übungslab OSPF-Dreieck nach „Lösung einspielen“. Alle drei Ziele sind erfüllt, die Konsole zeigt die Nachbarn und die gelernten Routen von R1." width="1200" height="737" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Das Übungslab OSPF-Dreieck nach „Lösung einspielen“. Alle drei Ziele sind erfüllt, die Konsole zeigt die Nachbarn und die gelernten Routen von R1.</figcaption></figure><p>BrowserLab ist ein Netzwerksimulator, der im Browser läuft und CCNA/CCNP-Übungslabs abspielt.
+Er braucht keine Cisco-Images, keine virtuelle Maschine und keinen Server, ein Doppelklick auf
+<code>index.html</code> reicht. Gedacht ist er für alle, die keinen Rechner für ein echtes virtuelles Labor
+haben.</p>
 
-<p>Gedacht ist es für alle, die keinen Rechner für ein echtes virtuelles Labor haben. Die
-Kommandozeile ist Cisco IOS nachgebaut, so genau es geht: gleiche Befehle, gleiche Ausgaben,
-gleiche Fehlermeldungen. Drei Testsuiten halten das fest. Anfang September bestanden 212 von
-212 IOS-Prüfungen und 793 von 793 Szenarien an echten Labs.</p>
-<p>Abgedeckt sind unter anderem OSPF samt OSPFv3, EIGRP, Multicast, VRRP und Zugriffslisten.
-123 Labs laufen. Weil sie aus Kursmaterial stammen, bleibt BrowserLab unveröffentlicht.</p>
+<h2 id="warum-nicht-einfach-echte-images">Warum nicht einfach echte Images</h2>
+<p>Die erste Idee war, echte Router-Images im Browser zu starten, etwa mit dem x86-Emulator v86. Ein
+vIOS-Router braucht als virtuelle Maschine aber rund 1 GB Arbeitsspeicher. Ein einzelner Router
+wäre im Browser quälend langsam, ein Lab mit fünf bis acht Geräten praktisch unmöglich. Außerdem
+darf man Cisco-Images nicht weitergeben. BrowserLab simuliert die Geräte deshalb selbst, mit
+einer eigenen Netzwerk-Engine in reinem JavaScript, ohne Build-Schritt.</p>
+<h2 id="was-die-engine-kann">Was die Engine kann</h2>
+<p>Die Kommandozeile ist Cisco IOS nachgebaut, mit <code>?</code>, Tab-Ergänzung und Abkürzungen. Dahinter
+rechnet echtes Protokollverhalten, keine vorbereiteten Antworten:</p>
+<ul><li>Layer 2: VLANs, STP, VTP, DTP, EtherChannel, Port-Security</li><li>Routing: OSPFv2 und OSPFv3, EIGRP auch im Named Mode, BGP und MP-BGP, RIP, Redistribution, VRF-Lite</li><li>Tunnel: GRE, DMVPN Phase 1 und 3, IPsec-Profile</li><li>Dienste: NAT, DHCP, HSRP, VRRP, GLBP, Zugriffslisten, Multicast mit PIM</li><li>PCs als VPCS mit eigener kleiner Kommandozeile</li></ul>
+<p>Seltenere Funktionen wie NTP, NetFlow oder die Zone-Based Firewall stecken in Plugins, die die
+Befehlsbäume erweitern.</p>
+<p>Dazu kommt ein Mitschnitt wie in Wireshark: Paketliste, Schichtbaum, Hex-Dump, Anzeigefilter und
+Export als <code>.pcap</code>. Im Simulationsmodus hält BrowserLab die Zustellung an, und jedes Paket läuft
+sichtbar über sein Kabel. Farbe und Form verraten die Paketfamilie, etwa Routing, ARP oder Daten.</p>
+<h2 id="labs-mit-aufgabe">Labs mit Aufgabe</h2>
+<p>Es laufen 123 Labs aus dem Kursmaterial, dazu acht freie Übungslabs von zwei Routern bis VXLAN.
+Jedes Lab hat eine Aufgabe mit prüfbaren Zielen, gestuften Hinweisen und einer Lösung. Viele
+Kurs-Topologien bringen ihre fertige Konfiguration mit. BrowserLab löst beim Laden die
+Themen-Konfiguration heraus und behält die Grundkonfiguration. Die herausgelösten Zeilen sind
+dann die Musterlösung. Beim Öffnen ist deshalb kein Ziel erfüllt. Troubleshooting-Labs bleiben,
+wie sie sind: Dort ist der eingebaute Fehler die Aufgabe, und die Ziele bleiben rot, bis er
+behoben ist.</p>
+<h2 id="so-genau-wie-moeglich">So genau wie möglich</h2>
+<p>Das Ziel war: gleiche Befehle, gleiche Ausgaben, gleiche Fehlermeldungen wie am echten Gerät. Als
+Maßstab dient ein IOSv 15.6, an dem ich Befehlsbäume, Ausgaben und Meldungen abgeerntet habe.
+Mehrere Testsuiten halten das fest. Anfang September bestanden 212 von 212 IOS-Prüfungen und 793
+von 793 Szenarien an echten Labs.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-09-02-browserlab-tests.png" alt="Terminal mit den Ergebnissen der vier Testsuiten und des Befehlsabgleichs" width="985" height="483" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Die Testläufe, für diesen Text im Dezember noch einmal ausgeführt</figcaption></figure>
+<p>Ein Teil der Fallen, in die ich dabei gelaufen bin:</p>
+<ul><li><strong>Hintergrund-Tabs.</strong> Ein Browser drosselt die Timer eines versteckten Tabs stark. Lange Tests im Browser sahen deshalb aus, als hingen sie. Die Suiten laufen seitdem in Node, ohne Oberfläche.</li><li><strong>Stumme Fehler.</strong> In den Node-Läufen war <code>console.error</code> abgeschaltet. Eine nie definierte Variable im OSPFv3-Code, ein Rest eines Umbaus, ließ die komplette Neuberechnung mancher Labs platzen, und keiner sah es. Aufgefallen ist es erst in der Browser-Konsole. Jetzt sammelt die Engine solche Fehler, und der Rauchtest über alle Labs meldet sie.</li><li><strong>Verlorene Prüfungen.</strong> Beim Laden kopiert BrowserLab ein Lab mit <code>JSON.parse(JSON.stringify(…))</code>. Das wirft Funktionen weg, auch die Prüffunktionen der Ziele. Die Aufgabe wird seitdem direkt vom Original übernommen.</li></ul>
+<h2 id="unveroeffentlicht">Unveröffentlicht</h2>
+<p>Die Kurs-Topologien stammen aus Kursmaterial und sind nur für den privaten Lerngebrauch gedacht.
+BrowserLab bleibt deshalb unveröffentlicht. Der Code und die Übungslabs sind frei, eine Fassung
+nur mit diesen Labs wäre also denkbar.</p>
             </div>
         </div>
     </article>
@@ -56,6 +87,6 @@ gleiche Fehlermeldungen. Drei Testsuiten halten das fest. Anfang September besta
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

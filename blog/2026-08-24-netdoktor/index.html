@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>NetDoktor: wenn das Netz kurz weg ist · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,21 +28,48 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-08-24-netdoktor.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-08-24-netdoktor.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-08-24-netdoktor.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">NetDoktor: wenn das Netz kurz weg ist</h1>
                 <div class="bl-meta"><time datetime="2026-08-24">Mo, 24.08.2026</time><span class="pj-tech">Netzwerk</span><span class="pj-tech">PowerShell</span><span class="pj-tech">Windows</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Netzwerkaussetzer von wenigen Sekunden sind schwer zu fassen: Wenn man nachsieht, ist alles
-wieder da. NetDoktor ist ein PowerShell-Werkzeug, das solche Aussetzer aufspürt, im Klartext
-erklärt und auf Wunsch behebt.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-08-24-netdoktor-banner.png" alt="NetDoktor sucht die kurzen Aussetzer, die beim Nachsehen schon wieder vorbei sind" width="1200" height="320" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · NetDoktor sucht die kurzen Aussetzer, die beim Nachsehen schon wieder vorbei sind</figcaption></figure><p>Netzwerkaussetzer von wenigen Sekunden sind schwer zu fassen: Wenn man nachsieht, ist alles
+wieder da. NetDoktor ist ein PowerShell-Skript, das solche Aussetzer aufspürt, die Ursache im
+Klartext erklärt und auf Wunsch behebt. Jede Änderung lässt sich zurücknehmen.</p>
 
-<p>Es prüft Netzwerkkarte, Energiesparfunktionen, Routen und Metriken und schreibt mit, wann die
-Verbindung weg war. Die Befehle heißen <code>check</code>, <code>fix</code>, <code>undo</code>, <code>monitor</code> und <code>report</code>; jede
-Änderung lässt sich zurücknehmen. Bei mir war es eine Mischung aus einer Energiesparfunktion der
-Netzwerkkarte und einer zweiten Verbindung, die Windows zwischendurch bevorzugte.</p>
+<h2 id="ein-skript-keine-installation">Ein Skript, keine Installation</h2>
+<p>NetDoktor ist eine einzige <code>.ps1</code>-Datei mit knapp 2000 Zeilen, dazu eine <code>.cmd</code> zum
+Doppelklicken. Es läuft mit der PowerShell 5.1, die in Windows schon steckt.</p>
+<div class="bl-tabelle"><table><thead><tr><th>Befehl</th><th>macht</th></tr></thead><tbody><tr><td><code>check</code></td><td>alle Prüfungen als Ampel, mit Ist, Soll und Begründung</td></tr><tr><td><code>fix</code></td><td>behebt die Befunde, vorher wird gesichert</td></tr><tr><td><code>undo</code></td><td>stellt eine Sicherung wieder her</td></tr><tr><td><code>monitor</code></td><td>misst live und schreibt jeden Aussetzer in eine CSV</td></tr><tr><td><code>report</code></td><td>fasst alles in einem HTML-Bericht zusammen</td></tr><tr><td><code>list</code></td><td>zeigt alle Prüfungen mit ihrer ID</td></tr></tbody></table></div>
+<p><code>check</code>, <code>monitor</code>, <code>report</code> und <code>list</code> brauchen keine Adminrechte. <code>fix</code> und <code>undo</code> fragen
+selbst per UAC nach. Vor jeder Änderung schreibt NetDoktor den alten Zustand als JSON weg. Mit
+<code>-Only</code> und <code>-Skip</code> lassen sich Prüfungen per ID auswählen, Platzhalter wie <code>PWR-*</code> gehen auch.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-08-24-netdoktor-pruefungen.png" alt="Ausgabe von netdoktor list mit allen Prüfungen" width="1184" height="1069" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Die Prüfungen nach Kategorie, echte Ausgabe von netdoktor list</figcaption></figure>
+<h2 id="drei-klassiker">Drei Klassiker</h2>
+<p>Die Aussetzer, die ich bisher gesehen habe, gingen fast immer auf eins von drei Dingen zurück:</p>
+<ul><li><strong>Metrik:</strong> Ein getrennter Adapter hat eine bessere Metrik als der aktive. Windows schaltet die Standardroute zwischendurch um, und für einen Moment geht nichts mehr raus.</li><li><strong>Energiesparen der Netzwerkkarte:</strong> Green Ethernet, EEE, Gigabit Lite oder Power Saving Mode bei Realtek-Karten. Sie handeln den Link neu aus, und das kostet Sekunden.</li><li><strong>Port-Leck:</strong> Ein Hintergrunddienst öffnet UDP-Ports und gibt sie nicht zurück. Ist der kurzlebige Portbereich erschöpft, scheitern neue Verbindungen. Bei mir war es ein Dienst eines Mainboard-Herstellers. Auf manuellen Start gestellt, fiel die Zahl seiner UDP-Endpunkte von 188 auf 50.</li></ul>
+<p>Bei mir kamen die ersten beiden zusammen. <code>monitor</code> hilft beim Auseinanderhalten: Es markiert
+Link-Wechsel mit <code>L</code> und Routen-Wechsel mit <code>R</code>. So sieht man, ob die Karte den Link verliert
+oder Windows nur umleitet.</p>
+<h2 id="wenn-das-kabel-unschuldig-ist">Wenn das Kabel unschuldig ist</h2>
+<p>Ein Fall ließ sich nur durch Messen klären. Ein Port verlor immer wieder den Link, aber nur bei
+Gigabit. Ich habe denselben Kabelweg dreimal gemessen:</p>
+<figure class="media bl-bild"><img src="../bilder/2026-08-24-netdoktor-portvergleich.png" alt="Balken für Link-Abrisse, Verlust und Sendefehler an zwei Ports" width="1186" height="625" loading="lazy" decoding="async"><figcaption><b>Abb. 3</b> · Drei Messungen mit demselben Kabel</figcaption></figure>
+<p>Bei 100 Mbit/s laufen nur zwei der vier Aderpaare, bei Gigabit alle vier. Das Flattern begann
+genau beim Hochschalten. Am zweiten Port lief dasselbe Kabel mit Gigabit fehlerfrei. Damit war
+das Kabel aus dem Spiel. Bemerkenswert: Weder Treiber noch Windows haben etwas protokolliert. Das
+Ereignisprotokoll blieb leer, nur der Fehlerzähler des Treibers stieg.</p>
+<h2 id="der-metrik-waechter">Der Metrik-Wächter</h2>
+<p>Am 24.08. kam ein Wächter dazu. Die korrigierte Metrik war mehrfach wieder verschwunden: gesetzt
+am 30.07., weg am 05.08., erneut gesetzt am 07.08., wieder weg am 24.08. Was sie zurückstellt,
+habe ich nie herausgefunden. Jetzt prüft eine geplante Aufgabe alle zehn Minuten und beim
+Systemstart nach und korrigiert sie. Beim Einrichten prüft NetDoktor, ob die Aufgabe wirklich
+läuft: mit einem Testlauf und einer Probe, ob sie auch wirkt.</p>
+<h2 id="fallen-in-powershell-5-1">Fallen in PowerShell 5.1</h2>
+<ul><li>Ohne UTF-8-BOM liest PowerShell 5.1 die Umlaute im Skript falsch.</li><li><code>powershell -File netdoktor.ps1 -Only A,B</code> übergibt <code>A,B</code> als einen einzigen String. Das Skript muss selbst trennen.</li><li><code>netsh</code> und <code>powercfg</code> antworten je nach System deutsch oder englisch. Die Auswertung braucht Muster für beide Sprachen.</li><li>Ein unbegrenztes Wiederholungsintervall sprengt das XML der geplanten Aufgabe. Die Dauer ganz wegzulassen löst das.</li><li><code>Register-ScheduledTask | Out-Null</code> hat einen Fehlschlag verschluckt. Seitdem gibt es keine Erfolgsmeldung mehr, ohne vorher nachzusehen.</li></ul>
+<p>Version 1.0.0 entstand am 30.07.2026. Mit 1.0.1 kam NetDoktor am 02.11. aufgeräumt ins Repo.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/netdoktor" rel="noopener" title="Privates Repo – Anmeldung nötig">Repo ansehen →</a><span class="link-tag" title="Privates Repo – Anmeldung nötig">Privat</span></div>
         </div>
@@ -56,6 +83,6 @@ Netzwerkkarte und einer zweiten Verbindung, die Windows zwischendurch bevorzugte
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

@@ -28,14 +28,9 @@ Nachgemessen habe ich zweimal: einmal ohne Ton, einmal am echten Gerät.&lt;/p&g
     <published>2026-12-20T12:00:00+01:00</published>
     <updated>2026-12-20T12:00:00+01:00</updated>
     <category term="clarkie.de"/>
-    <content type="html">&lt;p&gt;Ab heute hat clarkie.de einen Blog. Hier schreibe ich auf, was in meinen Projekten passiert:
-wenn etwas fertig wird, wenn ich beim Bauen über eine Falle stolpere oder wenn sich etwas Neues
-anzuschauen lohnt.&lt;/p&gt;
-&lt;p&gt;Unter den Neuigkeiten stehen die Projekte, an denen ich zuletzt gearbeitet habe, mit Stand und
-Link. Die ganze Liste, nach Themen sortiert, bleibt auf &lt;a href=&quot;https://clarkie.de/projekte/&quot;&gt;clarkie.de/projekte&lt;/a&gt;.&lt;/p&gt;
-&lt;p&gt;Wer mitlesen will, ohne vorbeizuschauen, kann den &lt;a href=&quot;https://blog.clarkie.de/feed.xml&quot;&gt;Feed&lt;/a&gt; in einen Feed-Reader
-eintragen. Kommentare gibt es keine; wer etwas loswerden will, schreibt an
-&lt;a href=&quot;mailto:kontakt@clarkie.de&quot;&gt;kontakt@clarkie.de&lt;/a&gt;.&lt;/p&gt;</content>
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-12-20-blog-gestartet-bauen.png&quot; alt=&quot;Aus Textdateien werden Seiten. Ein Python-Skript baut die Übersicht, eine Seite je Beitrag und den Feed.&quot; width=&quot;1185&quot; height=&quot;443&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Aus Textdateien werden Seiten. Ein Python-Skript baut die Übersicht, eine Seite je Beitrag und den Feed.&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Ab heute hat clarkie.de einen Blog. Hier schreibe ich auf, was in meinen Projekten passiert: wenn
+etwas fertig wird, wenn ich beim Bauen über eine Falle stolpere oder wenn sich etwas Neues
+anzuschauen lohnt. Zum Start stehen 44 Beiträge drin, sie reichen zurück bis Juli 2026.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-12-20-blog-gestartet/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>Ein Netzwerklabor zum Mitnehmen</title>
@@ -45,8 +40,9 @@ eintragen. Kommentare gibt es keine; wer etwas loswerden will, schreibt an
     <updated>2026-12-06T12:00:00+01:00</updated>
     <category term="CCNP"/>
     <category term="PNETLab"/>
-    <content type="html">&lt;p&gt;Seit Ende August übe ich für CCNP in einem virtuellen Netzwerklabor mit PNETLab. Jetzt lässt es
-sich mit einem Installer auf einem anderen PC einrichten, statt alles von Hand nachzubauen.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-12-06-pnetlab-lernlabor/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-12-06-pnetlab-lernlabor-banner.png&quot; alt=&quot;Das Banner des Installers im Repo&quot; width=&quot;1200&quot; height=&quot;320&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Das Banner des Installers im Repo&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Seit Ende August übe ich für CCNP in einem virtuellen Netzwerklabor mit PNETLab. Jetzt lässt es
+sich mit einem Installer auf einem anderen PC einrichten, statt alles von Hand nachzubauen. Er
+fragt vorher, was auf den Rechner soll, und richtet die virtuelle Maschine samt Labs ein.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-12-06-pnetlab-lernlabor/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>Alle Projekte auf einer Seite</title>
@@ -55,14 +51,10 @@ sich mit einem Installer auf einem anderen PC einrichten, statt alles von Hand n
     <published>2026-11-22T12:00:00+01:00</published>
     <updated>2026-11-22T12:00:00+01:00</updated>
     <category term="clarkie.de"/>
-    <content type="html">&lt;p&gt;Unter &lt;a href=&quot;https://clarkie.de/projekte/&quot;&gt;clarkie.de/projekte&lt;/a&gt; steht jetzt alles, woran ich baue und
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-22-projekte-seite-uebersicht.png&quot; alt=&quot;Der Kopf von clarkie.de/projekte: drei Zahlen, sieben Kapitel als Verzeichnisliste, darunter Filter und das erste Kapitel.&quot; width=&quot;860&quot; height=&quot;750&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Der Kopf von clarkie.de/projekte: drei Zahlen, sieben Kapitel als Verzeichnisliste, darunter Filter und das erste Kapitel.&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Unter &lt;a href=&quot;https://clarkie.de/projekte/&quot;&gt;clarkie.de/projekte&lt;/a&gt; steht jetzt alles, woran ich baue und
 gebaut habe: 40 Projekte in sieben Kapiteln, von Programmen im Browser über Netzwerk-Werkzeuge
-aus der CCNP-Vorbereitung bis zu Musik und einem eigenen Betriebssystem. Jede Zeile zeigt den
-Stand auf einen Blick: &lt;em&gt;live&lt;/em&gt; läuft öffentlich, &lt;em&gt;code&lt;/em&gt; hat offenen Quellcode, &lt;em&gt;proto&lt;/em&gt; ist ein
-Prototyp, &lt;em&gt;lokal&lt;/em&gt; ist nicht veröffentlicht.&lt;/p&gt;
-&lt;p&gt;Oben filtert ein kleines &lt;code&gt;grep&lt;/code&gt; die Liste nach Stichworten und Status. Ohne JavaScript bleibt
-die Seite vollständig, der Filter ist nur eine Hilfe. Bei der Gelegenheit ist auch das
-Hauptmenü der Startseite in Gruppen sortiert worden.&lt;/p&gt;</content>
+aus der CCNP-Vorbereitung bis zu Musik und einem eigenen Betriebssystem. Jede Zeile zeigt auf
+einen Blick, ob man das Projekt anklicken, den Code lesen oder nur davon lesen kann.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-22-projekte-seite/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>Klangmandala: Bilder zum PC-Ton</title>
@@ -73,8 +65,9 @@ Hauptmenü der Startseite in Gruppen sortiert worden.&lt;/p&gt;</content>
     <category term="Musik"/>
     <category term="Electron"/>
     <category term="WebGL"/>
-    <content type="html">&lt;p&gt;Klangmandala ist ein Visualizer für alles, was der PC gerade abspielt. Aus dem Ton entstehen
-Bilder: Fraktale, Mandalas, Kaustik, Blüten, Polarlicht und Rosenfenster.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-21-klangmandala/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-21-klangmandala-pult.jpg&quot; alt=&quot;Die erste Fassung im Prüflauf: Programm „Kosmos“ zum Systemton, unten das Pult&quot; width=&quot;1200&quot; height=&quot;709&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Die erste Fassung im Prüflauf: Programm „Kosmos“ zum Systemton, unten das Pult&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Klangmandala ist ein Visualizer für alles, was der PC gerade abspielt. Aus dem Ton entstehen
+Bilder: Fraktale, Mandalas, Blüten, Polarlicht und Rosenfenster. Die App erkennt Tempo, Break,
+Aufbau und Drop und wechselt im Takt.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-21-klangmandala/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>IOS Prompt-Atlas: wo bin ich gerade?</title>
@@ -84,9 +77,10 @@ Bilder: Fraktale, Mandalas, Kaustik, Blüten, Polarlicht und Rosenfenster.&lt;/p
     <updated>2026-11-21T12:00:00+01:00</updated>
     <category term="CCNP"/>
     <category term="Cisco IOS"/>
-    <content type="html">&lt;p&gt;In Cisco IOS hängt alles am Prompt: &lt;code&gt;Router(config-router)#&lt;/code&gt; ist ein anderer Ort als
-&lt;code&gt;Router(config-if)#&lt;/code&gt;. Der Prompt-Atlas ist ein Nachschlagewerk aller Konfigurationsmodi,
-sortiert nach den ENARSI-Themen.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-21-ios-prompt-atlas/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-21-ios-prompt-atlas-leiter.png&quot; alt=&quot;Der Kopf des Atlas mit der Leiter: sechs Stufen von R1&amp;gt; bis in den EIGRP Named Mode&quot; width=&quot;1200&quot; height=&quot;806&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Der Kopf des Atlas mit der Leiter: sechs Stufen von R1&amp;gt; bis in den EIGRP Named Mode&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;In Cisco IOS hängt alles am Prompt: &lt;code&gt;Router(config-router)#&lt;/code&gt; ist ein anderer Ort als
+&lt;code&gt;Router(config-if)#&lt;/code&gt;. Der Prompt-Atlas ist ein Nachschlagewerk aller Konfigurationsmodi, die mir
+beim Lernen für ENARSI begegnen. Zu jedem steht, wie man hineinkommt, was man dort tippt und wie
+man wieder herauskommt.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-21-ios-prompt-atlas/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>DomainCheck: freie Domains finden</title>
@@ -97,8 +91,9 @@ sortiert nach den ENARSI-Themen.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog
     <category term="Werkzeug"/>
     <category term="Python"/>
     <category term="RDAP"/>
-    <content type="html">&lt;p&gt;Wer eine Domain sucht, tippt Namen einzeln in Suchmasken. DomainCheck nimmt eine Wortliste und
-prüft alle Wörter auf einmal gegen viele Endungen.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-20-domaincheck/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-20-domaincheck-ablauf.png&quot; alt=&quot;Von der Wortliste zur Tabelle: erst DNS, dann RDAP, auf Wunsch Preise&quot; width=&quot;1185&quot; height=&quot;587&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Von der Wortliste zur Tabelle: erst DNS, dann RDAP, auf Wunsch Preise&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Wer eine Domain sucht, tippt Namen einzeln in Suchmasken. DomainCheck nimmt eine Wortliste und
+prüft alle Wörter auf einmal gegen viele Endungen. Dabei habe ich gelernt, dass „frei“ und
+„günstig“ zwei verschiedene Dinge sind.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-20-domaincheck/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>Sonnenwächter: eine Maske aus dem 3D-Drucker</title>
@@ -109,8 +104,9 @@ prüft alle Wörter auf einmal gegen viele Endungen.&lt;/p&gt;&lt;p&gt;&lt;a hre
     <category term="Eigenbau"/>
     <category term="3D-Druck"/>
     <category term="Python"/>
-    <content type="html">&lt;p&gt;Sonnenwächter ist eine tragbare Maske in eigenem Design: eine Sonne mit dreizehn Strahlen,
-Nietenring, Mandelaugen und Spiralen auf den Wangen, gedruckt auf dem eigenen 3D-Drucker.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-18-sonnenwaechter-maske/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-18-sonnenwaechter-maske-vorn.jpg&quot; alt=&quot;Die Maske von vorn und schräg, gerendert ohne Grafikkarte aus sieben Millionen Punkten&quot; width=&quot;1200&quot; height=&quot;610&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Die Maske von vorn und schräg, gerendert ohne Grafikkarte aus sieben Millionen Punkten&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Sonnenwächter ist eine tragbare Maske in eigenem Design: eine Sonne mit dreizehn Strahlen,
+Nietenring, Mandelaugen und Spiralen auf den Wangen. Die Form ist nicht modelliert, sondern von
+einem Python-Skript berechnet, samt Prüfbericht und fertiger Druckvorlage.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-18-sonnenwaechter-maske/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>Ein Fire TV als zweiter Monitor</title>
@@ -121,8 +117,10 @@ Nietenring, Mandelaugen und Spiralen auf den Wangen, gedruckt auf dem eigenen 3D
     <category term="Werkzeug"/>
     <category term="Sunshine"/>
     <category term="Moonlight"/>
-    <content type="html">&lt;p&gt;Ein Fire TV Cube ist jetzt mein zweiter Bildschirm rechts neben dem PC. Windows hält ihn für einen
-echten Monitor.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-18-firetv-monitor/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-18-firetv-monitor-aufbau.png&quot; alt=&quot;Aufbau und Bitrate: ein virtueller Monitor, kodiert auf der Grafikkarte, gebremst vom Netzwerkanschluss des Cube&quot; width=&quot;1185&quot; height=&quot;647&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Aufbau und Bitrate: ein virtueller Monitor, kodiert auf der Grafikkarte, gebremst vom Netzwerkanschluss des Cube&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Ein Fire TV Cube ist jetzt mein zweiter Bildschirm rechts neben dem PC. Windows hält ihn für einen
+echten Monitor: Die Maus fährt über den rechten Rand und landet auf dem Fernseher. Der Weg dahin
+ging über ein mattes Miracast-Bild, ein schwarzes Bild und einen Stream, der nach elf Sekunden
+abbrach.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-18-firetv-monitor/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>Mischwerk: ein DJ mit vier Spuren</title>
@@ -133,7 +131,7 @@ echten Monitor.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-
     <category term="Musik"/>
     <category term="Python"/>
     <category term="FastAPI"/>
-    <content type="html">&lt;p&gt;Mischwerk ist ein automatischer DJ mit vier Spuren. Er mischt beatgenau und harmonisch passend,
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-17-mischwerk-pult.png&quot; alt=&quot;Das Pult mit den Spuren A bis D, Kanälen und Effekt-Einheit (Liednamen ausgeblendet)&quot; width=&quot;1200&quot; height=&quot;592&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Das Pult mit den Spuren A bis D, Kanälen und Effekt-Einheit (Liednamen ausgeblendet)&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Mischwerk ist ein automatischer DJ mit vier Spuren. Er mischt beatgenau und harmonisch passend,
 und weil jedes Lied als Original, Instrumental und Gesang vorliegt, kann er Stimme und Musik
 getrennt überblenden.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-17-mischwerk/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
@@ -146,8 +144,9 @@ getrennt überblenden.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.d
     <category term="Linux"/>
     <category term="Linux Mint"/>
     <category term="Bash"/>
-    <content type="html">&lt;p&gt;Auf meinem Laptop läuft jetzt clarkie OS: Linux Mint, umgebaut zu einem System im
-clarkie-Design, vom Startbild über das Fensterdesign bis zu den Symbolen.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-14-clarkie-os/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-14-clarkie-os-hintergrund.jpg&quot; alt=&quot;Einer der Hintergründe, gerendert mit bau_grafik.py in 3840 × 2160&quot; width=&quot;1200&quot; height=&quot;675&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Einer der Hintergründe, gerendert mit bau_grafik.py in 3840 × 2160&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Auf meinem Laptop läuft jetzt clarkie OS: Linux Mint, umgebaut zu einem System im
+clarkie-Design, vom Startbild über das Fensterdesign bis zu den Symbolen. Mein Ziel war, dass man
+nicht mehr erkennt, dass es Mint ist, auch nicht an der Taskleiste.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-14-clarkie-os/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>Nachrüster: was Windows fehlt</title>
@@ -158,9 +157,10 @@ clarkie-Design, vom Startbild über das Fensterdesign bis zu den Symbolen.&lt;/p
     <category term="Windows"/>
     <category term="C#"/>
     <category term=".NET"/>
-    <content type="html">&lt;p&gt;Der Nachrüster ist eine einzige EXE für Dinge, die Windows nicht kann: Ton auf mehreren Geräten
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-13-nachruester-ton.png&quot; alt=&quot;Die Seite Ton: jedes angekreuzte Gerät spielt mit, je Gerät mit eigener Verzögerung und Lautstärke&quot; width=&quot;1000&quot; height=&quot;440&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Die Seite Ton: jedes angekreuzte Gerät spielt mit, je Gerät mit eigener Verzögerung und Lautstärke&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Der Nachrüster ist eine einzige EXE für Dinge, die Windows nicht kann: Ton auf mehreren Geräten
 zugleich, mehrere Mikrofone mischen, USB-Laufwerke sicher auswerfen und herausfinden, welches
-Programm das Auswerfen blockiert.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-13-nachruester/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+Programm das Auswerfen blockiert. Am schwierigsten war, drei Lautsprecher in denselben Takt zu
+bringen.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-13-nachruester/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>KI im Tab: ein Sprachmodell im Browser</title>
@@ -171,8 +171,9 @@ Programm das Auswerfen blockiert.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blo
     <category term="Browser"/>
     <category term="WebGPU"/>
     <category term="WebLLM"/>
-    <content type="html">&lt;p&gt;Unter clarkie.de/ki läuft ein Sprachmodell direkt im Browser. Es rechnet per WebGPU auf der
-eigenen Grafikkarte; keine Eingabe verlässt den Tab.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-13-ki-im-tab/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-13-ki-im-tab-modelle.png&quot; alt=&quot;Die Modellauswahl in drei Größen, jeweils mit dem ungefähren Bedarf an Grafikspeicher. Aufgenommen in einem Browser ohne freigegebene Grafikkarte, daher stehen hier die Werte der 32-Bit-Fassung.&quot; width=&quot;740&quot; height=&quot;825&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Die Modellauswahl in drei Größen, jeweils mit dem ungefähren Bedarf an Grafikspeicher. Aufgenommen in einem Browser ohne freigegebene Grafikkarte, daher stehen hier die Werte der 32-Bit-Fassung.&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Unter clarkie.de/ki läuft ein Sprachmodell direkt im Browser. Es rechnet per WebGPU auf der
+eigenen Grafikkarte, und keine Eingabe verlässt den Tab. Ist das Modell einmal geladen, geht es
+sogar ohne Internet weiter.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-13-ki-im-tab/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>StickRetter: Daten von kaputten USB-Sticks</title>
@@ -182,9 +183,9 @@ eigenen Grafikkarte; keine Eingabe verlässt den Tab.&lt;/p&gt;&lt;p&gt;&lt;a hr
     <updated>2026-11-12T12:00:00+01:00</updated>
     <category term="Werkzeug"/>
     <category term="Go"/>
-    <content type="html">&lt;p&gt;Ein USB-Stick meldete beim Kopieren CRC-Fehler, also Daten, die nicht mehr so zurückkommen, wie
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-12-stickretter-karte.png&quot; alt=&quot;Die Karte in der Oberfläche: ein Kästchen pro MB, gelb sind Stellen mit Lesefehlern, die trotzdem gerettet wurden&quot; width=&quot;920&quot; height=&quot;270&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Die Karte in der Oberfläche: ein Kästchen pro MB, gelb sind Stellen mit Lesefehlern, die trotzdem gerettet wurden&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Ein USB-Stick meldete beim Kopieren CRC-Fehler, also Daten, die nicht mehr so zurückkommen, wie
 sie geschrieben wurden. StickRetter rettet, was noch zu lesen ist, und repariert den Stick, soweit
-Software das kann.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-12-stickretter/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+Software das kann. Beim ersten Einsatz ging am Ende ein einziges Kilobyte verloren.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-12-stickretter/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>Playlist-Lader: jedes Lied in drei Fassungen</title>
@@ -194,8 +195,9 @@ Software das kann.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/20
     <updated>2026-11-12T12:00:00+01:00</updated>
     <category term="Musik"/>
     <category term="Python"/>
-    <content type="html">&lt;p&gt;Der Playlist-Lader legt zu jedem Lied einer Playlist drei Fassungen an: das Original, eine
-Instrumental- und eine Gesangsfassung. Die Trennung übernimmt eine KI.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-12-playlist-lader/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-12-playlist-lader-ablauf.png&quot; alt=&quot;Laden, Trennen und Schreiben laufen gleichzeitig, die Grafikkarte gibt das Tempo vor&quot; width=&quot;1185&quot; height=&quot;591&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Laden, Trennen und Schreiben laufen gleichzeitig, die Grafikkarte gibt das Tempo vor&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Der Playlist-Lader legt zu jedem Lied einer Playlist drei Fassungen an: das Original, eine
+Instrumental- und eine Gesangsfassung. Die Trennung übernimmt eine KI auf der Grafikkarte. Das
+Ganze ist eine einzelne EXE ohne Installation.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-12-playlist-lader/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>CiscoOps: ein Stellwerk für Cisco-Netze</title>
@@ -206,8 +208,9 @@ Instrumental- und eine Gesangsfassung. Die Trennung übernimmt eine KI.&lt;/p&gt
     <category term="Netzwerk"/>
     <category term="Python"/>
     <category term="React"/>
-    <content type="html">&lt;p&gt;CiscoOps ist ein Prototyp für den Netzbetrieb: Es erkennt Störungen in Cisco-Netzen, belegt die
-Ursache und schlägt eine Korrektur vor, die erst nach Freigabe ausgeführt wird.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-10-ciscoops/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-10-ciscoops-uebersicht.jpg&quot; alt=&quot;Die Übersicht im Demo-Modus: Betriebslage, Signallampen für Alarme und das Gleisbild der Topologie&quot; width=&quot;800&quot; height=&quot;600&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Die Übersicht im Demo-Modus: Betriebslage, Signallampen für Alarme und das Gleisbild der Topologie&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;CiscoOps ist ein Prototyp für den Netzbetrieb: Es erkennt Störungen in Cisco-Netzen, belegt die
+Ursache und schlägt eine Korrektur vor, die erst nach Freigabe ausgeführt wird. Wichtig vorweg:
+An echten Geräten ist es noch nicht erprobt, bisher nur mit Tests und einem simulierten Netz.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-10-ciscoops/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>Netzkoffer: alle Netzwerk-Werkzeuge in einem Programm</title>
@@ -217,8 +220,9 @@ Ursache und schlägt eine Korrektur vor, die erst nach Freigabe ausgeführt wird
     <updated>2026-11-02T12:00:00+01:00</updated>
     <category term="Netzwerk"/>
     <category term="Go"/>
-    <content type="html">&lt;p&gt;Ping, Traceroute, mtr, DNS-Abfragen, WLAN-Analyse, Zertifikate, Speedtest: Für jedes davon hatte
-ich ein anderes Programm. Netzkoffer packt sie in eine einzige Datei.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-02-netzkoffer/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-02-netzkoffer-banner.png&quot; alt=&quot;Netzkoffer: 51 Netzwerk-Werkzeuge in einer einzigen Exe&quot; width=&quot;1200&quot; height=&quot;320&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Netzkoffer: 51 Netzwerk-Werkzeuge in einer einzigen Exe&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Ping, Traceroute, mtr, DNS-Abfragen, WLAN-Analyse, Zertifikate, Speedtest: Für jedes davon hatte
+ich ein anderes Programm. Netzkoffer packt sie in eine einzige Datei. Mit Menü für den schnellen
+Griff und mit Unterbefehlen für Skripte.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-02-netzkoffer/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>Agent Chat: ein Coding-Agent, der zu Hause bleibt</title>
@@ -229,9 +233,10 @@ ich ein anderes Programm. Netzkoffer packt sie in eine einzige Datei.&lt;/p&gt;&
     <category term="Werkzeug"/>
     <category term="Go"/>
     <category term="Ollama"/>
-    <content type="html">&lt;p&gt;Agent Chat ist ein Coding-Agent, der komplett auf dem eigenen Rechner läuft: Ein lokales
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-02-agent-chat-oberflaeche.png&quot; alt=&quot;Die Oberfläche: links der Chat, rechts laufende Prozesse und Agenten-Jobs, unten Modell und Modus&quot; width=&quot;800&quot; height=&quot;525&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Die Oberfläche: links der Chat, rechts laufende Prozesse und Agenten-Jobs, unten Modell und Modus&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Agent Chat ist ein Coding-Agent, der komplett auf dem eigenen Rechner läuft: Ein lokales
 Sprachmodell über Ollama schreibt und ändert Code, Cline führt die Schritte aus. Seit heute gibt
-es ihn auch als Kommandozeile in Go.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-02-agent-chat/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+es ihn auch als Kommandozeile in Go. Die meiste Arbeit steckt nicht im Modell, sondern darin, ihm
+nicht blind zu glauben.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-02-agent-chat/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <title>Eine eigene Schrift: Clarkie Mono</title>
@@ -242,7 +247,7 @@ es ihn auch als Kommandozeile in Go.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://
     <category term="Schrift"/>
     <category term="Python"/>
     <category term="clarkie.de"/>
-    <content type="html">&lt;p&gt;Seit heute ist clarkie.de in einer eigenen Schrift gesetzt: Clarkie Mono. Die erste Fassung war
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-10-28-clarkie-mono-schriftmuster.png&quot; alt=&quot;Schriftmuster von Clarkie Mono: alle Strichenden im selben Winkel angeschnitten, Null mit Strich, i und l mit Füßen.&quot; width=&quot;1085&quot; height=&quot;674&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Schriftmuster von Clarkie Mono: alle Strichenden im selben Winkel angeschnitten, Null mit Strich, i und l mit Füßen.&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Seit heute ist clarkie.de in einer eigenen Schrift gesetzt: Clarkie Mono. Die erste Fassung war
 eine Pixelschrift aus 5 × 7 Punkten, sah aber aus wie jede andere Terminalschrift. Die zweite
 folgt einer einzigen Idee, der &lt;strong&gt;Schnittkante&lt;/strong&gt;: Alle Striche sind gleich stark, und jedes freie
 Strichende ist entlang derselben Diagonale „/“ abgeschnitten.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-10-28-clarkie-mono/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
@@ -255,7 +260,8 @@ Strichende ist entlang derselben Diagonale „/“ abgeschnitten.&lt;/p&gt;&lt;p
     <updated>2026-10-23T12:00:00+01:00</updated>
     <category term="Homelab"/>
     <category term="Forgejo"/>
-    <content type="html">&lt;p&gt;Meine Projekte liegen jetzt auf einer eigenen Git-Plattform: Forgejo, dieselbe Software, die auch
-hinter Codeberg steckt. Die öffentlichen Repos samt Downloads kann man ohne Anmeldung ansehen.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-10-23-git-plattform/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-10-23-git-plattform-repos.png&quot; alt=&quot;Die öffentliche Repo-Übersicht, so wie sie jeder ohne Anmeldung sieht&quot; width=&quot;1200&quot; height=&quot;596&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Die öffentliche Repo-Übersicht, so wie sie jeder ohne Anmeldung sieht&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Meine Projekte liegen jetzt auf einer eigenen Git-Plattform: Forgejo, dieselbe Software, die auch
+hinter Codeberg steckt. Die öffentlichen Repos samt Downloads kann man ohne Anmeldung ansehen.
+Sie läuft auf dem Raspberry-Pi-Cluster, den ich vor knapp zwei Wochen aufgebaut habe.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-10-23-git-plattform/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
 </feed>

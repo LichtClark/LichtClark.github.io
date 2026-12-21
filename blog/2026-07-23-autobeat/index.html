@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>AutoBeat: ein Auto-DJ, der nie Pause macht · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,23 +28,52 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-07-23-autobeat.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-07-23-autobeat.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-07-23-autobeat.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">AutoBeat: ein Auto-DJ, der nie Pause macht</h1>
                 <div class="bl-meta"><time datetime="2026-07-23">Do, 23.07.2026</time><span class="pj-tech">Musik</span><span class="pj-tech">Python</span><span class="pj-tech">Web Audio</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>AutoBeat ist ein Auto-DJ als Web-App. Nach einem Klick auf Start erzeugt er elektronische Tracks,
-arrangiert sie und mischt sie ineinander, ohne dass man danach noch etwas tun muss.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-07-23-autobeat-pult.png" alt="Das Pult der ACE-Fassung, ohne laufenden Generator aufgenommen – daher sind Decks und Bibliothek leer" width="900" height="910" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Das Pult der ACE-Fassung, ohne laufenden Generator aufgenommen – daher sind Decks und Bibliothek leer</figcaption></figure><p>AutoBeat ist ein Auto-DJ als Web-App. Nach einem Klick auf Start erzeugt er elektronische Tracks,
+arrangiert sie und mischt sie ineinander, ohne dass man danach noch etwas tun muss. Aus dem
+Wochenend-Projekt wurde über gut 20 Runden Feinschliff ein DJ, der Tempo und Takt selbst misst.</p>
 
-<p>Die erste Fassung kam ganz ohne Samples aus: Schlagzeug, Bass und Flächen entstehen per
-Web Audio API direkt im Browser. Ein paar Tage später kam ein zweiter Weg dazu. Ein lokal
-laufendes Musikmodell (ACE-Step) erzeugt auf der eigenen Grafikkarte ganze Stücke, vor allem
-melodischen Drum and Bass und Psytrance, teils mit Gesang auf eigene Texte. Ein Stück braucht
-dafür etwa 45 Sekunden.</p>
-<p>Der reine Synthesizer-Modus ist geblieben. Beides läuft lokal, nichts wird hochgeladen.
-AutoBeat ist nicht veröffentlicht.</p>
+<h2 id="erste-fassung-alles-synthetisiert">Erste Fassung: alles synthetisiert</h2>
+<p>Die erste Fassung ist eine einzige HTML-Datei. Schlagzeug, Bass und Flächen entstehen per Web Audio
+API direkt im Browser, in fünf Stilen: Drum and Bass, Psytrance, Hard Techno, Bounce und Electro
+House. Zwei Decks wechseln sich ab. Liegen die Tempi höchstens 12 BPM auseinander, blendet AutoBeat
+über acht Takte mit Bass-Tausch über; sonst schneidet es auf den Takt und lässt ein Echo ausklingen.</p>
+<p>Das wichtigste Urteil fiel früh: Es klang nach Keyboard. Weiche Saw-Leads und Akkord-Pads flogen
+raus, die Harmonik wurde düsterer (phrygisch, harmonisch Moll, tiefe Lagen). Später kamen 35 echte
+Drum-Samples dazu, etwa TR-909, TR-808 und MPC60, als Base64 direkt in der Datei. Jeder Track würfelt
+sich daraus sein eigenes Kit. Die Datei wuchs dadurch auf etwa 4,5 MB, braucht aber weiter keinen Server.</p>
+<h2 id="ace-fassung-echte-stuecke-von-der-eigenen-grafikkarte">ACE-Fassung: echte Stücke von der eigenen Grafikkarte</h2>
+<p>Drei Tage später kam ein zweiter Weg dazu. Das Musikmodell ACE-Step 1.5 läuft lokal auf der
+Grafikkarte und erzeugt ganze Stücke, vor allem melodischen Drum and Bass und Psytrance. Ein Stück
+braucht etwa 45 Sekunden. Ein kleiner Python-Server ohne Fremdpakete würfelt Subgenre, Tempo, Tonart
+und Länge, baut daraus den Prompt und legt die fertigen Dateien in einer Bibliothek ab. Rund 40 Prozent
+der Drum-and-Bass-Stücke bekommen Gesang auf eigene Texte, wahlweise gesungen, als UK-Rap oder als
+Ragga-MC.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-07-23-autobeat-ablauf.png" alt="Ablauf von Prompt bis Übergang" width="1185" height="610" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Ablauf der ACE-Fassung und warum das gemeldete Tempo nicht reicht</figcaption></figure>
+<h2 id="was-knifflig-war">Was knifflig war</h2>
+<ul><li><strong>Klang wie aus dem Computer.</strong> Die Hauptursache war banal: Das Standardformat war MP3 mit nur etwa 126 kbit/s. Jetzt erzeugt ACE-Step verlustfreies FLAC mit 20 statt 8 Rechenschritten, dazu kommt im Browser eine kleine Mastering-Kette aus EQ, Kompressor und weichem Begrenzer.</li><li><strong>Schiefer Gesang.</strong> Stücke mit Gesang bekommen nur noch stabile Moll-Tonarten und einen Negativ-Prompt gegen schiefe Töne. Was trotzdem danebengeht, sortiert der Knopf „SCHIEF“ für immer aus. „BANGER“ macht ein Stück häufiger.</li><li><strong>Falsches Tempo.</strong> Der Mix lief auseinander, obwohl alles synchron sein sollte. ACE-Step meldet das Tempo bis zu 3 BPM falsch. AutoBeat misst es deshalb selbst per Autokorrelation der Anschläge, in Schritten von 0,05 BPM.</li><li><strong>Ausrichtung, die nie griff.</strong> Die Beat-Ausrichtung hatte eine etwa achtfach zu strenge Schwelle und war dadurch praktisch nie aktiv. Diese eine Zeile zu korrigieren brachte mehr als jeder Effekt.</li><li><strong>Knacken bei jedem Schnitt.</strong> Ein hartes Stoppen der Quelle kappte laufende Blenden. Jetzt fährt jeder Schnitt 30 ms aus.</li></ul>
+<h2 id="wie-heute-gemischt-wird">Wie heute gemischt wird</h2>
+<p>Beim Laden zerlegt AutoBeat jedes Stück in ein Raster: Taktanfang über die Energie im Bass, 8-Takt-Phrasen
+über Wechsel im Klangbild, Drops als Stellen, an denen der Bass nach einer bassarmen Phase zurückkommt.
+Das kostet etwa 50 ms je Stück, das Dekodieren dauert länger.</p>
+<p>Passen Tempo und Tonart, ist der bevorzugte Übergang ein EQ-Mix: Das neue Stück baut sich 16 Schläge lang gefiltert und ohne
+Bass auf, getauscht wird genau am Drop auf einer Phrasengrenze. Danach gleitet das Tempo über einige
+Sekunden zurück auf das Original. Dazu kommen Drop auf Drop, ein langes „Zusammen, dann Beat“ und der
+Echo-Cut für Wechsel zwischen den Genres. Eine Regel kam direkt vom Zuhören: Der Takt darf nie
+abreißen. Kleine Pausen vor dem Drop sind deshalb wieder rausgeflogen.</p>
+<p>Zwischen den Übergängen arbeitet ein Performer im 4-Takt-Raster mit Filter, Echo, Hall und Rolls. Er
+fährt die Regler im FX-Rack selbst, man sieht sie also wandern.</p>
+<h2 id="stand">Stand</h2>
+<p>Beide Fassungen laufen lokal, nichts wird hochgeladen. Die Synthesizer-Fassung braucht nur einen
+Browser, die ACE-Fassung eine starke Grafikkarte. Fällt der ACE-Step-Server aus, startet der
+DJ-Server ihn selbst neu, und die Bibliothek ist gegen Datenverlust abgesichert. AutoBeat ist nicht
+veröffentlicht.</p>
             </div>
         </div>
     </article>
@@ -57,6 +86,6 @@ AutoBeat ist nicht veröffentlicht.</p>
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

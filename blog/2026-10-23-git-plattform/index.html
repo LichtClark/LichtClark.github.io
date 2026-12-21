@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>Eine eigene Git-Plattform · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,19 +28,46 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-10-23-git-plattform.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-23-git-plattform.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-23-git-plattform.md</span><span class="link-tag">≈ 2 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Eine eigene Git-Plattform</h1>
                 <div class="bl-meta"><time datetime="2026-10-23">Fr, 23.10.2026</time><span class="pj-tech">Homelab</span><span class="pj-tech">Forgejo</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Meine Projekte liegen jetzt auf einer eigenen Git-Plattform: Forgejo, dieselbe Software, die auch
-hinter Codeberg steckt. Die öffentlichen Repos samt Downloads kann man ohne Anmeldung ansehen.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-10-23-git-plattform-repos.png" alt="Die öffentliche Repo-Übersicht, so wie sie jeder ohne Anmeldung sieht" width="1200" height="596" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Die öffentliche Repo-Übersicht, so wie sie jeder ohne Anmeldung sieht</figcaption></figure><p>Meine Projekte liegen jetzt auf einer eigenen Git-Plattform: Forgejo, dieselbe Software, die auch
+hinter Codeberg steckt. Die öffentlichen Repos samt Downloads kann man ohne Anmeldung ansehen.
+Sie läuft auf dem Raspberry-Pi-Cluster, den ich vor knapp zwei Wochen aufgebaut habe.</p>
 
-<p>Den Anfang machte RamLaufwerk mit dem ersten Release. Inzwischen liegen dort viele weitere
-Projekte, die meisten mit Bildern, Anleitung und fertigen Programmen zum Herunterladen. Private
-Repos bleiben privat; in den Beiträgen hier sind sie mit „Privat“ markiert.</p>
+<h2 id="warum-forgejo">Warum Forgejo</h2>
+<p>GitLab war mir für einen Raspberry Pi zu schwer. Forgejo ist ein Fork von Gitea, in Go
+geschrieben und genügsam. Es läuft als ein einziger Container im k3s-Cluster auf dem Pi 5, mit
+SQLite als Datenbank und eingeschaltetem LFS für große Dateien. Angefangen habe ich am 23.10. mit
+Version 17.0.0 im Rootless-Image, inzwischen ist es 17.0.2.</p>
+<p>Private Repos bleiben privat. In den Beiträgen hier sind sie mit „Privat“ markiert.</p>
+<h2 id="das-erste-release">Das erste Release</h2>
+<p>Den Anfang machte RamLaufwerk, eine eigene RAM-Disk für Windows. Version 1.0.0 bekam ein Release
+mit der fertigen Exe zum Herunterladen.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-10-23-git-plattform-release.png" alt="Release-Seite von RamLaufwerk 1.0.0 mit der Exe als Anhang" width="1200" height="630" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Das erste Release auf der Plattform</figcaption></figure>
+<p>Releases sind für mich der eigentliche Grund für eine eigene Plattform. Ein Programm soll man
+herunterladen können, ohne es selbst zu bauen. Anhänge dürfen bis zu 2048 MB groß sein. Das
+reicht auch für das Setup des Weltempfängers mit 137 MB, für Android-APKs und <code>.deb</code>-Pakete.</p>
+<h2 id="jedes-repo-gleich-aufgebaut">Jedes Repo gleich aufgebaut</h2>
+<p>Inzwischen liegen dort viele weitere Projekte. Sie folgen alle demselben Muster:</p>
+<ul><li>ein README mit Banner, 1200 × 320 Pixel, aus einer SVG per Headless-Edge gerendert,</li><li>eine Bildergalerie,</li><li>eine Tabelle der Downloads, jeweils mit SHA256-Prüfsumme,</li><li>Themen und ein eigenes Avatar-Bild.</li></ul>
+<p>Repo anlegen, Themen setzen und Avatar hochladen erledigt ein Skript über die API von Forgejo.
+So sieht jedes neue Projekt von Anfang an aus wie die alten.</p>
+<h2 id="updates-aus-dem-repo">Updates aus dem Repo</h2>
+<p>Der Weltempfänger, mein Musikspieler, prüft auf Updates, indem er eine <code>version.json</code> direkt aus
+seinem öffentlichen Repo liest. Ein eigener Update-Server ist damit überflüssig.</p>
+<p>Eine nützliche Kleinigkeit: Verschiebe ich einen Tag nachträglich (<code>git tag -f</code> und
+<code>git push -f</code>), zieht Forgejo das zugehörige Release automatisch nach.</p>
+<h2 id="im-eigenen-look">Im eigenen Look</h2>
+<p>Seit dem 26.10. heißt die Oberfläche „clarkie Git“ und sieht aus wie der Rest meiner Seiten:
+schwarzer Hintergrund, Courier New, Grün als Akzentfarbe, eckige Fenster, runde Bedienelemente,
+alles auf Deutsch. Das Favicon ist ein <code>&gt;_</code>, die Fußzeile kommt ohne „Powered by“ aus.</p>
+<p>Die Anpassungen liegen nicht im Container, sondern werden von außen als ConfigMap eingehängt.
+Damit überleben sie jedes Update.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/explore/repos" rel="noopener">Öffentliche Repos ansehen →</a></div>
         </div>
@@ -54,6 +81,6 @@ Repos bleiben privat; in den Beiträgen hier sind sie mit „Privat“ markiert.
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

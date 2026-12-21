@@ -2,16 +2,73 @@
 titel: Ein Fire TV als zweiter Monitor
 datum: 2026-11-18
 tags: Werkzeug, Sunshine, Moonlight
+bild: bilder/2026-11-18-firetv-monitor-aufbau.png
+bildtext: Aufbau und Bitrate: ein virtueller Monitor, kodiert auf der Grafikkarte, gebremst vom Netzwerkanschluss des Cube
 link: https://git.clarkie.de/dasho/firetv-monitor
 linktext: Repo ansehen
 privat: ja
 ---
 Ein Fire TV Cube ist jetzt mein zweiter Bildschirm rechts neben dem PC. Windows hält ihn für einen
-echten Monitor.
+echten Monitor: Die Maus fährt über den rechten Rand und landet auf dem Fernseher. Der Weg dahin
+ging über ein mattes Miracast-Bild, ein schwarzes Bild und einen Stream, der nach elf Sekunden
+abbrach.
 
 <!-- mehr -->
 
-Der Trick ist ein virtueller Bildschirmtreiber: Windows bekommt einen zusätzlichen Monitor, den
-es gar nicht gibt. Sunshine streamt genau diesen Bildschirm, Moonlight zeigt ihn auf dem Fire TV
-an. Der erste Versuch mit Miracast funktionierte, war aber matt und verzögert. Mit Sunshine ist
-das Bild scharf; die Grenze setzt der Netzwerkanschluss des Cube mit 100 Mbit/s.
+## Ein Monitor, den es nicht gibt
+
+Der Trick ist ein virtueller Bildschirmtreiber. Der Virtual Display Driver 25.7.23 meldet Windows
+einen zusätzlichen Monitor mit 1920 × 1080 und 60 Hz, den es gar nicht gibt. Sunshine, ein
+Streaming-Server, der als Dienst läuft, überträgt genau diesen Bildschirm. Auf dem Cube zeigt ihn
+Moonlight an.
+
+Der Ablauf im Alltag: Am Fire TV öffne ich Moonlight und wähle „Desktop“. Sunshine schaltet den
+virtuellen Monitor ein, Windows erweitert den Desktop nach rechts. Beim Trennen nimmt Sunshine den
+Monitor wieder weg, die Maus verschwindet also nicht ins Leere.
+
+Kodiert wird auf der RTX 4080 mit HEVC, NVENC in der besten Qualitätsstufe P7, mit zwei
+Durchgängen und räumlicher Anpassung, die Text und Kanten mehr Bits gibt als flachen Flächen. Die
+Fehlerkorrektur steht auf 10 statt 20 Prozent, weil der Weg über Kabel sauber ist.
+
+## Erst Miracast
+
+Der erste Versuch lief über Miracast, also Windows-Taste und K. Zuerst brach die Verbindung immer
+nach 30 Sekunden ab. Zwei Ursachen: Miracast braucht den WLAN-Funk am PC, auch wenn der PC am Kabel
+hängt, und der war aus. Außerdem belegte ein virtueller Adapter von VMware die Adresse, die Windows
+für Miracast fest vorsieht. Danach lief es, aber das Bild war matt und die Verzögerung spürbar.
+Miracast bleibt deshalb nur der Notweg.
+
+## Die Bitrate
+
+Zuerst kamen 1280 × 720 mit 10 Mbit/s an, die Standardwerte von Moonlight. Danach
+2560 × 1440, was nur Bits verschenkt, denn der Desktop hat 1080p. Dazu kam eine Falle: Moonlight
+setzt den Bitraten-Regler zurück, sobald man Auflösung oder Bildrate ändert. Die Bitrate stelle ich
+deshalb zuletzt ein.
+
+Jetzt fordert Moonlight 80 Mbit/s an. Sunshine nutzt davon 70 988 kbit/s fürs Bild, der Rest ist
+Fehlerkorrektur und Overhead. Mehr geht nicht, denn der Netzwerkanschluss des Cube kann nur
+100 Mbit/s.
+
+## Drei Fehler
+
+**Abbruch nach 11 Sekunden.** Ich hatte `nvenc_vbv_increase` auf 200 gesetzt, damit einzelne Bilder
+größer sein dürfen. Bei 80 Mbit/s schossen die Spitzen damit über die 100 Mbit/s des Cube. Der
+Switch verwarf Pakete, der Cube forderte ein neues Schlüsselbild an, das wieder groß war. Am Ende
+waren es bis zu 29 solcher Anforderungen pro Sekunde, nach 11 Sekunden brach der Stream ab. Der
+Wert muss auf 0 bleiben.
+
+**Schwarzes Bild mit AV1.** Mit „Immer AV1 verwenden“ in Moonlight bekam der Cube die Daten, zeigte
+aber nur Schwarz. Ein Bildschirmfoto vom virtuellen Monitor am PC war normal. Mit dem Codec auf
+„Automatisch“ nimmt Moonlight HEVC, und das Bild ist da.
+
+**Plötzlich gespiegelt.** Mit 90 FPS in Moonlight wollte Sunshine den virtuellen Monitor auf 90 Hz
+stellen. Den Modus kennt er nicht, Windows meldete Fehler 1610, und Sunshine streamte stattdessen
+den Hauptmonitor. Seitdem ist der virtuelle Monitor fest auf 1920 × 1080 bei 60 Hz eingestellt.
+
+## Was bleibt
+
+Inhalte mit Kopierschutz, etwa Netflix im Browser, sind im Stream schwarz. Das ist so gewollt, und
+ich umgehe es nicht. Für alles andere ist der Fernseher jetzt ein Monitor mit scharfem Bild. Im Repo
+liegen die Skripte zum Einrichten, die Konfiguration und ein Prüfskript, das aus dem Protokoll von
+Sunshine liest, was wirklich ankommt: Auflösung, Bildrate, Bitrate, Codec und Anforderungen von
+Schlüsselbildern.

@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>ClarkieOS: ein Betriebssystem in Assembly · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,23 +28,54 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-08-clarkieos.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-08-clarkieos.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-08-clarkieos.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">ClarkieOS: ein Betriebssystem in Assembly</h1>
                 <div class="bl-meta"><time datetime="2026-08">August 2026</time><span class="pj-tech">Eigenbau</span><span class="pj-tech">NASM</span><span class="pj-tech">x86</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>ClarkieOS ist ein komplett eigenes Betriebssystem für x86-PCs, geschrieben in reinem Assembly:
+<figure class="media bl-bild"><img src="../bilder/2026-08-clarkieos-desktop.png" alt="Der Desktop der grafischen Version in 1024 × 768, aufgenommen in QEMU" width="1024" height="768" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Der Desktop der grafischen Version in 1024 × 768, aufgenommen in QEMU</figcaption></figure><p>ClarkieOS ist ein komplett eigenes Betriebssystem für x86-PCs, geschrieben in reinem Assembly:
 eigener Bootloader, eigener Kernel, eigene Treiber und ein TCP/IP-Stack, der wirklich ins
-Internet kommt.</p>
+Internet kommt. Am Ende konnte es clarkie.de per HTTPS laden, mit einem TLS-Client, den ich
+ebenfalls in Assembly geschrieben habe.</p>
 
-<p>Version 2 startet in QEMU und spricht mit dem eigenen Netzwerkstack HTTP. Danach kam der
-schwierigste Teil: ein TLS-1.2-Client, ebenfalls in Assembly. SHA-256, HMAC, AES-GCM und
-X25519 sind selbst geschrieben und werden beim Start gegen die offiziellen Testvektoren geprüft.
-Damit kann ClarkieOS HTTPS-Seiten abrufen und in einem eigenen kleinen Browser anzeigen.</p>
-<p>Version 3 bringt eine grafische Oberfläche mit 1024 × 768 Bildpunkten. Ehrlich gesagt: CSS kann
-dieser Browser nur in Ansätzen, JavaScript gar nicht. Für den Lerneffekt war das egal.</p>
+<h2 id="vom-bootsektor-zum-desktop">Vom Bootsektor zum Desktop</h2>
+<p>Der Bootloader passt in 512 Byte und lädt den Kernel. Version 2 lief im Textmodus: eine Shell mit
+Befehlsverlauf, ein Dateisystem im RAM, deutsche Tastatur mit Umlauten, eine Uhr aus dem CMOS und
+eine serielle Konsole. Der Timer-Interrupt liest 100-mal pro Sekunde die Register mit. Der Befehl
+<code>monitor</code> zeigt live, wo die CPU gerade arbeitet.</p>
+<p>Version 3 bekam einen zweistufigen Bootloader. Stufe 2 holt sich die Schrift aus dem BIOS und
+schaltet per VESA auf 1024 × 768 bei 32 Bit Farbtiefe. Darauf laufen Desktop, Terminal und
+Browser, mit Mauszeiger und Taskleiste. Zwei Fallen aus dieser Zeit:</p>
+<ul><li>Der Kernel wuchs auf etwa 72 KB. Die Puffer für Netzwerk und HTTP mussten danach über die 1-MB-Grenze wandern.</li><li>Tastatur und Maus teilen sich den PS/2-Controller. Prüft der Interrupt-Handler das AUX-Bit nicht, gehen Tastendrücke verloren.</li></ul>
+<h2 id="ein-netzwerkstack-in-assembly">Ein Netzwerkstack in Assembly</h2>
+<figure class="media bl-bild"><img src="../bilder/2026-08-clarkieos-stapel.png" alt="Schichten vom Netzwerktreiber bis zum Browser" width="1185" height="759" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Der Weg einer HTTPS-Seite durch ClarkieOS und die größten Quelldateien</figcaption></figure>
+<p>Unten sitzt ein Treiber für die NE2000-Netzwerkkarte, die QEMU nachbildet. Darüber liegen
+Ethernet, ARP, IPv4, ICMP, UDP für DHCP und DNS, ein minimaler TCP-Client und HTTP. Eine Falle:
+QEMU und v86 filtern empfangene Pakete nach der MAC-Adresse aus dem PROM der Karte, nicht nach dem
+Register, in das der Treiber sie schreibt. Der Treiber muss sie deshalb beim Start aus dem PROM
+lesen.</p>
+<h2 id="tls-1-2-selbst-geschrieben">TLS 1.2, selbst geschrieben</h2>
+<p>Für HTTPS habe ich SHA-256, HMAC mit der TLS-PRF, AES-128, GCM und X25519 einzeln gebaut. Beim
+Start prüft ClarkieOS jede Funktion gegen die offiziellen Testvektoren und schreibt das Ergebnis
+auf die serielle Konsole. Krypto in Assembly baue ich nur noch so: erst der Testvektor, dann der
+Code. Der Handshake nutzt ECDHE mit X25519, AES-128-GCM und SNI.</p>
+<p>Der Browser folgt bis zu sechs Weiterleitungen. Beim Prüfen der Statuszeile stolperte ich über
+NASM: Die Zeichenkonstante <code>&#x27;HTTP&#x27;</code> liegt schon in Speicherreihenfolge vor. Wer sie wie in C
+umdreht, vergleicht ins Leere. Handshake und Empfang haben harte Zeitlimits von 9 und 12
+Sekunden. Ohne sie friert ein hängender Abruf die ganze Oberfläche ein, denn es gibt nur einen Thread.</p>
+<h2 id="was-er-nicht-kann">Was er nicht kann</h2>
+<figure class="media bl-bild"><img src="../bilder/2026-08-clarkieos-browser.png" alt="clarkie.de im Browser von ClarkieOS" width="1024" height="768" loading="lazy" decoding="async"><figcaption><b>Abb. 3</b> · clarkie.de im eigenen Browser: Links klickbar, Umlaute und Emojis fallen aus</figcaption></figure>
+<ul><li>Keine Zertifikatsprüfung. Der Client nimmt jedes Zertifikat an.</li><li>Zufall nur aus dem Zeitstempelzähler <code>rdtsc</code>, also nicht kryptografisch sicher.</li><li>Kein TLS 1.3. Server, die nur 1.3 sprechen, scheitern.</li><li>Kein CSS-Layout und kein JavaScript. Bei google.de klappt der Handshake, der Browser folgt der Weiterleitung, die Seite bleibt aber leer, weil sie nur aus Skript besteht.</li><li>UTF-8 jenseits von ASCII kann er nicht. Umlaute und Emojis werden im Bild zu Zeichensalat.</li></ul>
+<p>Später kam ein PNG-Decoder dazu, mit eigenem DEFLATE nach Mark Adlers puff.c. Der Selbsttest
+dekodiert ein Bild mit 4 × 2 Pixeln. Ob der Browser damit Bilder auf Seiten zeigt, ist noch offen.</p>
+<h2 id="in-zahlen">In Zahlen</h2>
+<p>Der Quelltext hat 15 566 Zeilen Assembly, der fertige Kernel 105 734 Byte. Gebaut wird mit NASM
+auf ein Diskettenabbild, getestet mit QEMU ohne Fenster: Ein Testskript tippt Befehle über den
+QEMU-Monitor, liest die serielle Konsole mit und macht Bildschirmfotos. 16 Prüfungen laufen dort,
+einige davon über das echte Internet. Das Abbild startet auch im BrowserLinux auf clarkie.de/linux,
+wenn man es dort selbst lädt.</p>
             </div>
         </div>
     </article>
@@ -57,6 +88,6 @@ dieser Browser nur in Ansätzen, JavaScript gar nicht. Für den Lerneffekt war d
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

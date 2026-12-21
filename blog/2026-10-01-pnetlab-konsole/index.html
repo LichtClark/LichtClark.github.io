@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>PNETLab-Konsole: ein Klick, ein Terminal · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,23 +28,56 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-10-01-pnetlab-konsole.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-01-pnetlab-konsole.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-01-pnetlab-konsole.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">PNETLab-Konsole: ein Klick, ein Terminal</h1>
                 <div class="bl-meta"><time datetime="2026-10-01">Do, 01.10.2026</time><span class="pj-tech">Netzwerk</span><span class="pj-tech">JavaScript</span><span class="pj-tech">PowerShell</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Ein Klick auf ein Gerät in PNETLab oder EVE-NG öffnet normalerweise eine Konsole im Browser.
-Die PNETLab-Konsole leitet diesen Klick an Tabby weiter: Telnet und SSH in Tabs, RDP mit
-Zwischenablage.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-10-01-pnetlab-konsole-routergruppe.png" alt="Drei Router aus einem nachgebauten Testlabor, automatisch untereinander angeordnet" width="1100" height="800" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Drei Router aus einem nachgebauten Testlabor, automatisch untereinander angeordnet</figcaption></figure><p>Ein Klick auf ein Gerät in PNETLab oder EVE-NG öffnet normalerweise eine Konsole im Browser.
+Die PNETLab-Konsole leitet diesen Klick an Tabby weiter: Telnet und SSH landen als Tabs mit dem
+Gerätenamen im Titel, RDP öffnet sich mit funktionierender Zwischenablage.</p>
 
-<p>Ein eigenes Tabby-Plugin sorgt dafür, dass alle Tasten und Kopieren/Einfügen funktionieren.
-Seit Oktober ordnet es die Tabs nach Gerätetyp: Router, Switches, Firewalls und Hosts landen
-jeweils in einer eigenen Gruppe. Für Linux-Knoten im Lab liegen Skripte bei, die RDP einrichten.</p>
-<p>Seit Version 1.4.2 wartet man bei einem Tippfehler in IOS nicht mehr, bis der Router vergeblich
-versucht hat, das Wort als Rechnernamen aufzulösen. Es gibt einen Installer für Windows und ein
-Paket für Linux.</p>
+<h2 id="der-weg-eines-klicks">Der Weg eines Klicks</h2>
+<p>PNETLab verlinkt seine Knoten als <code>telnet://</code> oder <code>ssh://</code>. Das Setup meldet dafür einen
+Link-Handler an, unter Windows nur im Benutzerzweig der Registry, unter Linux per
+<code>.desktop</code>-Datei und <code>xdg-mime</code>. Adminrechte braucht es nicht. Was vorher eingetragen war, sichert
+es, und die Deinstallation stellt es wieder her.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-10-01-pnetlab-konsole-ablauf.png" alt="Ablauf vom Klick in PNETLab bis zum Tab in Tabby" width="1185" height="607" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Oben der Weg eines Klicks, unten die Korrekturen an der Leitung</figcaption></figure>
+<p>Das Setup ist eine kleine eigene C#-Exe. Mein erster Versuch mit IExpress scheiterte stumm mit
+Exit-Code 1, ohne Meldung.</p>
+<h2 id="was-das-plugin-repariert">Was das Plugin repariert</h2>
+<p>Tabby kann Telnet, aber mit Cisco-Konsolen hakte es an vielen kleinen Stellen. Das Plugin
+<code>tabby-telnet-url</code> korrigiert sie:</p>
+<ul><li><strong>Fenstergröße:</strong> Tabby schickte seine Fenstergröße (NAWS), ohne dass der Router danach gefragt hatte. Im Router kam das als <code>^@</code>, „Translating &quot;O&quot;“ oder „Bad IP address“ an. Das Plugin sendet NAWS nur noch nach einem <code>DO NAWS</code>.</li><li><strong>Enter:</strong> Ich habe nachgemessen. Ein nacktes CR ergibt genau einen Prompt, CR+LF einen doppelten, CR+NUL ein <code>^@</code>. Das Plugin schickt nur CR.</li><li><strong>Einfügen:</strong> Tabby löst Tastenkürzel auch beim Loslassen aus. Eingefügter Text kam deshalb zwei- bis dreimal an. Jetzt genau einmal.</li><li><strong>Tasten:</strong> Strg+Umschalt+6, die Abbruchtaste in IOS, sendet <code>0x1E</code> auch mit deutscher Tastatur. Pos1 und Ende werden zu <code>^A</code> und <code>^E</code>.</li></ul>
+<p>Dazu kommen Kleinigkeiten: Nach dem Verbinden schickt das Plugin ein Enter, damit der Prompt
+sofort steht. Bricht die Verbindung ab, verbindet es neu. Ein zweiter Klick auf dasselbe Gerät
+öffnet keinen zweiten Tab.</p>
+<h2 id="ordnung-nach-geraetetyp">Ordnung nach Gerätetyp</h2>
+<p>Seit Setup 1.3.0 vom 06.10. teilt das Plugin das Fenster selbst auf: Router, Switches und
+Firewalls untereinander, Hosts im Raster, ab sieben Geräten in zwei Spalten. Unbekannte Namen
+ordnet es nach dem Anfangsbuchstaben ein. Zwei Fehler kamen danach ans Licht. 1.3.1 behob einen,
+bei dem ein Tab in einer unsichtbaren Hülle von 0×0 Pixeln landete. 1.3.2 hörte auf, anderen
+Fenstern den Fokus zu stehlen.</p>
+<p>Getestet wird in einer portablen Tabby-Kopie gegen ein nachgebautes Labor (<code>fakelab.js</code>). Die
+Eingaben kommen über die Entwicklerschnittstelle des Fensters, das Testfenster bleibt im
+Vordergrund, ohne den Fokus zu nehmen.</p>
+<h2 id="rdp-mit-zwischenablage">RDP mit Zwischenablage</h2>
+<p>Windows öffnet die <code>.rdp</code>-Datei von PNETLab mit abgeschalteter Zwischenablage. Ein kleiner
+Starter namens PnetRdp fängt die Datei ab und ruft <code>mstsc /v:host:port</code> direkt auf. Andere
+<code>.rdp</code>-Dateien bleiben unberührt. Unter Linux übernehmen Remmina oder FreeRDP 3. Für Linux-Knoten
+im Lab liegt ein Skript bei, das xrdp offline in ein Abbild einbaut.</p>
+<h2 id="die-wartepause-nach-einem-tippfehler">Die Wartepause nach einem Tippfehler</h2>
+<p>Seit 25.10. liegt das Projekt im Repo. Version 1.4.1 vom 05.11. behob Tabs, die sich nicht
+schließen ließen: Tabby hatte dabei einen unsichtbaren Dialog „Disconnect from …?“ geöffnet.</p>
+<p>Version 1.4.2 nahm sich eine alte IOS-Eigenheit vor. Tippt man sich vertan, hält der Router das
+Wort für einen Rechnernamen und versucht es aufzulösen. Ohne DNS-Server dauert das.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-10-01-pnetlab-konsole-dns.png" alt="Balken: Wartezeit nach einem Tippfehler vor und nach Version 1.4.2" width="1184" height="290" loading="lazy" decoding="async"><figcaption><b>Abb. 3</b> · Wartezeit nach einem Tippfehler, gemessen im Lab</figcaption></figure>
+<p>Das Plugin erkennt die Meldung „Translating …“ und bricht sofort ab. Ganz weg ist die Pause nur
+mit <code>no ip domain-lookup</code> oder <code>transport preferred none</code> am Gerät. Das bleibt bewusst Sache der
+Lab-Konfiguration.</p>
+<p>Das Setup für Windows ist 63 KB groß, das Paket für Linux 16 KB. Beides steht unter MIT-Lizenz.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/pnetlab-konsole" rel="noopener">Repo ansehen →</a></div>
         </div>
@@ -74,6 +107,6 @@ Paket für Linux.</p>
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

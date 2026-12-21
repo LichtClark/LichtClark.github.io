@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>clarkie.de bekommt ein einheitliches Design · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,20 +28,51 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-07-28-clarkie-de-ein-design.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-07-28-clarkie-de-ein-design.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-07-28-clarkie-de-ein-design.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">clarkie.de bekommt ein einheitliches Design</h1>
                 <div class="bl-meta"><time datetime="2026-07-28">Di, 28.07.2026</time><span class="pj-tech">clarkie.de</span><span class="pj-tech">HTML</span><span class="pj-tech">CSS</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Bis Ende Juli sah jede Unterseite von clarkie.de anders aus. Jetzt gibt es ein Design für alle:
-das Terminal-Design, das ich zuerst für den Expense Splitter gebaut hatte – schwarz, Monospace,
-eckige Kästen.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-07-28-clarkie-de-ein-design-vorher-nachher.png" alt="Die Thriller-Liste vorher und nachher. Links aus dem alten Stand im Repo wiederhergestellt, rechts die Seite im Dezember 2026, inzwischen mit eigener Schrift." width="1185" height="785" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Die Thriller-Liste vorher und nachher. Links aus dem alten Stand im Repo wiederhergestellt, rechts die Seite im Dezember 2026, inzwischen mit eigener Schrift.</figcaption></figure><p>Bis Ende Juli sah jede Unterseite von clarkie.de anders aus. Die Thriller-Liste war ein roter
+Kasten auf rotem Grund, die Startseite dunkelgrau mit einer Überschrift in Times. Jetzt gibt es
+ein Design für alle Seiten: das Terminal-Design, das ich zuerst für den Expense Splitter gebaut
+hatte.</p>
 
-<p>Alle Seiten binden dieselbe Stylesheet-Datei ein, statt eigene Stile mitzubringen. Neue Seiten
-bekommen das Design damit von selbst. Die Seite bleibt bewusst aus Suchmaschinen heraus und
-kommt ohne Tracking aus.</p>
+<h2 id="woher-das-design-kommt">Woher das Design kommt</h2>
+<p>Der Expense Splitter unter split.clarkie.de hatte schon den Look, den ich für die ganze Seite
+wollte: schwarzer Grund, Monospace-Schrift, Kästen mit einem Pixel Rahmen, Grün als Akzent. Statt
+etwas Neues zu erfinden, habe ich dieses System übernommen und auf jede Seite gebracht.</p>
+<p>Die Regeln passen auf einen Zettel:</p>
+<ul><li>keine runden Ecken, Rahmen immer 1 px</li><li>Überschriften in Großbuchstaben mit etwas Sperrung</li><li>Farben nur über CSS-Variablen: Text <code>#d8d8d8</code> auf <code>#000</code>, Grün <code>#2fbb6e</code> für Positives, Rot <code>#e23b3b</code> für Fehler, Gelb <code>#d6a43a</code> für Hinweise</li><li>kein Glanz, kein Glas, keine Effekte, die nur gut aussehen sollen</li><li>Hell und Dunkel folgen der Einstellung des Systems (<code>prefers-color-scheme</code>)</li></ul>
+<h2 id="eine-datei-fuer-alle">Eine Datei für alle</h2>
+<p>Vorher brachte jede Seite ihren eigenen <code>&lt;style&gt;</code>-Block mit. Jetzt binden alle Seiten
+<code>assets/style.css</code> ein, nach der Umstellung 616 Zeilen. Dazu kommt <code>assets/site.js</code> für das, was
+überall gleich ist: Menü, Hinweis zur Datenerhebung und die Jahreszahl in der Fußzeile. Eine neue
+Seite bekommt das Design damit von selbst, sie muss nur die zwei Dateien einbinden.</p>
+<p>Jede Unterseite hat jetzt denselben Kopf und eine Navigation zwischen den Bereichen. Vorher gab
+es weder einen gemeinsamen Kopf noch Wege von einer Unterseite zur nächsten.</p>
+<h2 id="die-startseite">Die Startseite</h2>
+<p>Die Startseite behält ihre Idee: ein Partikel-Hintergrund und ein Titel, der beim Anklicken das
+Menü öffnet. Das Menü startet eingeklappt, dazu gibt es oben links eine Seitenleiste.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-07-28-clarkie-de-ein-design-startseite.png" alt="Startseite von clarkie.de mit Titel und Untertitel" width="700" height="330" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Die Startseite heute: Titel anklicken öffnet das Menü</figcaption></figure>
+<p>Den Partikel-Code habe ich neu geschrieben. Die alte Fassung suchte rund um die Maus nach
+Dreiecken aus drei Punkten, mit drei verschachtelten Schleifen. Der Aufwand wuchs mit der
+dritten Potenz der Punktzahl. Jetzt legt ein Raster die Punkte in Felder, und gesucht wird nur
+noch in den Nachbarfeldern. Damit läuft der Hintergrund auch auf dem Handy. Die Farben kommen aus denselben CSS-Variablen wie der
+Rest, und wer im System weniger Bewegung eingestellt hat, bekommt ein ruhiges Bild.</p>
+<h2 id="was-beim-aufraeumen-auffiel">Was beim Aufräumen auffiel</h2>
+<ul><li><strong>Ein falscher Doppelpunkt.</strong> Der Ordner der CS:GO-Seite hieß im Repo nicht <code>CS:GO</code>. Git für Windows hatte den Doppelpunkt durch ein Ersatzzeichen aus dem privaten Unicode-Bereich (U+F03A) ersetzt. Die Adresse <code>/CS:GO/</code> lieferte deshalb nur einen 404. Der Ordner heißt jetzt <code>csgo</code>.</li><li><strong>YouTube erst auf Klick.</strong> Eingebettete Videos laden nicht mehr sofort, sondern erst nach einem Klick, und dann über youtube-nocookie.com.</li><li><strong>Kein fremdes Skript mehr.</strong> Eine Bibliothek zur Browser-Erkennung kam von einem fremden CDN und wurde gar nicht mehr gebraucht. Sie ist raus.</li><li><strong>System-Info lesbar.</strong> Die Werte standen vorher als lange Liste zwischen Strichlinien da, mit englischen Beschriftungen. Jetzt sind sie nach Themen in Karten mit deutschen Beschriftungen sortiert.</li></ul>
+<p>Unverändert bleibt das Grundsätzliche: Die Seite ist statisch, hat kein Tracking und steht
+bewusst nicht in Suchmaschinen.</p>
+<h2 id="die-falle-am-selben-abend">Die Falle am selben Abend</h2>
+<p>Nach dem Hochladen sahen manche Seiten halb alt aus. GitHub Pages liefert CSS und JavaScript mit
+<code>max-age=14400</code> aus, Browser behalten die alte Datei also bis zu vier Stunden. Seitdem hängt an
+jeder eigenen Datei eine Versionsmarke:</p>
+<pre class="bl-code"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;assets/style.css?v=20260728a&quot;&gt;</code></pre>
+<p>Ändert sich die Datei, zähle ich die Marke in allen Seiten hoch, und der Browser holt sie neu.
+Das HTML selbst bleibt nur zehn Minuten im Zwischenspeicher und kommt schnell genug durch.</p>
             </div>
         </div>
     </article>
@@ -70,6 +101,6 @@ kommt ohne Tracking aus.</p>
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

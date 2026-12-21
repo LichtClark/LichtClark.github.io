@@ -536,7 +536,10 @@ def bauen(mit_entwuerfen=False):
         kurz_md, gekuerzt = (b['md'].split(MEHR, 1)[0], True) if MEHR in b['md'] else (b['md'], False)
         kurz = Wandler('', b['wo'], nummern=False)
         b['anriss'] = kurz.bloecke(kurz_md)
-        b['anriss_bild'] = kurz.figur(b['bild'], b['bildtext']) if b['bild'] else ''
+        # In der Übersicht ist das Kopfbild ein Bildstreifen, der zum Beitrag führt (CSS schneidet auf 3:1)
+        b['anriss_bild'] = re.sub(
+            r'(<img [^>]*>)', lambda m: f'<a class="bl-bildlink" href="{b["name"]}/" tabindex="-1" aria-hidden="true">{m.group(1)}</a>',
+            kurz.figur(b['bild'], b['bildtext']), count=1) if b['bild'] else ''
         b['gekuerzt'] = gekuerzt
         feed = Wandler(BLOG_URL, b['wo'], nummern=False)
         b['feed'] = (feed.figur(b['bild'], b['bildtext']) if b['bild'] else '') + feed.bloecke(kurz_md) + (f'<p><a href="{BLOG_URL}{b["name"]}/">Weiterlesen auf blog.clarkie.de</a></p>'

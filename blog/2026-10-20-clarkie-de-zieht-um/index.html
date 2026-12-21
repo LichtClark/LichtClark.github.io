@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>clarkie.de zieht nach Hause · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,19 +28,52 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-10-20-clarkie-de-zieht-um.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-20-clarkie-de-zieht-um.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-20-clarkie-de-zieht-um.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">clarkie.de zieht nach Hause</h1>
                 <div class="bl-meta"><time datetime="2026-10-20">Di, 20.10.2026</time><span class="pj-tech">clarkie.de</span><span class="pj-tech">Homelab</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>clarkie.de kam bisher von GitHub Pages. Seit heute liefert mein eigener kleiner Server zu Hause
-die Seite aus.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-10-20-clarkie-de-zieht-um-vorher-nachher.png" alt="Der Weg einer Änderung vor und nach dem Umzug. Das Repo bleibt die Quelle, nur der Server, der ausliefert, ist neu." width="1185" height="512" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Der Weg einer Änderung vor und nach dem Umzug. Das Repo bleibt die Quelle, nur der Server, der ausliefert, ist neu.</figcaption></figure><p>clarkie.de kam bisher von GitHub Pages. Seit heute liefern zwei Raspberry Pis bei mir zu Hause die
+Seite aus. Der Quelltext bleibt öffentlich auf GitHub, die Pis holen ihn sich von dort.</p>
 
-<p>Der Quelltext bleibt öffentlich auf GitHub, der Server holt ihn sich von dort. Dadurch kann
-jeder Bereich eine eigene Adresse bekommen, und Dienste wie der Expense Splitter laufen am
-selben Ort.</p>
+<h2 id="warum-der-umzug">Warum der Umzug</h2>
+<p>Ich wollte die ganze Seite auf eigener Hardware haben. Auf den Pis läuft bereits ein kleiner
+Kubernetes-Cluster mit k3s, da passt eine statische Website gut dazu. Am selben Tag ist auch der
+Expense Splitter vom Cloud-Anbieter auf die Pis umgezogen. Jetzt liegt beides an einem Ort, und
+jeder Bereich der Seite kann eine eigene Adresse bekommen. Das folgt gleich am nächsten Tag.</p>
+<h2 id="wie-die-seite-auf-den-cluster-kommt">Wie die Seite auf den Cluster kommt</h2>
+<p>Die Seite ist rein statisch, also reicht ein nginx. Er läuft als Deployment mit zwei Repliken.
+Fällt ein Pod aus oder startet neu, liefert der andere weiter.</p>
+<p>Den Inhalt baue ich nicht in ein Container-Image ein. Jeder Pod holt ihn beim Start selbst: Ein
+kleiner Init-Container mit git klont das öffentliche Repo in ein leeres Verzeichnis, nur den
+letzten Stand:</p>
+<pre class="bl-code"><code>git clone --depth 1 &lt;repo&gt; &lt;verzeichnis&gt;</code></pre>
+<p>Danach startet nginx und liefert dieses Verzeichnis aus. Für eine Änderung muss ich so kein Image
+bauen und nirgends hochladen. Der Ablauf ist:</p>
+<ol><li>Änderung committen und nach GitHub pushen, wie bisher.</li><li><code>kubectl rollout restart</code> für das Deployment.</li><li>Die neuen Pods klonen den neuen Stand, die alten werden nacheinander ersetzt.</li></ol>
+<p>Der Haken steckt in Schritt 2. Ohne Neustart passiert gar nichts, die Pods liefern weiter den
+Stand aus, den sie beim Start geklont haben. GitHub Pages hat nach jedem Push von selbst neu
+gebaut. Jetzt muss ich daran denken.</p>
+<h2 id="groesse">Größe</h2>
+<p>Die Website hat inzwischen rund 291 MB. Gut die Hälfte davon, 150 MB, ist BrowserLinux mit
+seinen Systemabbildern. Der flache Klon holt davon nur den letzten Stand, nicht die ganze
+Geschichte des Repos mit allen alten Fassungen.</p>
+<h2 id="nachtrag-vom-28-oktober-erst-warten-dann-nachsehen">Nachtrag vom 28. Oktober: erst warten, dann nachsehen</h2>
+<p>Eine Woche nach dem Umzug habe ich meine eigene Schrift eingebunden und dafür die Versionsmarke an
+<code>style.css</code> auf <code>20261028a</code> hochgezählt. Die Marke hängt seit Juli an jeder CSS- und JS-Datei,
+damit Browser nach einer Änderung neu laden.</p>
+<p>Ich habe gepusht, den Neustart angestoßen und sofort die neue Adresse
+<code>style.css?v=20261028a</code> aufgerufen. Zu diesem Zeitpunkt lief noch ein alter Pod, und der
+antwortete mit der alten Datei. Der Zwischenspeicher vor der Seite merkte sich diese alte Datei
+unter der neuen Adresse. Repo und Pods waren danach längst aktuell, die Seite blieb trotzdem alt.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-10-20-clarkie-de-zieht-um-cache-buster.png" alt="Ablauf des Fehlers mit der Versionsmarke und die Reparatur" width="1185" height="375" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Ein einziger Abruf zur falschen Zeit reicht, und die neue Versionsmarke ist verbrannt.</figcaption></figure>
+<p>Repariert habe ich es mit einer zweiten Marke, <code>20261028b</code>, also noch einmal Push und Neustart.
+Seitdem gilt eine feste Reihenfolge:</p>
+<ol><li>pushen</li><li><code>kubectl rollout restart</code></li><li><code>kubectl rollout status</code> abwarten, bis alle neuen Pods laufen</li><li>erst dann die Seite mit der neuen Marke öffnen</li></ol>
+<p>Zum Ausprobieren vorher hänge ich einen zusätzlichen Parameter an. Der verbrennt dann nur eine
+Adresse, die sonst niemand benutzt.</p>
             </div>
         </div>
     </article>
@@ -69,6 +102,6 @@ selben Ort.</p>
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

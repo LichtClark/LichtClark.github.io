@@ -2,6 +2,8 @@
 titel: Eine eigene Schrift: Clarkie Mono
 datum: 2026-10-28
 tags: Schrift, Python, clarkie.de
+bild: bilder/2026-10-28-clarkie-mono-schriftmuster.png
+bildtext: Schriftmuster von Clarkie Mono: alle Strichenden im selben Winkel angeschnitten, Null mit Strich, i und l mit Füßen.
 projekt: clarkie-mono
 ---
 Seit heute ist clarkie.de in einer eigenen Schrift gesetzt: Clarkie Mono. Die erste Fassung war
@@ -10,6 +12,8 @@ folgt einer einzigen Idee, der **Schnittkante**: Alle Striche sind gleich stark,
 Strichende ist entlang derselben Diagonale „/“ abgeschnitten.
 
 <!-- mehr -->
+
+![Derselbe Text in der verworfenen Pixelschrift und in Clarkie Mono](bilder/2026-10-28-clarkie-mono-v1-v2.png "Oben die erste Fassung aus 5 × 7 Punkten, unten die Schnittkante")
 
 ## Die Regeln
 
@@ -25,7 +29,7 @@ Die Zeilen unten sind kein Bild, sondern die Schrift selbst:
 ABCDEFGHIJKLMNOPQRSTUVWXYZ ÄÖÜ
 abcdefghijklmnopqrstuvwxyz äöü ß
 0123456789  € § °  „Anführung“  «»
-→ ← ↑ ↓  ✓ ✗  ┌──┬──┐ █▓▒░
+→ ← ↑ ↓  ✓ ✗  ┌──┬──┐ █▌▒░
 ```
 
 ## Wie sie entsteht
@@ -35,3 +39,34 @@ zusammen, vereinigt sie mit shapely, schneidet die Enden an, fast die Innenräum
 fontTools eine TTF- und eine WOFF2-Datei. 144 Zeichen sind drin: ASCII, Umlaute und ß, €, §, °,
 deutsche Anführungszeichen, Pfeile, Häkchen und Kreuz, Block- und Rahmenzeichen. Einen fetten
 Schnitt gibt es noch nicht; was hier fett aussieht, rechnet der Browser.
+
+Ein Zeichen ist im Skript nur eine kurze Liste. `V()` ist ein senkrechter Strich, `Hz()` ein
+waagrechter, `Dg()` eine Diagonale, dazu kommen Punkt, Ring und Rechteck. Jedes Strichende hat
+eine Kappe: `"s"` für den Schrägschnitt oder `"b"` für stumpf, wenn der Strich an einen Stamm
+stößt. Die Stämme stehen bei 95, 300 und 505 Einheiten. Wer ein Zeichen ändern will, ändert ein
+paar Zahlen und baut neu.
+
+## Maße
+
+| | Einheiten von 1000 |
+|---|---|
+| Breite jedes Zeichens | 600 |
+| Versalhöhe | 700 |
+| x-Höhe | 500 |
+| Unterlänge | 200 |
+| Zeilenhöhe | 1100 |
+
+Die WOFF2-Datei für die Website ist 4128 Byte groß, die TTF zum Installieren 11 KB.
+
+## Drei Fallen beim Bauen
+
+- **Kerben an den Stämmen.** Stumpfe Strichenden an einem Stamm müssen bis zu dessen Mitte
+  reichen. Sonst bleiben nach dem Vereinigen und Anfasen kleine Kerben stehen.
+- **Ein Schlüsselname.** In der Panose-Tabelle heißt das Feld für die Buchstabenform bei
+  fontTools `bLetterForm`. Den Namen rät man leicht falsch.
+- **Zeilenabstand.** Damit Browser und Programme den Zeilenabstand aus den Typo-Werten nehmen,
+  braucht die Schrift das Flag `USE_TYPO_METRICS`. Das gibt es erst ab Version 4 der
+  OS/2-Tabelle, also `setupOS2(version=4)`.
+
+Auf clarkie.de lädt `style.css` die WOFF2-Datei per `@font-face`. Fehlt sie, springt Courier New
+ein.

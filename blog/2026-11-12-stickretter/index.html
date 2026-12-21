@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>StickRetter: Daten von kaputten USB-Sticks · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,21 +28,47 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-11-12-stickretter.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-12-stickretter.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-12-stickretter.md</span><span class="link-tag">≈ 2 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">StickRetter: Daten von kaputten USB-Sticks</h1>
                 <div class="bl-meta"><time datetime="2026-11-12">Do, 12.11.2026</time><span class="pj-tech">Werkzeug</span><span class="pj-tech">Go</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Ein USB-Stick meldete beim Kopieren CRC-Fehler, also Daten, die nicht mehr so zurückkommen, wie
+<figure class="media bl-bild"><img src="../bilder/2026-11-12-stickretter-karte.png" alt="Die Karte in der Oberfläche: ein Kästchen pro MB, gelb sind Stellen mit Lesefehlern, die trotzdem gerettet wurden" width="920" height="270" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Die Karte in der Oberfläche: ein Kästchen pro MB, gelb sind Stellen mit Lesefehlern, die trotzdem gerettet wurden</figcaption></figure><p>Ein USB-Stick meldete beim Kopieren CRC-Fehler, also Daten, die nicht mehr so zurückkommen, wie
 sie geschrieben wurden. StickRetter rettet, was noch zu lesen ist, und repariert den Stick, soweit
-Software das kann.</p>
+Software das kann. Beim ersten Einsatz ging am Ende ein einziges Kilobyte verloren.</p>
 
-<p>Beim ersten Einsatz an einem 32-GB-Stick fanden sich 714 Blöcke mit Lesefehlern; verloren ging am
-Ende ein einziges Kilobyte. Die erste Fassung war ein PowerShell-Skript, noch am selben Tag habe
-ich sie in Go neu geschrieben, ohne fremde Bibliotheken. Das Programm läuft unter Windows und
-Linux, die Oberfläche öffnet sich im Browser.</p>
+<h2 id="was-crc-fehler-bedeuten">Was CRC-Fehler bedeuten</h2>
+<p>Windows bricht das Kopieren mit einem Datenfehler ab, sobald ein Bereich des Sticks nicht sauber
+gelesen werden kann. Meist heißt das, dass Flash-Zellen nachlassen. Kaputt ist dabei oft nur ein
+kleiner Teil. Der Rest lässt sich lesen, wenn man es geduldig und in kleinen Stücken versucht.</p>
+<h2 id="fuenf-schritte">Fünf Schritte</h2>
+<div class="bl-tabelle"><table><thead><tr><th>Schritt</th><th>Was passiert</th><th>Ändert den Stick?</th></tr></thead><tbody><tr><td>Retten</td><td>ganzen Stick in eine Abbilddatei lesen</td><td>nein</td></tr><tr><td>Auspacken</td><td>Dateien mit 7-Zip aus dem Abbild holen</td><td>nein</td></tr><tr><td>Reparieren</td><td>nur die Blöcke mit Lesefehlern neu schreiben und zurücklesen, dann <code>chkdsk</code> oder <code>fsck</code></td><td>ja, nach getipptem <code>JA</code></td></tr><tr><td>Volltest</td><td>freien Platz mit Prüfmuster füllen, zurücklesen, wieder löschen</td><td>nur freier Platz</td></tr><tr><td>Neu aufsetzen</td><td>alles löschen, partitionieren, formatieren, Volltest</td><td>ja, nach getipptem <code>LÖSCHEN</code></td></tr></tbody></table></div>
+<p>Die ersten beiden Schritte lesen nur. Was den Stick verändert, muss man ausdrücklich eintippen.</p>
+<h2 id="drei-lesedurchgaenge">Drei Lesedurchgänge</h2>
+<figure class="media bl-bild"><img src="../bilder/2026-11-12-stickretter-lesen.png" alt="Drei Lesedurchgänge und die Schritte danach" width="1185" height="543" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Erst das Gesunde holen, dann immer feiner nachlesen</figcaption></figure>
+<p>Das Retten läuft in drei Durchgängen:</p>
+<ol><li>Der ganze Stick in Stücken von 1 MB. Ein Lesefehler wird nur notiert, dann geht es weiter. So ist das Gesunde schnell gesichert, bevor der Stick vielleicht ganz aufgibt.</li><li>Nur die notierten Stellen, jetzt in Stücken von 64 KB.</li><li>Was dann noch fehlt, Sektor für Sektor mit 512 Byte, mit mehreren Versuchen je Sektor. Wie viele, stellt <code>--versuche</code> ein, Standard sind zwei.</li></ol>
+<p>Der Fortschritt wird mitgeschrieben, das Retten lässt sich also fortsetzen. Meldet sich der Stick
+mitten im Lesen ab, wartet das Programm, bis er wieder da ist.</p>
+<h2 id="schutz-vor-fehlgriffen">Schutz vor Fehlgriffen</h2>
+<p>Ein Programm, das Datenträger roh beschreibt, darf sich nicht vertun. StickRetter zeigt deshalb nur
+USB-Datenträger an. Alles über 300 GB ist gesperrt, außer man setzt ausdrücklich <code>--auch-gross</code>.
+Die Oberfläche läuft im Browser, ist aber nur vom eigenen Rechner aus erreichbar und verlangt einen
+Sitzungsschlüssel. Unter Windows fragt das Programm nach Adminrechten, denn ohne sie gibt es keinen
+Rohzugriff.</p>
+<h2 id="der-erste-einsatz">Der erste Einsatz</h2>
+<p>Beim ersten Einsatz ging es um einen SanDisk-Stick mit 32 GB und FAT32. StickRetter fand 714 Blöcke mit
+CRC-Fehlern. Nach dem feinen Nachlesen fehlten am Ende 1 024 Byte, also zwei Sektoren. Reparatur
+und Volltest liefen danach ohne Fehler durch.</p>
+<p>Ehrlich gesagt: Neu schreiben heilt keinen verbrauchten Speicher. Es bringt den Stick oft wieder
+in Ordnung, aber ob er hält, zeigt erst der Volltest.</p>
+<h2 id="von-powershell-nach-go">Von PowerShell nach Go</h2>
+<p>Die erste Fassung war ein PowerShell-Skript. Noch am selben Tag habe ich StickRetter in Go neu
+geschrieben, nur mit der Standardbibliothek. Es sind 2 451 Zeilen, Version 2.0.0 gibt es für
+Windows und Linux, jeweils für amd64 und arm64. Unter Linux braucht es <code>lsblk</code> und je nach Schritt
+<code>7z</code>, <code>fsck</code> und <code>mkfs</code>. Der Linux-Teil ist an echter Hardware noch nicht getestet.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/stickretter" rel="noopener" title="Privates Repo – Anmeldung nötig">Repo ansehen →</a><span class="link-tag" title="Privates Repo – Anmeldung nötig">Privat</span></div>
         </div>
@@ -56,6 +82,6 @@ Linux, die Oberfläche öffnet sich im Browser.</p>
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

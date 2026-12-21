@@ -5,12 +5,73 @@ tags: Musik, Python, Whisper
 link: https://git.clarkie.de/dasho/karaoke-maker
 linktext: Repo ansehen
 privat: ja
+bild: bilder/2026-09-29-karaoke-maker-ablauf.png
+bildtext: Die sechs Schritte vom Lied bis zur Bühne
 ---
 Karaoke Maker macht aus einem Lied eine Karaoke-Fassung: Eine KI trennt die Stimme von der Musik,
-der Text läuft Wort für Wort mit.
+der Text läuft Wort für Wort mit. Gesungen wird mit Wertung, allein, zu zweit oder als Party mit
+Handys. Alles läuft lokal am PC.
 
 <!-- mehr -->
 
-Den Gesang trennt Demucs ab. Den Liedtext holt das Programm aus einer freien Textdatenbank und
-legt ihn mit Whisper Wort für Wort auf die Zeit. Eine Notenbahn zeigt die Tonhöhe. Gesungen wird
-mit Wertung und Bestenliste, im Party-Modus auch in Teams. Alles läuft lokal am PC.
+## Worum es geht
+
+Ich wollte nicht auf fertige Karaoke-Fassungen angewiesen sein. Jedes Lied, das man findet, soll in
+einer halben Minute singbar sein. Gebaut ist es als FastAPI-Server mit einer Weboberfläche. Eine
+Fassung als Windows-Programm mit Symbol im Infobereich gibt es auch.
+
+## Wie es funktioniert
+
+Das Lied kommt per Suche, YouTube-Link oder als eigene Datei. Zuerst trennt ein Modell die Stimme von
+der Musik, anfangs demucs, später BS-RoFormer mit getrennter Haupt- und Chorstimme. Den Text sucht das
+Programm in mehreren freien Quellen und gleicht jede Fassung gegen das ab, was Whisper auf der
+Gesangsspur hört. Die Wertung dafür: Übereinstimmung mit dem Gesang 55 Prozent, Einigkeit der Quellen
+30 Prozent, passende Länge 10 Prozent, vorhandene Zeitmarken 5 Prozent.
+
+Für die Wortzeiten läuft faster-whisper mit large-v3-turbo. Die Zeiten von Whisper lagen aber oft
+0,5 s zu früh, weil das erste Wort einer Phrase am Ende der vorigen klebte. Deshalb richtet ein
+zweiter Schritt den fertigen Text per CTC-Feinausrichtung auf die Gesangsspur aus, Wort für Wort.
+Die Notenbahn zeigt die Tonhöhe der Originalstimme je Wort.
+
+## Singen und Wertung
+
+Die Wertung reicht von 0 bis 100 Punkten: 60 für den Text, 30 für die Töne, 10 für saubere Zeilen.
+Den Text jeder gesungenen Zeile prüft Whisper in etwa 0,1 s. Die Tonhöhe misst der Browser live mit dem
+YIN-Verfahren. Zu zweit gibt es Duett und Duell, inzwischen bis zu vier Stimmen. Im Party-Modus
+treten Gäste per QR-Code bei, wünschen Lieder und singen am Handy mit.
+
+![Messwerte zu Tempo und Wortprüfung](bilder/2026-09-29-karaoke-maker-messwerte.png "Verarbeitung je Lied vorher und nachher, Wortprüfung mit und ohne Summen")
+
+## Was knifflig war
+
+- **Whisper glaubt, was man ihm sagt.** Den Liedtitel als Hinweis mitzugeben schadete: In einem Test
+  erkannte Whisper damit 21 statt 75 Wörter. Und gab ich bei der Wertung die erwartete Zeile vor, zählte
+  sogar Summen zu 30 Prozent als gesungen. Jetzt hört Whisper erst ohne Vorgabe zu. Nur wenn mindestens
+  40 Prozent passen, folgt ein zweiter Durchgang mit der Zeile.
+- **Feinausrichtung in Stücken.** Das Ausrichtungsmodell normiert über die ganze Eingabe. In
+  30-Sekunden-Stücken erkannte es fast nichts, in 8-Sekunden-Stücken lag es genau auf den Einsätzen.
+- **Schleifen.** Whisper hängt manchmal und schreibt dieselbe Phrase Dutzende Male, in einem Fall
+  58-mal in 56 Sekunden. Solche Schleifen erkennt das Programm und hört die Stelle neu ab.
+- **Die Sprache.** Einfach eine Sprache fest einzustellen half nicht: Bei einem niederländischen Lied
+  erkannte Whisper so 25 Prozent, mit falsch geratenem Deutsch 47 Prozent. Umgekehrt hörte es bei
+  einem mongolischen Lied englische Floskeln. Jetzt bestimmt die Mehrheit der gefundenen Liedtexte die
+  Sprache, bei gemischten Texten bleibt Whisper mehrsprachig.
+- **Gesangsreste.** demucs ließ etwa 23 dB unter der Stimme noch hörbaren Gesang im Instrumental.
+  Ein zweiter Durchgang über das Instrumental entfernt ihn.
+- **Browser-Cache.** Nach Updates mischte der Browser alte und neue Skripte. Seitdem muss er die
+  Oberfläche bei jedem Laden neu prüfen.
+
+## Tempo
+
+In der ersten Fassung brauchte ein Lied 35,6 Sekunden. Danach bleiben die Modelle auf der
+Grafikkarte, die Gesangsspur geht direkt als Array an Whisper, Online-Abfragen laufen parallel, und
+das nächste Lied wird schon vorbereitet. Jetzt sind es 13,7 Sekunden, zwölf Lieder in 124 Sekunden.
+
+## Ein Installer in einer Datei
+
+Das Programm sollte als eine einzige Datei ohne Internet installierbar sein. Windows und Inno Setup
+kommen aber nur bis etwa 4,2 GB je EXE. Doppelte NVIDIA-Bibliotheken flogen raus, Whisper läuft jetzt
+als int8-Modell: gleiche Erkennung, dreimal schneller. Das Ganze steckt als 7z-Archiv in einem
+selbstentpackenden Starter. Eine Falle zum Schluss: Heißt eine EXE ohne Manifest „Setup“, verlangt
+Windows Administratorrechte. Ein eigenes Manifest erlaubt jetzt die Installation nur für den eigenen
+Benutzer.

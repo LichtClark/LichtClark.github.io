@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>Sonnenwächter: eine Maske aus dem 3D-Drucker · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,20 +28,61 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-11-18-sonnenwaechter-maske.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-18-sonnenwaechter-maske.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-18-sonnenwaechter-maske.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Sonnenwächter: eine Maske aus dem 3D-Drucker</h1>
                 <div class="bl-meta"><time datetime="2026-11-18">Mi, 18.11.2026</time><span class="pj-tech">Eigenbau</span><span class="pj-tech">3D-Druck</span><span class="pj-tech">Python</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Sonnenwächter ist eine tragbare Maske in eigenem Design: eine Sonne mit dreizehn Strahlen,
-Nietenring, Mandelaugen und Spiralen auf den Wangen, gedruckt auf dem eigenen 3D-Drucker.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-11-18-sonnenwaechter-maske-vorn.jpg" alt="Die Maske von vorn und schräg, gerendert ohne Grafikkarte aus sieben Millionen Punkten" width="1200" height="610" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Die Maske von vorn und schräg, gerendert ohne Grafikkarte aus sieben Millionen Punkten</figcaption></figure><p>Sonnenwächter ist eine tragbare Maske in eigenem Design: eine Sonne mit dreizehn Strahlen,
+Nietenring, Mandelaugen und Spiralen auf den Wangen. Die Form ist nicht modelliert, sondern von
+einem Python-Skript berechnet, samt Prüfbericht und fertiger Druckvorlage.</p>
 
-<p>Die Form ist nicht modelliert, sondern berechnet. Die Innenseite folgt einem Durchschnittsgesicht,
-die Außenseite liegt in gleichmäßigem Abstand darüber, das Relief kommt als Höhenfeld dazu.
-Daraus entsteht ein geschlossener Körper, den ein Python-Skript auf den Umriss zuschneidet.
-Gedruckt wird mit dem Gesicht nach oben.</p>
+<h2 id="was-herauskam">Was herauskam</h2>
+<p>Die Maske misst 239 × 238 × 110 mm und passt damit auf das Druckbett. Sie wiegt rund 160 g PLA,
+dazu kommen die Stützen. Am Rand der Schale läuft ein Ring mit Nieten, darum ein Kranz aus
+langen, geraden Strahlen und kurzen, gebogenen Flammen. Auf der Stirn sitzt ein kleines Sonnenzeichen, der
+Mund hat Zähne. Ein Skript, <code>maske.py</code>, erzeugt alles neu: die 3MF-Datei als Druckvorlage, eine
+STL und den Prüfbericht. Alle Maße stehen oben im Skript in einem Parameterblock, von der
+Wandstärke bis zur Länge der Strahlen.</p>
+<h2 id="gerechnet-statt-modelliert">Gerechnet statt modelliert</h2>
+<figure class="media bl-bild"><img src="../bilder/2026-11-18-sonnenwaechter-maske-ablauf.png" alt="Ablauf vom Durchschnittsgesicht zur Druckvorlage" width="1185" height="564" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Sechs Schritte vom Gesicht zur Datei, und warum die Vorderseite keine Stützen braucht</figcaption></figure>
+<p>Am Anfang steht ein Durchschnittsgesicht für Erwachsene, beschrieben durch ein paar Kurven: Profil
+der Mittellinie, Kopfbreite, Nase, Jochbeine. Die Werte sind bewusst eher großzügig. Die Innenseite
+der Maske ist eine Grundwölbung, die weich über dieses Gesicht gestülpt wird, mit 7,5 mm Abstand.
+Mathematisch ist das eine Softplus-Hülle: Wo das Gesicht unter der Wölbung bleibt, bleibt die
+Wölbung. Wo es herausragt, folgt sie dem Gesicht. Nase, Brauen und Lippen entstehen dadurch von
+selbst.</p>
+<p>Die Außenseite liegt in gleichmäßigem Abstand darüber. Damit die Wand auch an steilen Stellen 2,6 mm
+dick bleibt, wächst der Abstand mit der Steigung, und das Relief kommt obendrauf. Zwischen Innen- und
+Außenseite baut das Skript einen geschlossenen Körper. manifold3d schneidet ihn mit dem Umriss
+zu, den shapely aus Scheibe, Strahlen, Augen und Mund zusammensetzt. Die Schlitze für das
+Gummiband sind Quader, die entlang der Flächennormale stehen.</p>
+<p>Der Vorteil dieser Bauart: Die Vorderseite ist ein Höhenfeld und zeigt deshalb überall nach oben.
+Der Prüfbericht meldet 0 cm² Überhang. Gedruckt wird mit dem Gesicht nach oben, Stützen braucht nur
+die hohle Innenseite, rund 270 cm², und die wachsen frei von der Platte hoch.</p>
+<h2 id="die-falle-am-haaransatz">Die Falle am Haaransatz</h2>
+<p>Das Gesichtsmodell gilt nur in einem bestimmten Bereich. In einer frühen Fassung endete es 10 cm über
+Augenhöhe, also noch auf der Stirn. Dort riss die Hülle ab, und der Glättungsfilter zog die Innenseite unter den
+nötigen Freiraum. Jetzt reicht der Gültigkeitsbereich bis über den Haaransatz. Der Prüfbericht
+misst den Freiraum zwischen Innenseite und Gesicht und schlägt Alarm, wenn er irgendwo unter 6 mm
+fällt.</p>
+<h2 id="vorschau-ohne-grafikkarte">Vorschau ohne Grafikkarte</h2>
+<figure class="media bl-bild"><img src="../bilder/2026-11-18-sonnenwaechter-maske-seite-innen.jpg" alt="Seitenansicht und Innenseite" width="1200" height="667" loading="lazy" decoding="async"><figcaption><b>Abb. 3</b> · Von der Seite und von innen: Die Innenseite folgt dem Durchschnittsgesicht</figcaption></figure>
+<p>Die Bilder hier zeichnet ein eigenes kleines Skript ohne 3D-Fenster. Es verteilt sieben Millionen
+Punkte auf der Oberfläche, beleuchtet sie und sortiert sie mit einem Tiefenpuffer, damit vorne
+liegende Punkte die hinteren verdecken. Einzelne leere Pixel füllt es aus den Nachbarn.</p>
+<h2 id="drucken-und-tragen">Drucken und tragen</h2>
+<p>Für OrcaSlicer liegt eine kurze Anleitung bei. Drei Wände reichen, weil die Schale nur 2,6 mm dick
+ist, dazu 15 % Füllung und organische Baumstützen nur auf der Druckplatte. Die Druckzeit schätze ich
+auf 8 bis 11 Stunden bei 0,2 mm Schichthöhe. Gesliced war die Vorlage beim Bau noch nicht.</p>
+<p>Getragen wird die Maske mit einem 20 mm breiten Gummiband durch die seitlichen Schlitze auf
+Augenhöhe. Ein zweites Band über den Kopf trägt auf Wunsch die Strahlen, damit die Maske nicht nach
+vorn kippt. Die
+Augenlöcher sind 40 × 17 mm groß und liegen etwa 7 bis 8 mm vor dem Auge. Filz an Stirn und
+Wangenknochen macht sie bequemer. Als Bemalung schlage ich schwarzes Filament mit Gold trocken
+darübergebürstet vor. Dann bleiben die Rillen dunkel und das Relief kommt heraus.</p>
             </div>
         </div>
     </article>
@@ -54,6 +95,6 @@ Gedruckt wird mit dem Gesicht nach oben.</p>
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

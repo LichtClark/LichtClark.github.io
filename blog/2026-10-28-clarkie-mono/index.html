@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>Eine eigene Schrift: Clarkie Mono · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,31 +28,44 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-10-28-clarkie-mono.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-28-clarkie-mono.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-28-clarkie-mono.md</span><span class="link-tag">≈ 2 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Eine eigene Schrift: Clarkie Mono</h1>
                 <div class="bl-meta"><time datetime="2026-10-28">Mi, 28.10.2026</time><span class="pj-tech">Schrift</span><span class="pj-tech">Python</span><span class="pj-tech">clarkie.de</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Seit heute ist clarkie.de in einer eigenen Schrift gesetzt: Clarkie Mono. Die erste Fassung war
+<figure class="media bl-bild"><img src="../bilder/2026-10-28-clarkie-mono-schriftmuster.png" alt="Schriftmuster von Clarkie Mono: alle Strichenden im selben Winkel angeschnitten, Null mit Strich, i und l mit Füßen." width="1085" height="674" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Schriftmuster von Clarkie Mono: alle Strichenden im selben Winkel angeschnitten, Null mit Strich, i und l mit Füßen.</figcaption></figure><p>Seit heute ist clarkie.de in einer eigenen Schrift gesetzt: Clarkie Mono. Die erste Fassung war
 eine Pixelschrift aus 5 × 7 Punkten, sah aber aus wie jede andere Terminalschrift. Die zweite
 folgt einer einzigen Idee, der <strong>Schnittkante</strong>: Alle Striche sind gleich stark, und jedes freie
 Strichende ist entlang derselben Diagonale „/“ abgeschnitten.</p>
 
+<figure class="media bl-bild"><img src="../bilder/2026-10-28-clarkie-mono-v1-v2.png" alt="Derselbe Text in der verworfenen Pixelschrift und in Clarkie Mono" width="691" height="431" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Oben die erste Fassung aus 5 × 7 Punkten, unten die Schnittkante</figcaption></figure>
 <h2 id="die-regeln">Die Regeln</h2>
 <ul><li>Strichstärke überall 90 von 1000 Einheiten</li><li>jedes freie Strichende und jede äußere Ecke oben links und unten rechts schräg angeschnitten, immer im selben Winkel</li><li>Innenräume kleiner angefast, Bögen eckig</li><li>die Null mit Schrägstrich, i und l mit Füßen, damit nichts verwechselt wird</li></ul>
 <p>Die Zeilen unten sind kein Bild, sondern die Schrift selbst:</p>
 <pre class="bl-code"><code>ABCDEFGHIJKLMNOPQRSTUVWXYZ ÄÖÜ
 abcdefghijklmnopqrstuvwxyz äöü ß
 0123456789  € § °  „Anführung“  «»
-→ ← ↑ ↓  ✓ ✗  ┌──┬──┐ █▓▒░</code></pre>
+→ ← ↑ ↓  ✓ ✗  ┌──┬──┐ █▌▒░</code></pre>
 <h2 id="wie-sie-entsteht">Wie sie entsteht</h2>
 <p>Gezeichnet ist keine Glyphe von Hand. Ein Python-Skript setzt jedes Zeichen aus Strichen
 zusammen, vereinigt sie mit shapely, schneidet die Enden an, fast die Innenräume und schreibt mit
 fontTools eine TTF- und eine WOFF2-Datei. 144 Zeichen sind drin: ASCII, Umlaute und ß, €, §, °,
 deutsche Anführungszeichen, Pfeile, Häkchen und Kreuz, Block- und Rahmenzeichen. Einen fetten
 Schnitt gibt es noch nicht; was hier fett aussieht, rechnet der Browser.</p>
+<p>Ein Zeichen ist im Skript nur eine kurze Liste. <code>V()</code> ist ein senkrechter Strich, <code>Hz()</code> ein
+waagrechter, <code>Dg()</code> eine Diagonale, dazu kommen Punkt, Ring und Rechteck. Jedes Strichende hat
+eine Kappe: <code>&quot;s&quot;</code> für den Schrägschnitt oder <code>&quot;b&quot;</code> für stumpf, wenn der Strich an einen Stamm
+stößt. Die Stämme stehen bei 95, 300 und 505 Einheiten. Wer ein Zeichen ändern will, ändert ein
+paar Zahlen und baut neu.</p>
+<h2 id="masse">Maße</h2>
+<div class="bl-tabelle"><table><thead><tr><th></th><th>Einheiten von 1000</th></tr></thead><tbody><tr><td>Breite jedes Zeichens</td><td>600</td></tr><tr><td>Versalhöhe</td><td>700</td></tr><tr><td>x-Höhe</td><td>500</td></tr><tr><td>Unterlänge</td><td>200</td></tr><tr><td>Zeilenhöhe</td><td>1100</td></tr></tbody></table></div>
+<p>Die WOFF2-Datei für die Website ist 4128 Byte groß, die TTF zum Installieren 11 KB.</p>
+<h2 id="drei-fallen-beim-bauen">Drei Fallen beim Bauen</h2>
+<ul><li><strong>Kerben an den Stämmen.</strong> Stumpfe Strichenden an einem Stamm müssen bis zu dessen Mitte reichen. Sonst bleiben nach dem Vereinigen und Anfasen kleine Kerben stehen.</li><li><strong>Ein Schlüsselname.</strong> In der Panose-Tabelle heißt das Feld für die Buchstabenform bei fontTools <code>bLetterForm</code>. Den Namen rät man leicht falsch.</li><li><strong>Zeilenabstand.</strong> Damit Browser und Programme den Zeilenabstand aus den Typo-Werten nehmen, braucht die Schrift das Flag <code>USE_TYPO_METRICS</code>. Das gibt es erst ab Version 4 der OS/2-Tabelle, also <code>setupOS2(version=4)</code>.</li></ul>
+<p>Auf clarkie.de lädt <code>style.css</code> die WOFF2-Datei per <code>@font-face</code>. Fehlt sie, springt Courier New
+ein.</p>
             </div>
         </div>
     </article>
@@ -81,6 +94,6 @@ Schnitt gibt es noch nicht; was hier fett aussieht, rechnet der Browser.</p>
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>

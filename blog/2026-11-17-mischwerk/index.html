@@ -8,7 +8,7 @@
 <meta name="generator" content="clarkie-blog">
 <title>Mischwerk: ein DJ mit vier Spuren · Blog · Clarkie.de</title>
 <link rel="icon" href="../../favicon.gif">
-<link rel="stylesheet" href="../../assets/style.css?v=20261220a">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
 <link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
 <!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
 <script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
@@ -28,20 +28,61 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-11-17-mischwerk.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-17-mischwerk.md</span><span class="link-tag">≈ 1 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-17-mischwerk.md</span><span class="link-tag">≈ 4 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Mischwerk: ein DJ mit vier Spuren</h1>
                 <div class="bl-meta"><time datetime="2026-11-17">Di, 17.11.2026</time><span class="pj-tech">Musik</span><span class="pj-tech">Python</span><span class="pj-tech">FastAPI</span></div>
             </header>
             <div class="prose bl-prosa">
-<p>Mischwerk ist ein automatischer DJ mit vier Spuren. Er mischt beatgenau und harmonisch passend,
+<figure class="media bl-bild"><img src="../bilder/2026-11-17-mischwerk-pult.png" alt="Das Pult mit den Spuren A bis D, Kanälen und Effekt-Einheit (Liednamen ausgeblendet)" width="1200" height="592" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Das Pult mit den Spuren A bis D, Kanälen und Effekt-Einheit (Liednamen ausgeblendet)</figcaption></figure><p>Mischwerk ist ein automatischer DJ mit vier Spuren. Er mischt beatgenau und harmonisch passend,
 und weil jedes Lied als Original, Instrumental und Gesang vorliegt, kann er Stimme und Musik
 getrennt überblenden.</p>
 
-<p>Grundlage ist der Ordner aus dem Playlist-Lader. Mischwerk analysiert Tempo und Tonart, setzt
-Effekte im Takt und hat eine Sample-Werkstatt, die Loops als WAV-Dateien schneidet, fertig für
-andere Musikprogramme. Es läuft lokal im Browser-Fenster.</p>
+<h2 id="die-idee">Die Idee</h2>
+<p>Der Partymodus im Weltempfänger mischt fertige Lieder. Der Playlist-Lader legt aber zu jedem Lied
+schon Instrumental und Gesang ab. Am 17. November wollte ich deshalb einen eigenen Mixer, der genau
+diese Spuren nutzt: mit Effekten, mit Loop-Dateien für Samples und Drops und mit einem Auto-DJ.
+Auf meiner Liste standen außerdem Gesang an und aus, Loops in Takten bis hinunter zu einem Achtel, Filter,
+Rückwärts, Hall, Tonhöhe und vier Spuren gleichzeitig. Zum Testen mit Techno und Drum and Bass lud
+der Playlist-Lader fünf Playlists, rund 370 Lieder.</p>
+<p>Gebaut ist es wie der Weltempfänger: ein FastAPI-Server in Python für Analyse und Dateien, die
+Klangmaschine in Web Audio im Browser-Fenster. Es läuft lokal.</p>
+<h2 id="was-die-werkstatt-misst">Was die Werkstatt misst</h2>
+<p>Neue Lieder im Musikordner erkennt ein Hintergrund-Thread alle 20 Sekunden und misst drei
+gleichzeitig. Tempo, Taktanfänge und Abschnitte wie Intro, Drop, Break und Outro kommen aus dem
+Instrumental. Aus der Gesangsspur kommt, in welchen Takten
+gesungen wird. Tonart (als Camelot-Code) und Lautheit kommen aus der Summe.</p>
+<p>Danach schneidet die Sample-Werkstatt jedes Lied in Stücke: Drop-Loops über vier und einen Takt,
+Beat, Break, Gesangsphrasen, Gesang-Chops, einen Einschlag und einen Rückwärts-Anlauf je Drop. Alles
+taktgenau als WAV, Loops mit überblendeter Naht und mit ACID-Kopf, in dem Tempo, Schläge und Grundton
+stehen. Andere Musikprogramme übernehmen die Loops damit gleich im richtigen Tempo. Je Lied sind das
+etwa 9 MB.</p>
+<h2 id="vier-spuren">Vier Spuren</h2>
+<p>A und B sind das Hauptpaar, zwischen dem der Auto-DJ wechselt. C und D sind Effekt-Spuren. C spielt
+vor einem Übergang den Einstieg des neuen Liedes als Loop oder bringt den Gesang eines dritten,
+passenden Liedes. D trägt nach dem Übergang noch einen Loop des alten Liedes weiter. Jede Spur hat
+eigene Filter, Hall und Echo für Gesang und Musik. Gesang kann so nach hinten rücken, statt zu
+verschwinden.</p>
+<p>Der Standard-Übergang ist ein Langmix wie am echten Pult. Das neue Lied läuft 16 Takte ohne Bass
+und mit weniger Mitten unter dem Ende des alten Drops ein. Nach der Hälfte werden die Mitten
+getauscht, am Ende der Bass, genau dort, wo der alte Drop endet. Bei Drum and Bass kann ein
+Doppel-Drop kommen, bei dem beide Drops zusammenfallen. Welche Effekte passen, hängt am Tempo: Drum
+and Bass bekommt mehr Rolls und Glitches, House mehr Hall und Echo.</p>
+<p>Was der DJ darf, lässt sich einzeln abwählen:</p>
+<figure class="media bl-bild"><img src="../bilder/2026-11-17-mischwerk-kniffe.png" alt="Kniffe-Liste des Mischwerks" width="786" height="560" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Unter „Kniffe“ ist jeder Übergang und jeder Effekt einzeln abwählbar</figcaption></figure>
+<h2 id="nie-auf-null">Nie auf null</h2>
+<p>Eine frühe Fassung hatte ein Problem, das man sofort hörte: Alle 10 bis 20 Sekunden wurde es kurz
+leise und wieder laut. Ursache waren Füller an jedem 4-Takt-Ende, die Gate oder Beat-Stotter ganz zu
+machten. Jetzt gibt es zwei Sorten Kniffe. Was etwas dazulegt, darf oft kommen. Was etwas wegnimmt,
+kommt nur etwa alle 40 Sekunden und geht nie ganz zu: Das Gate fällt höchstens um 10 dB, Gesang
+„raus“ heißt nach hinten, also 12 dB leiser und dumpfer.</p>
+<p>Damit es nicht nach Zufall klingt, wählt der DJ je Lied zwei große und zwei kleine Kniffe als Motiv.
+Sie kehren an denselben Stellen jeder 16-Takt-Phrase wieder, etwa jedes fünfte Mal abgewandelt.</p>
+<h2 id="gemessen">Gemessen</h2>
+<ul><li><strong>Strecken.</strong> ffmpegs atempo wanderte beim Angleichen um ±20 ms, das klang nach Galopp. Mit rubberband und Einstellungen für Schlagzeug sind es ±3 ms, auch beim Gesang.</li><li><strong>Drum and Bass als 116 BPM.</strong> Der Two-Step wiederholt sich alle anderthalb Schläge, deshalb kam 174 als 116 heraus. Die Analyse prüft jetzt die Kandidaten ×1,5, ×⅔, ×2 und ×½ auf Taktebene. Danach stimmte das Tempo bei 25 von 25 bekannten Titeln.</li><li><strong>Genre.</strong> Nur nach Tempo landeten UK-Bass und Dubstep bei 140 BPM im Techno. Jetzt zählt auch, wie viele Schläge einen Kick haben.</li><li><strong>Spuren C und D blieben still.</strong> Der Gast auf Spur C wurde als Letztes geplant, da waren die Takte schon mit Füllern belegt. Er wird jetzt zuerst eingeplant.</li></ul>
+<p>In den Testläufen am 17. November kamen rund 8,5 Kniffe pro Minute. Alle acht Übergangsarten
+liefen ohne Fehler, und Stille gab es nur in einer gewollten Pause von höchstens 0,3 Sekunden.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/mischwerk" rel="noopener" title="Privates Repo – Anmeldung nötig">Repo ansehen →</a><span class="link-tag" title="Privates Repo – Anmeldung nötig">Privat</span></div>
         </div>
@@ -55,6 +96,6 @@ andere Musikprogramme. Es läuft lokal im Browser-Fenster.</p>
         <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
     </div>
 </div>
-<script src="../../assets/site.js?v=20261220a"></script>
+<script src="../../assets/site.js?v=20261221a"></script>
 </body>
 </html>
