@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex, nofollow">
+<meta name="generator" content="clarkie-blog">
+<title>Meshtastic: Wenn die richtige PIN falsch ist · Blog · Clarkie.de</title>
+<link rel="icon" href="../../favicon.gif">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
+<link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
+<!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
+<script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
+</head>
+<body data-section="blog" data-root="../../">
+<!-- Erzeugt von blog/bauen.py aus blog/beitraege/*.md und blog/projekte.json – nicht von Hand ändern (Anleitung: blog/LIESMICH.md). -->
+<div class="wrap">
+
+    <div class="masthead">
+        <h1><a href="https://clarkie.de/">CLARKIE.DE</a></h1>
+        <div class="sub">
+            <span class="badge on">BLOG</span>
+            <span>Beitrag vom 24.12.2026</span>
+        </div>
+    </div>
+
+    <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-12-24-meshtastic-kopplung.md</span></nav>
+
+    <article class="card bl-artikel">
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-12-24-meshtastic-kopplung.md</span><span class="link-tag">≈ 2 min</span></div>
+        <div class="card-body">
+            <header class="bl-kopf">
+                <h1 class="bl-h1">Meshtastic: Wenn die richtige PIN falsch ist</h1>
+                <div class="bl-meta"><time datetime="2026-12-24">Do, 24.12.2026</time><span class="pj-tech">Funk</span><span class="pj-tech">Meshtastic</span><span class="pj-tech">Fehlersuche</span></div>
+            </header>
+            <div class="prose bl-prosa">
+<figure class="media bl-bild"><img src="../bilder/2026-12-24-meshtastic-kopplung-ablauf.png" alt="Warum die Kopplung nach einem USB-Befehl scheitert und was hilft" width="1185" height="310" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Warum die Kopplung nach einem USB-Befehl scheitert und was hilft</figcaption></figure><p>Seit Heiligabend habe ich einen Meshtastic-Knoten: einen Elecrow ThinkNode M6 mit Solarzelle.
+Meshtastic verschickt kurze Textnachrichten per LoRa-Funk von Gerät zu Gerät, ohne Internet und
+ohne Mobilfunk. Eingerichtet war er schnell. Nur das Handy wollte sich nicht koppeln und hielt die
+richtige PIN für falsch.</p>
+
+<h2 id="knoten-oder-repeater">Knoten oder Repeater?</h2>
+<p>Die erste Frage beim Einrichten war die Rolle. Ich wollte den Knoten selbst benutzen, und er sollte
+fremde Nachrichten weiterreichen. Dafür muss man sich nicht entscheiden: Die normale Rolle
+<code>CLIENT</code> macht beides. <code>ROUTER</code> ist für Knoten an besonders guten Standorten gedacht, für ein Gerät
+im eigenen Gebrauch passt sie schlechter.</p>
+<p>Der Rest ist Standard: Region <code>EU_868</code>, Voreinstellung <code>LongFast</code>. Statt der vorgegebenen PIN
+123456 vergibt der Knoten bei jeder Kopplung eine zufällige.</p>
+<h2 id="der-fehler">Der Fehler</h2>
+<p>Das Handy fand den Knoten, fragte nach der PIN, und der Dialog verschwand sofort wieder:
+„PIN oder Passkey falsch“. Im Protokoll des Handys stand etwas anderes:</p>
+<pre class="bl-code"><code>REMOTE_USER_TERMINATED_CONNECTION (0x13)</code></pre>
+<p>Nicht das Handy lehnte ab, sondern der Knoten legte auf, bevor eine PIN überhaupt zählen konnte.</p>
+<h2 id="die-ursache">Die Ursache</h2>
+<p>Schuld war mein USB-Kabel, genauer: das, was ich darüber geschickt hatte. Nach allem, was ich im
+Quelltext der Firmware nachvollziehen konnte, läuft es auf dem nRF52-Chip so ab:</p>
+<ol><li>Jeder Befehl über USB schaltet Bluetooth für die Dauer der Sitzung ab.</li><li>Beim Abschalten hängt die Firmware einen Notriegel ein, der jede Kopplung sofort trennt.</li><li>Nach der Sitzung geht Bluetooth wieder an, der Riegel bleibt aber drin.</li></ol>
+<p>Der Knoten ist danach sichtbar und wirkt gesund, nur koppeln lässt er sich nicht. Wer beim Suchen
+zwischendurch per USB die Einstellungen prüft, löst den Fehler jedes Mal neu aus. Genau das hatte
+ich getan.</p>
+<h2 id="die-loesung">Die Lösung</h2>
+<p>Nach dem letzten USB-Befehl neu starten und dann die Finger vom Kabel lassen, bis die Kopplung
+steht:</p>
+<pre class="bl-code"><code>meshtastic --port COM4 --reboot</code></pre>
+<p><code>COM4</code> ist der Anschluss an meinem PC, bei anderen heißt er anders. Danach klappte die Kopplung.
+Beobachtet habe ich das mit der stabilen Firmware 2.7.26, die an dem Tag aktuell war. Spätere
+Fassungen verhalten sich vielleicht schon anders.</p>
+<h2 id="noch-zwei-fallen">Noch zwei Fallen</h2>
+<ul><li><strong>Firmware aufspielen:</strong> Im Update-Modus meldet sich der Knoten als USB-Laufwerk, und die neue Firmware wird einfach daraufkopiert. Vorher auf den Namen des Laufwerks schauen, nicht auf den Buchstaben: Bei mir bekam er einen, den sonst eine Backup-Platte hat.</li><li><strong>Python-Pakete:</strong> Das Kommandozeilenwerkzeug <code>meshtastic</code> bringt eine neue Fassung von <code>packaging</code> mit. Bei mir passte danach ein anderes Projekt nicht mehr dazu. In einer eigenen virtuellen Umgebung passiert das nicht.</li></ul>
+            </div>
+        </div>
+    </article>
+
+    <nav class="bl-blaettern" aria-label="Weitere Beiträge"><a class="bl-blatt bl-aelter" href="../2026-12-20-dt990-equalizer-apo/"><span>← älter</span>DT 990 an der Sound Blaster AE-7: neutral entzerrt und nachgemessen</a><a class="bl-blatt bl-neuer" href="../2026-12-24-rex-neues-gehirn/"><span>neuer →</span>Rex bekommt ein besseres Gedächtnis und weiß, wie sein Gehirn heißt</a></nav>
+
+    <div class="foot">
+        <a href="https://split.clarkie.de/" rel="noopener">split.clarkie.de</a> ·
+        <a href="https://clarkie.de/">Startseite</a> · &copy; <span data-year></span> Clarkie ·
+        <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
+    </div>
+</div>
+<script src="../../assets/site.js?v=20261221a"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex, nofollow">
+<meta name="generator" content="clarkie-blog">
+<title>Rex bekommt ein besseres Gedächtnis und weiß, wie sein Gehirn heißt · Blog · Clarkie.de</title>
+<link rel="icon" href="../../favicon.gif">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
+<link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
+<!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
+<script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
+</head>
+<body data-section="blog" data-root="../../">
+<!-- Erzeugt von blog/bauen.py aus blog/beitraege/*.md und blog/projekte.json – nicht von Hand ändern (Anleitung: blog/LIESMICH.md). -->
+<div class="wrap">
+
+    <div class="masthead">
+        <h1><a href="https://clarkie.de/">CLARKIE.DE</a></h1>
+        <div class="sub">
+            <span class="badge on">BLOG</span>
+            <span>Beitrag vom 24.12.2026</span>
+        </div>
+    </div>
+
+    <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-12-24-rex-neues-gehirn.md</span></nav>
+
+    <article class="card bl-artikel">
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-12-24-rex-neues-gehirn.md</span><span class="link-tag">≈ 3 min</span></div>
+        <div class="card-body">
+            <header class="bl-kopf">
+                <h1 class="bl-h1">Rex bekommt ein besseres Gedächtnis und weiß, wie sein Gehirn heißt</h1>
+                <div class="bl-meta"><time datetime="2026-12-24">Do, 24.12.2026</time><span class="pj-tech">Eigenbau</span><span class="pj-tech">Python</span><span class="pj-tech">Ollama</span></div>
+            </header>
+            <div class="prose bl-prosa">
+<figure class="media bl-bild"><img src="../bilder/2026-12-24-rex-neues-gehirn-mindmap.png" alt="Welche Hirnregion bei Rex welche Aufgabe übernimmt, Stand 24. Dezember" width="1200" height="810" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Welche Hirnregion bei Rex welche Aufgabe übernimmt, Stand 24. Dezember</figcaption></figure><p>Mein Roboterhund <a href="../2026-07-29-rex-roboterhund/">Rex</a> hatte ein Problem, das man von Sprachmodellen
+kennt: Er redete flüssig, aber nicht immer verlässlich. Kurz vor Weihnachten habe ich sein Gehirn
+umgebaut. Er merkt sich jetzt, was man ihm sagt, rechnet nicht mehr nach Gefühl und kann erklären,
+wie er selbst funktioniert.</p>
+
+<h2 id="was-er-sicher-weiss-kommt-nicht-aus-dem-modell">Was er sicher weiß, kommt nicht aus dem Modell</h2>
+<p>Das ist die Regel hinter dem ganzen Umbau. Ein Sprachmodell formuliert gut, aber es rät auch, wenn
+es etwas nicht weiß. Deshalb übernimmt gewöhnlicher Python-Code alles, was sich nachschlagen oder
+ausrechnen lässt:</p>
+<ul><li><strong>Rechnen, Uhrzeit und Kalender</strong> beantwortet Python direkt, meist ganz ohne Modell.</li><li><strong>Name und Alter</strong> übernimmt Rex nur, wenn jemand das wirklich über sich sagt. Bevor er etwas überschreibt, fragt er nach.</li><li><strong>„Gemerkt“ und „gelöscht“</strong> sagt er nur, wenn der Code es auch getan hat.</li><li><strong>Zahlen ohne Beleg</strong> fallen aus der Antwort oder bekommen einen festen Vorbehalt.</li></ul>
+<h2 id="vorher-und-nachher-gemessen">Vorher und nachher gemessen</h2>
+<figure class="media bl-bild"><img src="../bilder/2026-12-24-rex-neues-gehirn-messung.png" alt="Erinnern, Faktentreue und Zeit bis zum ersten Satz vor und nach dem Umbau" width="1186" height="441" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Prüfstand mit echten Modellen, je drei Läufe, vorher und nachher</figcaption></figure>
+<p>Im Prüfstand laufen feste Gespräche gegen die echten Modelle, jeweils dreimal. Beim Erinnern und
+bei der Faktentreue in diesem Szenario steht Rex jetzt bei 100 Prozent, und der erste Satz kommt
+schneller. Nicht besser geworden ist die Haltung: Fragt man ihn nach seiner Meinung, bezieht er
+weiterhin nur in der Hälfte der Fälle im ersten Satz Stellung.</p>
+<p>100 Prozent im Prüfstand heißen nicht, dass er sich nie irrt. Das erste freie Gespräch danach
+brachte gleich eine Reihe Fehler ans Licht, die kein Test kannte.</p>
+<p>Gemessen wurde das am 23. Dezember, noch mit dem alten Sprachmodell.</p>
+<h2 id="ein-modell-statt-zwei">Ein Modell statt zwei</h2>
+<p>Bisher dachte Rex mit qwen3 und sah mit qwen2.5vl. Jetzt macht Gemma 4 mit 12 Milliarden
+Parametern beides. Das braucht 7,4 statt 11,1 GB Grafikspeicher. Auch der Auftrag an das Modell ist
+viel kürzer: Er beschreibt nur noch, wer da redet. Auf dieselben Fragen antwortet Rex im Mittel mit
+22 statt 34 Wörtern, und das klingt deutlich mehr nach Gespräch.</p>
+<p>Beispielsätze und Verbote stehen nicht mehr im Auftrag. Das Modell hatte sie irgendwann einfach
+nachgeplappert.</p>
+<h2 id="was-macht-dein-kleinhirn">„Was macht dein Kleinhirn?“</h2>
+<p>Rex kennt jetzt seinen eigenen Aufbau. Hinterlegt sind 39 Hirnregionen mit der Aufgabe, die ihr
+Gegenstück im Code hat: Der Thalamus ist die Weiche für Befehle, der Hippocampus das Gedächtnis,
+und das Kleinhirn hält im Körper 20-mal pro Sekunde das Gleichgewicht. Einen Riechkolben hat er
+nicht, und das sagt er auch.</p>
+<p>Die Fachwörter brachten eine neue Falle mit: Die deutsche Stimme las lateinische Namen falsch vor.
+Lautschrift nach Gefühl machte es oft schlimmer. Geholfen hat ein stiller Hörtest: Mehrere
+Fassungen werden in den Speicher gesprochen, Whisper schreibt mit, und die am besten verstandene
+gewinnt.</p>
+<h2 id="fahr-herunter">„Fahr herunter“</h2>
+<p>Auf diesen Satz legt Rex sich hin, schaltet den Rechner im Hund aus und beendet dann das Programm
+am PC. Weil ein versehentliches Ausschalten ärgerlich wäre, zählt der Befehl nur, wenn zwei
+getrennte Durchgänge der Spracherkennung ihn verstanden haben.</p>
+<h2 id="was-noch-offen-ist">Was noch offen ist</h2>
+<p>Die Änderungen vom Heiligabend sind am PC und im Simulator geprüft, am echten Hund noch nicht. Eine
+Grenze bleibt auch danach: Das Mikrofon sitzt am Hund. Redet Rex laut, hört er vor allem sich
+selbst. Dagegen hilft nur eine echte Echo-Auslöschung.</p>
+            </div>
+            <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/rospug-rex" rel="noopener" title="Privates Repo – Anmeldung nötig">Repo ansehen →</a><span class="link-tag" title="Privates Repo – Anmeldung nötig">Privat</span></div>
+        </div>
+    </article>
+
+    <div class="card pj-kapitel bl-gehoert">
+        <div class="card-h"><span>Gehört zu</span><a class="link-tag" href="../#projekte">Alle Projekte</a></div>
+        <div class="pj-list">
+            <div class="pj-row bl-pj bl-pj-link" id="projekt-rex" data-st="lokal">
+                <b class="pj-st lokal">lokal</b>
+                <span class="link-mid">
+                    <span class="pj-kopf">
+                        <a class="bl-pj-name link-title" href="https://git.clarkie.de/dasho/rospug-rex" rel="noopener" title="Privates Repo – Anmeldung nötig">Rex</a><span class="pj-tech">Python</span><span class="pj-tech">Ollama</span><span class="pj-tech">ROS</span>
+                        <span class="pj-when">2026-12</span>
+                        <span class="pj-ziel"><span class="link-tag">Privat</span></span>
+                    </span>
+                    <span class="link-meta">KI für einen vierbeinigen Roboterhund: hört zu, sieht, merkt sich Dinge und antwortet mit eigener Stimme, die Modelle laufen auf dem eigenen PC. <a class="bl-pj-beitrag" href="../2026-07-29-rex-roboterhund/">→ Beitrag vom 29.07.2026</a></span>
+                </span>
+            </div>
+        </div>
+    </div>
+    <nav class="bl-blaettern" aria-label="Weitere Beiträge"><a class="bl-blatt bl-aelter" href="../2026-12-24-meshtastic-kopplung/"><span>← älter</span>Meshtastic: Wenn die richtige PIN falsch ist</a><span class="bl-blatt bl-leer"></span></nav>
+
+    <div class="foot">
+        <a href="https://split.clarkie.de/" rel="noopener">split.clarkie.de</a> ·
+        <a href="https://clarkie.de/">Startseite</a> · &copy; <span data-year></span> Clarkie ·
+        <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
+    </div>
+</div>
+<script src="../../assets/site.js?v=20261221a"></script>
+</body>
+</html>

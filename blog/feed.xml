@@ -5,8 +5,36 @@
   <link href="https://blog.clarkie.de/" rel="alternate" type="text/html"/>
   <link href="https://blog.clarkie.de/feed.xml" rel="self" type="application/atom+xml"/>
   <id>https://blog.clarkie.de/</id>
-  <updated>2026-12-20T12:00:00+01:00</updated>
+  <updated>2026-12-24T12:00:00+01:00</updated>
   <author><name>David (dasho)</name><uri>https://clarkie.de/</uri></author>
+  <entry>
+    <title>Rex bekommt ein besseres Gedächtnis und weiß, wie sein Gehirn heißt</title>
+    <link href="https://blog.clarkie.de/2026-12-24-rex-neues-gehirn/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-12-24-rex-neues-gehirn/</id>
+    <published>2026-12-24T12:00:00+01:00</published>
+    <updated>2026-12-24T12:00:00+01:00</updated>
+    <category term="Eigenbau"/>
+    <category term="Python"/>
+    <category term="Ollama"/>
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-12-24-rex-neues-gehirn-mindmap.png&quot; alt=&quot;Welche Hirnregion bei Rex welche Aufgabe übernimmt, Stand 24. Dezember&quot; width=&quot;1200&quot; height=&quot;810&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Welche Hirnregion bei Rex welche Aufgabe übernimmt, Stand 24. Dezember&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Mein Roboterhund &lt;a href=&quot;https://blog.clarkie.de/2026-07-29-rex-roboterhund/&quot;&gt;Rex&lt;/a&gt; hatte ein Problem, das man von Sprachmodellen
+kennt: Er redete flüssig, aber nicht immer verlässlich. Kurz vor Weihnachten habe ich sein Gehirn
+umgebaut. Er merkt sich jetzt, was man ihm sagt, rechnet nicht mehr nach Gefühl und kann erklären,
+wie er selbst funktioniert.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-12-24-rex-neues-gehirn/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <title>Meshtastic: Wenn die richtige PIN falsch ist</title>
+    <link href="https://blog.clarkie.de/2026-12-24-meshtastic-kopplung/" rel="alternate" type="text/html"/>
+    <id>https://blog.clarkie.de/2026-12-24-meshtastic-kopplung/</id>
+    <published>2026-12-24T12:00:00+01:00</published>
+    <updated>2026-12-24T12:00:00+01:00</updated>
+    <category term="Funk"/>
+    <category term="Meshtastic"/>
+    <category term="Fehlersuche"/>
+    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-12-24-meshtastic-kopplung-ablauf.png&quot; alt=&quot;Warum die Kopplung nach einem USB-Befehl scheitert und was hilft&quot; width=&quot;1185&quot; height=&quot;310&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Warum die Kopplung nach einem USB-Befehl scheitert und was hilft&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Seit Heiligabend habe ich einen Meshtastic-Knoten: einen Elecrow ThinkNode M6 mit Solarzelle.
+Meshtastic verschickt kurze Textnachrichten per LoRa-Funk von Gerät zu Gerät, ohne Internet und
+ohne Mobilfunk. Eingerichtet war er schnell. Nur das Handy wollte sich nicht koppeln und hielt die
+richtige PIN für falsch.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-12-24-meshtastic-kopplung/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <title>DT 990 an der Sound Blaster AE-7: neutral entzerrt und nachgemessen</title>
     <link href="https://blog.clarkie.de/2026-12-20-dt990-equalizer-apo/" rel="alternate" type="text/html"/>
@@ -237,31 +265,5 @@ Griff und mit Unterbefehlen für Skripte.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;htt
 Sprachmodell über Ollama schreibt und ändert Code, Cline führt die Schritte aus. Seit heute gibt
 es ihn auch als Kommandozeile in Go. Die meiste Arbeit steckt nicht im Modell, sondern darin, ihm
 nicht blind zu glauben.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-02-agent-chat/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <title>Eine eigene Schrift: Clarkie Mono</title>
-    <link href="https://blog.clarkie.de/2026-10-28-clarkie-mono/" rel="alternate" type="text/html"/>
-    <id>https://blog.clarkie.de/2026-10-28-clarkie-mono/</id>
-    <published>2026-10-28T12:00:00+01:00</published>
-    <updated>2026-10-28T12:00:00+01:00</updated>
-    <category term="Schrift"/>
-    <category term="Python"/>
-    <category term="clarkie.de"/>
-    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-10-28-clarkie-mono-schriftmuster.png&quot; alt=&quot;Schriftmuster von Clarkie Mono: alle Strichenden im selben Winkel angeschnitten, Null mit Strich, i und l mit Füßen.&quot; width=&quot;1085&quot; height=&quot;674&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Schriftmuster von Clarkie Mono: alle Strichenden im selben Winkel angeschnitten, Null mit Strich, i und l mit Füßen.&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Seit heute ist clarkie.de in einer eigenen Schrift gesetzt: Clarkie Mono. Die erste Fassung war
-eine Pixelschrift aus 5 × 7 Punkten, sah aber aus wie jede andere Terminalschrift. Die zweite
-folgt einer einzigen Idee, der &lt;strong&gt;Schnittkante&lt;/strong&gt;: Alle Striche sind gleich stark, und jedes freie
-Strichende ist entlang derselben Diagonale „/“ abgeschnitten.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-10-28-clarkie-mono/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
-  </entry>
-  <entry>
-    <title>Eine eigene Git-Plattform</title>
-    <link href="https://blog.clarkie.de/2026-10-23-git-plattform/" rel="alternate" type="text/html"/>
-    <id>https://blog.clarkie.de/2026-10-23-git-plattform/</id>
-    <published>2026-10-23T12:00:00+01:00</published>
-    <updated>2026-10-23T12:00:00+01:00</updated>
-    <category term="Homelab"/>
-    <category term="Forgejo"/>
-    <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-10-23-git-plattform-repos.png&quot; alt=&quot;Die öffentliche Repo-Übersicht, so wie sie jeder ohne Anmeldung sieht&quot; width=&quot;1200&quot; height=&quot;596&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Die öffentliche Repo-Übersicht, so wie sie jeder ohne Anmeldung sieht&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Meine Projekte liegen jetzt auf einer eigenen Git-Plattform: Forgejo, dieselbe Software, die auch
-hinter Codeberg steckt. Die öffentlichen Repos samt Downloads kann man ohne Anmeldung ansehen.
-Sie läuft auf dem Raspberry-Pi-Cluster, den ich vor knapp zwei Wochen aufgebaut habe.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-10-23-git-plattform/&quot;&gt;Weiterlesen auf blog.clarkie.de&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
 </feed>

@@ -7,6 +7,7 @@ bildtext: Der Hiwonder ROSPug als CAD-Render aus dem Repo. Zwölf Servos tragen 
 link: https://git.clarkie.de/dasho/rospug-rex
 linktext: Repo ansehen
 privat: ja
+projekt: rex
 ---
 Rex ist die KI für einen vierbeinigen Roboterhund. Er hört zu, denkt nach, sieht sich um und
 antwortet mit eigener Stimme, alles lokal und ohne Cloud-Dienst. Am 29. Juli lief er zum ersten

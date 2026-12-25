@@ -2,6 +2,16 @@
   "_hinweis": "Projekte für blog.clarkie.de – Reihenfolge hier = Reihenfolge auf der Seite (neueste oben). status: live | code | proto | lokal (wie auf /projekte/). Pflicht: id, name, status, text. Frei: tech (Liste), stand, link, linktext, privat (true = Repo braucht Anmeldung), entwurf (true = noch nicht zeigen). Nur öffentliche Ziele verlinken. Danach: python blog/bauen.py",
   "projekte": [
     {
+      "id": "rex",
+      "name": "Rex",
+      "status": "lokal",
+      "text": "KI für einen vierbeinigen Roboterhund: hört zu, sieht, merkt sich Dinge und antwortet mit eigener Stimme, die Modelle laufen auf dem eigenen PC.",
+      "tech": ["Python", "Ollama", "ROS"],
+      "stand": "2026-12",
+      "link": "https://git.clarkie.de/dasho/rospug-rex",
+      "privat": true
+    },
+    {
       "id": "soundblaster-dt990",
       "name": "DT 990 an der AE-7",
       "status": "lokal",
