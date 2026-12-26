@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-07-28-clarkie-de-ein-design.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-07-28-clarkie-de-ein-design.md</span><span class="link-tag">≈ 3 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-07-28-clarkie-de-ein-design.md</span><span class="link-tag">≈ 4 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">clarkie.de bekommt ein einheitliches Design</h1>
-                <div class="bl-meta"><time datetime="2026-07-28">Di, 28.07.2026</time><span class="pj-tech">clarkie.de</span><span class="pj-tech">HTML</span><span class="pj-tech">CSS</span></div>
+                <div class="bl-meta"><time datetime="2026-07-28">Di, 28.07.2026</time> · geändert 26.12.2026<span class="pj-tech">clarkie.de</span><span class="pj-tech">HTML</span><span class="pj-tech">CSS</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-07-28-clarkie-de-ein-design-vorher-nachher.png" alt="Die Thriller-Liste vorher und nachher. Links aus dem alten Stand im Repo wiederhergestellt, rechts die Seite im Dezember 2026, inzwischen mit eigener Schrift." width="1185" height="785" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Die Thriller-Liste vorher und nachher. Links aus dem alten Stand im Repo wiederhergestellt, rechts die Seite im Dezember 2026, inzwischen mit eigener Schrift.</figcaption></figure><p>Bis Ende Juli sah jede Unterseite von clarkie.de anders aus. Die Thriller-Liste war ein roter
@@ -66,6 +66,27 @@ Rest, und wer im System weniger Bewegung eingestellt hat, bekommt ein ruhiges Bi
 <ul><li><strong>Ein falscher Doppelpunkt.</strong> Der Ordner der CS:GO-Seite hieß im Repo nicht <code>CS:GO</code>. Git für Windows hatte den Doppelpunkt durch ein Ersatzzeichen aus dem privaten Unicode-Bereich (U+F03A) ersetzt. Die Adresse <code>/CS:GO/</code> lieferte deshalb nur einen 404. Der Ordner heißt jetzt <code>csgo</code>.</li><li><strong>YouTube erst auf Klick.</strong> Eingebettete Videos laden nicht mehr sofort, sondern erst nach einem Klick, und dann über youtube-nocookie.com.</li><li><strong>Kein fremdes Skript mehr.</strong> Eine Bibliothek zur Browser-Erkennung kam von einem fremden CDN und wurde gar nicht mehr gebraucht. Sie ist raus.</li><li><strong>System-Info lesbar.</strong> Die Werte standen vorher als lange Liste zwischen Strichlinien da, mit englischen Beschriftungen. Jetzt sind sie nach Themen in Karten mit deutschen Beschriftungen sortiert.</li></ul>
 <p>Unverändert bleibt das Grundsätzliche: Die Seite ist statisch, hat kein Tracking und steht
 bewusst nicht in Suchmaschinen.</p>
+<h2 id="das-raster-im-code">Das Raster im Code</h2>
+<p>So sieht der Umbau des Partikel-Hintergrunds aus, gekürzt aus <code>assets/bg.js</code>. Die Feldgröße ist genau
+die Entfernung, bis zu der zwei Punkte verbunden werden. Ein Partner kann deshalb nur im eigenen Feld
+oder in einem Nachbarfeld liegen:</p>
+<pre class="bl-code"><code>var cellSize = LINK_DIST;
+cols = Math.max(1, Math.ceil(w / cellSize));
+rows = Math.max(1, Math.ceil(h / cellSize));
+
+// jeden Punkt in sein Feld legen
+var cx = Math.min(cols - 1, Math.max(0, Math.floor(dot.x / cellSize)));
+var cy = Math.min(rows - 1, Math.max(0, Math.floor(dot.y / cellSize)));
+var k  = cy * cols + cx;
+(grid[k] || (grid[k] = [])).push(dot);</code></pre>
+<p>Danach läuft die Suche einmal über alle Felder und vergleicht nur noch mit den Nachbarn. Das <code>min</code>
+und <code>max</code> fängt Punkte ab, die gerade am Rand oder knapp außerhalb liegen.</p>
+<h2 id="seite-lokal-ansehen">Seite lokal ansehen</h2>
+<p>Weil alles statisch ist, reicht zum Ausprobieren der Webserver, den Python mitbringt. Aufgerufen wird
+er im Ordner des Repos:</p>
+<pre class="bl-code"><code>python -m http.server 8061</code></pre>
+<p>Danach steht die Seite unter <code>http://localhost:8061/</code>. Direkt als Datei geöffnet stimmen Pfade nicht,
+die mit <code>/</code> beginnen, etwa zur Schrift.</p>
 <h2 id="die-falle-am-selben-abend">Die Falle am selben Abend</h2>
 <p>Nach dem Hochladen sahen manche Seiten halb alt aus. GitHub Pages liefert CSS und JavaScript mit
 <code>max-age=14400</code> aus, Browser behalten die alte Datei also bis zu vier Stunden. Seitdem hängt an
@@ -73,6 +94,9 @@ jeder eigenen Datei eine Versionsmarke:</p>
 <pre class="bl-code"><code>&lt;link rel=&quot;stylesheet&quot; href=&quot;assets/style.css?v=20260728a&quot;&gt;</code></pre>
 <p>Ändert sich die Datei, zähle ich die Marke in allen Seiten hoch, und der Browser holt sie neu.
 Das HTML selbst bleibt nur zehn Minuten im Zwischenspeicher und kommt schnell genug durch.</p>
+<p>Ob eine neue Marke wirklich in jeder Seite steht, zeigt eine Suche über alle HTML-Dateien. Kommen
+zwei verschiedene Marken heraus, habe ich eine Seite vergessen:</p>
+<pre class="bl-code"><code>grep -rhoE &quot;style\.css\?v=[0-9a-z]+&quot; --include=*.html . | sort | uniq -c</code></pre>
             </div>
         </div>
     </article>

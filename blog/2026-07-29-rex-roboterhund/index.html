@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-07-29-rex-roboterhund.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-07-29-rex-roboterhund.md</span><span class="link-tag">≈ 3 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-07-29-rex-roboterhund.md</span><span class="link-tag">≈ 4 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Rex: ein Roboterhund, der zuhört</h1>
-                <div class="bl-meta"><time datetime="2026-07-29">Mi, 29.07.2026</time><span class="pj-tech">Eigenbau</span><span class="pj-tech">Python</span><span class="pj-tech">Ollama</span></div>
+                <div class="bl-meta"><time datetime="2026-07-29">Mi, 29.07.2026</time> · geändert 26.12.2026<span class="pj-tech">Eigenbau</span><span class="pj-tech">Python</span><span class="pj-tech">Ollama</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-07-29-rex-roboterhund-render.png" alt="Der Hiwonder ROSPug als CAD-Render aus dem Repo. Zwölf Servos tragen den Körper, gedacht wird auf dem PC." width="1200" height="750" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Der Hiwonder ROSPug als CAD-Render aus dem Repo. Zwölf Servos tragen den Körper, gedacht wird auf dem PC.</figcaption></figure><p>Rex ist die KI für einen vierbeinigen Roboterhund. Er hört zu, denkt nach, sieht sich um und
@@ -60,6 +60,18 @@ ausgeschaltetem Lüfter 87. Jetzt springt er erst ab 60 °C an.</p>
 meines Satzes. Mit Streaming spricht er ab dem ersten fertigen Satz, im August waren es so etwa
 1,45 Sekunden. Nach einem Umbau im September liegt die Zeit bei 0,6 bis 1,4 Sekunden. Der
 Kaltstart des Modells kostete vorher 11 Sekunden. Ein Warmlauf beim Start hat das behoben.</p>
+<h2 id="wie-gehirn-und-koerper-miteinander-reden">Wie Gehirn und Körper miteinander reden</h2>
+<p>Zwischen PC und Hund liegt eine kleine HTTP-Schnittstelle. <code>rex_body.py</code> läuft auf dem Jetson und
+bietet sie an, <code>rex_brain.py</code> auf dem PC benutzt sie:</p>
+<div class="bl-tabelle"><table><thead><tr><th>Aufruf</th><th>Zweck</th></tr></thead><tbody><tr><td><code>POST /command</code></td><td>Bewegung ausführen</td></tr><tr><td><code>GET /sensors</code></td><td>Neigung, Person, Geste</td></tr><tr><td><code>GET /frame</code></td><td>aktuelles Kamerabild</td></tr><tr><td><code>GET /status</code></td><td>Zustand des Körpers</td></tr><tr><td><code>POST /stop</code></td><td>sofort anhalten</td></tr></tbody></table></div>
+<p>Das macht die Fehlersuche einfach, denn jeder dieser Aufrufe lässt sich von Hand ausprobieren, zum
+Beispiel gegen den Simulator auf dem eigenen Rechner:</p>
+<pre class="bl-code"><code>curl -s http://127.0.0.1:5001/status
+curl -s http://127.0.0.1:5001/sensors</code></pre>
+<p>Die Sprachmodelle holt Ollama. Danach zeigt <code>ollama ps</code>, wie viel Speicher sie belegen und ob sie
+wirklich ganz auf der Grafikkarte liegen:</p>
+<pre class="bl-code"><code>ollama pull qwen2.5vl:7b
+ollama ps</code></pre>
 <h2 id="zwei-lektionen-ueber-sprachmodelle">Zwei Lektionen über Sprachmodelle</h2>
 <ul><li>Jede Anweisung im Prompt kann irgendwann als Antwort zurückkommen. Was dort im Befehlston steht, sagt das Modell manchmal wörtlich auf.</li><li>Whisper erfindet bei Stille Sätze, typischerweise Floskeln aus Fernsehuntertiteln. Rex schneidet deshalb vorher nach Pegel und Stille zu und filtert seine eigene Stimme heraus.</li></ul>
 <h2 id="simulator-statt-wohnzimmer">Simulator statt Wohnzimmer</h2>
@@ -70,6 +82,18 @@ ein Kamerabild für das Bildmodell. <code>sim_test.py</code> prüft mit 77 Fäll
 echte Körper verhält. Die Tabellen dafür liest er per AST direkt aus <code>rex_body.py</code>, damit beide
 nicht auseinanderlaufen. So lassen sich Gespräche und Bewegungen am PC testen, ohne dass der Hund
 danebensteht.</p>
+<p>Gestartet wird das Ganze über Batch-Dateien. Was mit <code>/</code> beginnt, ist für den Simulator, alles andere
+geht unverändert an das Gehirn:</p>
+<pre class="bl-code"><code>REX-START.bat                                  echter Hund
+REX-SIM.bat                                    Simulator, Cockpit und Gehirn
+REX-SIM.bat /nur-sim                           nur Simulator und Cockpit
+REX-SIM.bat /welt tisch                        Tischplatte mit Absturzkante
+REX-SIM.bat --speaker EDIFIER --no-wake-word   Optionen für das Gehirn</code></pre>
+<p>Das Gehirn merkt vom Tausch nichts. Es bekommt nur eine andere Adresse, <code>--robot-ip 127.0.0.1</code> statt
+der des Hundes. Der Konformitätstest läuft allein, ohne Gehirn, und dauert rund eine Minute. Mit
+<code>--schnell</code> lässt er den Drehtest aus:</p>
+<pre class="bl-code"><code>python sim_test.py
+python sim_test.py --schnell</code></pre>
 <h2 id="was-er-heute-kann">Was er heute kann</h2>
 <p>Rex kennt 71 Bewegungen und 23 Choreografien. Dazu kommen 26 selbst gebaute Geräusche in 16 Arten,
 etwa Seufzen, Lachen und Husten. Sie entstehen aus der Piper-Stimme, mit verschobener Tonhöhe und

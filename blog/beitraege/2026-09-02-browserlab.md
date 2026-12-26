@@ -1,6 +1,7 @@
 ---
 titel: BrowserLab: Netzwerklabore ohne Cisco-Geräte
 datum: 2026-09-02
+geaendert: 2026-12-26
 tags: CCNP, Netzwerk, JavaScript
 bild: bilder/2026-09-02-browserlab-ospf-dreieck.png
 bildtext: Das Übungslab OSPF-Dreieck nach „Lösung einspielen“. Alle drei Ziele sind erfüllt, die Konsole zeigt die Nachbarn und die gelernten Routen von R1.
@@ -49,6 +50,29 @@ dann die Musterlösung. Beim Öffnen ist deshalb kein Ziel erfüllt. Troubleshoo
 wie sie sind: Dort ist der eingebaute Fehler die Aufgabe, und die Ziele bleiben rot, bis er
 behoben ist.
 
+## Ein Lab ohne Oberfläche
+
+Zum Ausprobieren muss kein Browser offen sein. `tools/try.js` lädt ein Lab samt Startkonfiguration in
+Node und tippt Befehle auf einem Gerät. Ein `@` davor heißt Konfigurationsmodus, ein `!` wechselt das
+Gerät:
+
+```
+node tools/try.js <lab> R1 "show ip route" "@interface e0/0" "@ip ospf cost 50" "!R2" "show ip ospf neighbor"
+```
+
+Im Lab selbst geht alles wie am Gerät. Für das OSPF-Dreieck auf dem Titelbild sieht eine typische
+Runde so aus, hier für einen Router mit einem Beispielnetz:
+
+```
+R1# configure terminal
+R1(config)# router ospf 1
+R1(config-router)# router-id 1.1.1.1
+R1(config-router)# network 10.0.12.0 0.0.0.3 area 0
+R1(config-router)# end
+R1# show ip ospf neighbor
+R1# show ip route ospf
+```
+
 ## So genau wie möglich
 
 Das Ziel war: gleiche Befehle, gleiche Ausgaben, gleiche Fehlermeldungen wie am echten Gerät. Als
@@ -57,6 +81,17 @@ Mehrere Testsuiten halten das fest. Anfang September bestanden 212 von 212 IOS-P
 von 793 Szenarien an echten Labs.
 
 ![Terminal mit den Ergebnissen der vier Testsuiten und des Befehlsabgleichs](bilder/2026-09-02-browserlab-tests.png "Die Testläufe, für diesen Text im Dezember noch einmal ausgeführt")
+
+Diese Befehle laufen nach jeder Änderung. Ein Filter am Ende schränkt auf einen Teil ein:
+
+```
+node tools/run-tests.js ios      IOS-Konformität
+node tools/run-tests.js lab      Szenarien an echten Labs
+node tools/run-tests.js alle     alle Labs laden und anpingen
+node tools/plugin-tests.js       Plugins wie NTP oder VRRP
+```
+
+Zum Schreiben dieses Abschnitts habe ich den ersten noch einmal gestartet: 212 von 212 bestanden.
 
 Ein Teil der Fallen, in die ich dabei gelaufen bin:
 

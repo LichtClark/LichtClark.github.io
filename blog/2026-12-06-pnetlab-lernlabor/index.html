@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-12-06-pnetlab-lernlabor.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-12-06-pnetlab-lernlabor.md</span><span class="link-tag">≈ 3 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-12-06-pnetlab-lernlabor.md</span><span class="link-tag">≈ 4 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Ein Netzwerklabor zum Mitnehmen</h1>
-                <div class="bl-meta"><time datetime="2026-12-06">So, 06.12.2026</time><span class="pj-tech">CCNP</span><span class="pj-tech">PNETLab</span></div>
+                <div class="bl-meta"><time datetime="2026-12-06">So, 06.12.2026</time> · geändert 26.12.2026<span class="pj-tech">CCNP</span><span class="pj-tech">PNETLab</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-12-06-pnetlab-lernlabor-banner.png" alt="Das Banner des Installers im Repo" width="1200" height="320" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Das Banner des Installers im Repo</figcaption></figure><p>Seit Ende August übe ich für CCNP in einem virtuellen Netzwerklabor mit PNETLab. Jetzt lässt es
@@ -53,6 +53,21 @@ getrennt dazu. Aus demselben Grund bleibt das Repo privat.</p>
 Schritte überspringt er. Aus einer Basis-Installation wird mit einem Lauf im Voll-Modus die
 volle Variante. Für Linux gibt es eine Fassung mit QEMU/KVM und libvirt. Die habe ich bisher
 nur mit <code>bash -n</code> auf Syntax geprüft, nicht auf einem echten System.</p>
+<h2 id="installieren-und-images-nachladen">Installieren und Images nachladen</h2>
+<p>Für jede Variante gibt es eine eigene Startdatei:</p>
+<pre class="bl-code"><code>INSTALLIEREN-AUSWAHL.bat
+INSTALLIEREN.bat
+INSTALLIEREN-VOLL.bat</code></pre>
+<p>Weitere Abbilder bringt der Importer ins Labor. Er erkennt gepackte Ordner ebenso wie einzelne Platten:</p>
+<pre class="bl-code"><code>.\IMPORTIEREN.bat -Liste
+.\IMPORTIEREN.bat D:\Images\mikrotik-chr-7.20.tgz
+.\IMPORTIEREN.bat D:\Images\debian13.qcow2 -Name linux-debian13</code></pre>
+<p>Von Hand geht es in der VM genauso. Der Ordnername beginnt mit dem Namen der Vorlage, die Platte heißt nach
+ihrem Bus, und am Ende müssen die Rechte stimmen:</p>
+<pre class="bl-code"><code>mkdir -p /opt/unetlab/addons/qemu/linux-debian13
+qemu-img convert -O qcow2 debian13.vmdk /opt/unetlab/addons/qemu/linux-debian13/virtioa.qcow2
+/opt/unetlab/wrappers/unl_wrapper -a fixpermissions</code></pre>
+<p>Vergisst man die letzte Zeile, taucht das Gerät zwar in der Liste auf, startet aber oft nicht.</p>
 <h2 id="was-im-labor-steckt">Was im Labor steckt</h2>
 <ul><li>46 Labs für ENCOR und 79 für ENARSI, später kamen 40 Prüfungssimulationen dazu,</li><li>15 eigene Security-Labs: Port Security, DHCP Snooping mit DAI, ACLs, SSH und AAA, VLAN-Härtung, RADIUS und TACACS+, SNMPv3, CoPP, zonenbasierte Firewall, 802.1X, IPsec mit IKEv2, GRE über IPsec und weitere,</li><li>ein WLAN-Knoten auf Debian 13 mit simulierten Funkkarten (<code>mac80211_hwsim</code> und vwifi) und hostapd mit WPA2,</li><li>ein eigener Windows-11-Knoten mit Wireshark, Nmap, Net-SNMP und Tftpd64, der in 41 Sekunden startet,</li><li>dazu MikroTik CHR, ein ONTAP-Simulator, ESXi und vCenter, Kali, Parrot und Proxmox.</li></ul>
 <p>Die Security-Labs schreibe ich nicht von Hand. Sie stehen als JSON da, ein Python-Skript setzt
@@ -61,6 +76,30 @@ ins Labor. Dabei gilt eine Namensregel: Der Präfix des Ordners bestimmt die Vor
 den Plattenbus (<code>hda</code>, <code>virtioa</code> oder <code>sataa</code>).</p>
 <h2 id="fallen-die-mich-zeit-gekostet-haben">Fallen, die mich Zeit gekostet haben</h2>
 <ul><li><strong>qemu-Shim:</strong> Die Labs verlangen für vIOS das alte qemu 2.4.0. Die Vorlage setzt <code>-cpu max</code>, das qemu erst ab 2.9 kennt. Ergebnis: Knoten starten nicht. Ein kleiner Shim vor den alten qemu-Versionen macht aus <code>max</code> und <code>host</code> ein <code>qemu64</code>.</li><li><strong>Schritt 5 „eingefroren“:</strong> <code>ifup</code> auf der Netzwerkbrücke der VM blockierte und hielt den Installer für immer an. Jetzt setzt er die Adresse direkt mit <code>ip addr replace</code>.</li><li><strong>OpenSSH fehlt nach der Installation:</strong> Nach <code>Add-WindowsCapability</code> findet dieselbe PowerShell-Sitzung <code>ssh</code> nicht. Der Installer ruft es deshalb über den festen Pfad auf.</li><li><strong>Leere Installation, die als Erfolg durchging:</strong> Am 10.12. meldete ein Lauf „fertig“, obwohl Labs fehlten. Seitdem entpackt der Installer mit Pythons <code>zipfile</code> statt <code>unzip</code>, holt seinen Bericht notfalls über VMware zurück und zählt am Ende nach. Stimmt etwas nicht, versucht er es ein zweites Mal und bricht dann hart ab. Das kam mit Version 1.4.3.</li><li><strong>z statt y:</strong> Ohne <code>-k</code> startet qemu mit US-Tastatur. Mit <code>-k de</code> passt es, aber Optionen am Knoten überschreiben die der Vorlage.</li><li><strong>Merksatz zur CPU:</strong> Ohne KVM will ein moderner Linux-Kernel <code>qemu64</code>, NX-OS dagegen <code>max</code>.</li></ul>
+<h2 id="der-shim-im-detail">Der Shim im Detail</h2>
+<p>Die Lösung für die erste Falle im Ganzen: Die echte Programmdatei wird umbenannt, an
+ihre Stelle tritt ein kleines Skript. Es sieht sich nur das Wort nach <code>-cpu</code> an und reicht alles andere
+unverändert weiter:</p>
+<pre class="bl-code"><code>#!/bin/sh
+DIR=$(dirname &quot;$0&quot;)
+args=&quot;&quot;
+next_is_cpu=0
+for a in &quot;$@&quot;; do
+  if [ &quot;$next_is_cpu&quot; = &quot;1&quot; ]; then
+    case &quot;$a&quot; in max|max,*|host|host,*) a=&quot;qemu64&quot; ;; esac
+    next_is_cpu=0
+  elif [ &quot;$a&quot; = &quot;-cpu&quot; ]; then
+    next_is_cpu=1
+  fi
+  args=&quot;$args &#x27;$(printf &#x27;%s&#x27; &quot;$a&quot; | sed &quot;s/&#x27;/&#x27;\\\\&#x27;&#x27;/g&quot;)&#x27;&quot;
+done
+eval exec &quot;$DIR/qemu-system-x86_64.real&quot; $args</code></pre>
+<p>Das Einpacken in Anführungszeichen am Ende ist nötig, weil manche Argumente Leerzeichen enthalten, etwa
+der Name des Knotens. Eingebaut wird das Skript je Version mit drei Befehlen:</p>
+<pre class="bl-code"><code>cd /opt/qemu-2.4.0/bin
+mv qemu-system-x86_64 qemu-system-x86_64.real
+cp /tmp/shim qemu-system-x86_64 &amp;&amp; chmod +x qemu-system-x86_64</code></pre>
+<h2 id="nachgezaehlt">Nachgezählt</h2>
 <p>Am 12.12. habe ich auf einer VM nachgezählt, die der Installer eingerichtet hatte: 245 Labs,
 keinem fehlt ein Image.</p>
             </div>

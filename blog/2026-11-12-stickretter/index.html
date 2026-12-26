@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-11-12-stickretter.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-12-stickretter.md</span><span class="link-tag">≈ 2 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-12-stickretter.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">StickRetter: Daten von kaputten USB-Sticks</h1>
-                <div class="bl-meta"><time datetime="2026-11-12">Do, 12.11.2026</time><span class="pj-tech">Werkzeug</span><span class="pj-tech">Go</span></div>
+                <div class="bl-meta"><time datetime="2026-11-12">Do, 12.11.2026</time> · geändert 26.12.2026<span class="pj-tech">Werkzeug</span><span class="pj-tech">Go</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-11-12-stickretter-karte.png" alt="Die Karte in der Oberfläche: ein Kästchen pro MB, gelb sind Stellen mit Lesefehlern, die trotzdem gerettet wurden" width="920" height="270" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Die Karte in der Oberfläche: ein Kästchen pro MB, gelb sind Stellen mit Lesefehlern, die trotzdem gerettet wurden</figcaption></figure><p>Ein USB-Stick meldete beim Kopieren CRC-Fehler, also Daten, die nicht mehr so zurückkommen, wie
@@ -52,6 +52,24 @@ kleiner Teil. Der Rest lässt sich lesen, wenn man es geduldig und in kleinen St
 <ol><li>Der ganze Stick in Stücken von 1 MB. Ein Lesefehler wird nur notiert, dann geht es weiter. So ist das Gesunde schnell gesichert, bevor der Stick vielleicht ganz aufgibt.</li><li>Nur die notierten Stellen, jetzt in Stücken von 64 KB.</li><li>Was dann noch fehlt, Sektor für Sektor mit 512 Byte, mit mehreren Versuchen je Sektor. Wie viele, stellt <code>--versuche</code> ein, Standard sind zwei.</li></ol>
 <p>Der Fortschritt wird mitgeschrieben, das Retten lässt sich also fortsetzen. Meldet sich der Stick
 mitten im Lesen ab, wartet das Programm, bis er wieder da ist.</p>
+<h2 id="auf-der-kommandozeile">Auf der Kommandozeile</h2>
+<p>Ohne Argumente öffnet sich die Oberfläche im Browser. Jeder Schritt geht auch einzeln, die Schalter stehen
+dabei vor dem Befehl:</p>
+<pre class="bl-code"><code>stickretter liste                                    welche USB-Datenträger gibt es?
+stickretter --ziel D:\Rettung --versuche 4 retten &lt;stick&gt;
+stickretter --ziel D:\Rettung auspacken &lt;stick&gt;
+stickretter reparieren &lt;stick&gt;
+stickretter volltest &lt;stick&gt;</code></pre>
+<p>Das Ziel muss auf einem anderen Datenträger liegen und so viel Platz haben, wie der Stick groß ist, denn
+das Abbild enthält auch die leeren Bereiche.</p>
+<p>Unter Linux gibt es für das Retten ein Werkzeug, das nach demselben Prinzip arbeitet und viel erprobter
+ist, GNU ddrescue. Erst das Gesunde, dann die Reste mit mehreren Versuchen:</p>
+<pre class="bl-code"><code>lsblk -o NAME,SIZE,MODEL,TRAN
+sudo ddrescue -n  /dev/sdX stick.img stick.map
+sudo ddrescue -d -r3 /dev/sdX stick.img stick.map</code></pre>
+<p><code>/dev/sdX</code> ist ein Platzhalter. Quelle und Ziel zu verwechseln überschreibt den Datenträger, deshalb steht
+<code>lsblk</code> davor. Die Datei <code>stick.map</code> ist das Gedächtnis: Mit ihr setzt der zweite Lauf dort an, wo der
+erste aufgehört hat.</p>
 <h2 id="schutz-vor-fehlgriffen">Schutz vor Fehlgriffen</h2>
 <p>Ein Programm, das Datenträger roh beschreibt, darf sich nicht vertun. StickRetter zeigt deshalb nur
 USB-Datenträger an. Alles über 300 GB ist gesperrt, außer man setzt ausdrücklich <code>--auch-gross</code>.
@@ -69,6 +87,14 @@ in Ordnung, aber ob er hält, zeigt erst der Volltest.</p>
 geschrieben, nur mit der Standardbibliothek. Es sind 2 451 Zeilen, Version 2.0.0 gibt es für
 Windows und Linux, jeweils für amd64 und arm64. Unter Linux braucht es <code>lsblk</code> und je nach Schritt
 <code>7z</code>, <code>fsck</code> und <code>mkfs</code>. Der Linux-Teil ist an echter Hardware noch nicht getestet.</p>
+<p>Gebaut wird für beide Systeme auf demselben Rechner. In der Git Bash:</p>
+<pre class="bl-code"><code>go build -o stickretter.exe .
+GOOS=linux GOARCH=amd64 go build -o stickretter-linux-amd64 .
+GOOS=linux GOARCH=arm64 go build -o stickretter-linux-arm64 .</code></pre>
+<p>Zum Testen braucht es keinen kaputten Stick. Das Programm kann eine Abbilddatei lesen und an gewählten
+Stellen Fehler vortäuschen:</p>
+<pre class="bl-code"><code>stickretter --quelle test.img --defekt 1048576,5242880 retten</code></pre>
+<p>So lässt sich prüfen, ob alle drei Durchgänge greifen, ohne dass etwas verloren gehen kann.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/stickretter" rel="noopener" title="Privates Repo – Anmeldung nötig">Repo ansehen →</a><span class="link-tag" title="Privates Repo – Anmeldung nötig">Privat</span></div>
         </div>

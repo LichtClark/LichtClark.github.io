@@ -1,6 +1,7 @@
 ---
 titel: Alle Projekte auf einer Seite
 datum: 2026-11-22
+geaendert: 2026-12-26
 tags: clarkie.de
 bild: bilder/2026-11-22-projekte-seite-uebersicht.png
 bildtext: Der Kopf von clarkie.de/projekte: drei Zahlen, sieben Kapitel als Verzeichnisliste, darunter Filter und das erste Kapitel.
@@ -55,6 +56,34 @@ Beispiel `2 / 6`. Bleibt gar nichts übrig, meldet die Seite „grep: keine Tref
 
 Ohne JavaScript bleibt der Filter verborgen, und die Liste ist vollständig. Er ist eine Hilfe,
 keine Voraussetzung.
+
+## Der Filter im Code
+
+Damit „cafe“ auch „Café“ findet, werden Text und Suchwort vorher auf dieselbe Form gebracht. `NFD` zerlegt
+ein é in e und Akzent, danach fliegen die Akzente raus:
+
+```
+function glatt(s) {
+    return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+var woerter = glatt(feld.value).split(/\s+/).filter(Boolean);
+
+zeilen.forEach(function (z) {
+    var text = glatt(z.textContent);
+    z.hidden = !woerter.every(function (w) { return text.indexOf(w) !== -1; });
+});
+```
+
+`every` ist der Grund, warum alle Wörter vorkommen müssen. Mit `some` würde ein einziges reichen, und die
+Liste würde beim Weitertippen länger statt kürzer. Auf der Seite steht der Code etwas ausführlicher, weil
+dort noch Status-Knöpfe und Zähler dranhängen.
+
+Das echte `grep` für eine Suche mit zwei Wörtern wäre übrigens eine Kette, jede Stufe siebt weiter aus:
+
+```
+ls ~/projekte | grep -i go | grep -i netz
+```
 
 ## Was verlinkt ist
 

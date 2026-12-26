@@ -1,6 +1,7 @@
 ---
 titel: PNETLab-Konsole: ein Klick, ein Terminal
 datum: 2026-10-01
+geaendert: 2026-12-26
 tags: Netzwerk, JavaScript, PowerShell
 bild: bilder/2026-10-01-pnetlab-konsole-routergruppe.png
 bildtext: Drei Router aus einem nachgebauten Testlabor, automatisch untereinander angeordnet
@@ -25,6 +26,35 @@ es, und die Deinstallation stellt es wieder her.
 
 Das Setup ist eine kleine eigene C#-Exe. Mein erster Versuch mit IExpress scheiterte stumm mit
 Exit-Code 1, ohne Meldung.
+
+## Installieren
+
+Unter Windows genügt ein Doppelklick auf das Setup. Unter Linux sind es drei Schritte. `--pruefen`
+ändert nichts und zeigt nur, was passieren würde:
+
+```
+tar xzf pnetlab-konsole-linux-1.4.2.tar.gz
+cd pnetlab-konsole-linux-1.4.2
+./install.sh --pruefen
+./install.sh
+```
+
+Ohne Rückfragen geht es mit der Adresse des PNETLab-Servers, hier eine Beispieladresse:
+
+```
+./install.sh --pnet-host 10.0.0.5 --ja
+```
+
+Wer nachsehen will, welches Programm gerade für `telnet://` zuständig ist, fragt unter Linux `xdg-mime`
+und unter Windows die Registry:
+
+```
+xdg-mime query default x-scheme-handler/telnet
+reg query HKCU\Software\Classes\telnet\shell\open\command
+```
+
+Eine Falle bei der `.desktop`-Datei: Steht der Pfad hinter `Exec=` in Anführungszeichen, obwohl er
+keine Leerzeichen enthält, verwerfen ihn `xdg-mime` und `xdg-open` ohne Meldung.
 
 ## Was das Plugin repariert
 
@@ -77,5 +107,22 @@ Wort für einen Rechnernamen und versucht es aufzulösen. Ohne DNS-Server dauert
 Das Plugin erkennt die Meldung „Translating …“ und bricht sofort ab. Ganz weg ist die Pause nur
 mit `no ip domain-lookup` oder `transport preferred none` am Gerät. Das bleibt bewusst Sache der
 Lab-Konfiguration.
+
+Am Gerät sieht das so aus. Die erste Variante schaltet die Namensauflösung ganz ab, die zweite nur das
+Verbinden bei unbekannten Wörtern:
+
+```
+R1(config)# no ip domain-lookup
+
+R1(config)# line console 0
+R1(config-line)# transport preferred none
+R1(config-line)# logging synchronous
+```
+
+`logging synchronous` hat mit der Pause nichts zu tun, gehört für mich aber dazu. Damit zerreißt eine
+Meldung nicht mehr die Zeile, die man gerade tippt.
+
+Selbst bauen geht unter Windows mit `powershell -ExecutionPolicy Bypass -File build.ps1`. Es braucht nur
+das eingebaute .NET Framework und legt beide Pakete in den Ordner `dist`.
 
 Das Setup für Windows ist 63 KB groß, das Paket für Linux 16 KB. Beides steht unter MIT-Lizenz.

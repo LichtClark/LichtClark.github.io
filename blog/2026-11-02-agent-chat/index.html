@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-11-02-agent-chat.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-02-agent-chat.md</span><span class="link-tag">≈ 3 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-02-agent-chat.md</span><span class="link-tag">≈ 4 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Agent Chat: ein Coding-Agent, der zu Hause bleibt</h1>
-                <div class="bl-meta"><time datetime="2026-11-02">Mo, 02.11.2026</time><span class="pj-tech">Werkzeug</span><span class="pj-tech">Go</span><span class="pj-tech">Ollama</span></div>
+                <div class="bl-meta"><time datetime="2026-11-02">Mo, 02.11.2026</time> · geändert 26.12.2026<span class="pj-tech">Werkzeug</span><span class="pj-tech">Go</span><span class="pj-tech">Ollama</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-11-02-agent-chat-oberflaeche.png" alt="Die Oberfläche: links der Chat, rechts laufende Prozesse und Agenten-Jobs, unten Modell und Modus" width="800" height="525" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Die Oberfläche: links der Chat, rechts laufende Prozesse und Agenten-Jobs, unten Modell und Modus</figcaption></figure><p>Agent Chat ist ein Coding-Agent, der komplett auf dem eigenen Rechner läuft: Ein lokales
@@ -40,6 +40,20 @@ Sprachmodell über Ollama schreibt und ändert Code, Cline führt die Schritte a
 es ihn auch als Kommandozeile in Go. Die meiste Arbeit steckt nicht im Modell, sondern darin, ihm
 nicht blind zu glauben.</p>
 
+<h2 id="starten">Starten</h2>
+<p>Das Modell kommt einmal von Ollama. Danach zeigt <code>ollama ps</code>, wie es zwischen CPU und GPU aufgeteilt ist:</p>
+<pre class="bl-code"><code>ollama pull qwen3.6:35b-a3b-coding
+ollama ps</code></pre>
+<p>Die Kommandozeile öffnet ohne Argumente ein Gespräch. Mit einer Aufgabe in Anführungszeichen arbeitet
+sie diese ab und beendet sich:</p>
+<pre class="bl-code"><code>agentchat                                      Gespräch
+agentchat -cwd D:\Projekt &quot;Behebe den Fehler in parser.py&quot;
+agentchat -auto &quot;Baue eine CLI, die CSV in JSON umwandelt&quot;
+agentchat -auto -ohne-recherche &quot;…&quot;            ohne Suche im Netz
+agentchat -status                              läuft Ollama, ist das Modell da?</code></pre>
+<p><code>-cwd</code> legt den Ordner fest, in dem der Agent arbeitet. Am besten steht der unter Git und ist frisch
+committet. Dann zeigt <code>git diff</code> hinterher jede Änderung, und <code>git restore .</code> nimmt sie zurück. Neu
+angelegte Dateien listet <code>git status</code>, die löscht <code>restore</code> nicht.</p>
 <h2 id="lokal-statt-cloud">Lokal statt Cloud</h2>
 <p>Das Modell ist <code>qwen3.6:35b-a3b-coding</code>, ein Mixture-of-Experts-Modell mit etwa 22 GB. Auf meiner
 Grafikkarte mit 16 GB passt es nicht ganz, Ollama teilt es deshalb etwa 42 zu 58 zwischen CPU und
@@ -75,8 +89,31 @@ versuchen.</p>
 <p>Für Subnetze, Routing-Metriken, Zahlensysteme und Hashes nimmt Agent Chat einen festen Rechner
 statt das Modell raten zu lassen. <code>agentchat calc</code> liefert immer dasselbe Ergebnis, und es stimmt.
 Das Bild zeigt drei echte Aufrufe.</p>
+<p>Zwei weitere Aufrufe mit ihrer Ausgabe. Der erste teilt ein Netz nach Bedarf auf, der zweite sagt, welche
+Route ein Router nimmt:</p>
+<pre class="bl-code"><code>agentchat calc vlsm 172.16.0.0/22 100 50 20 2
+
+  Bedarf   Netz               Hostbereich                      Broadcast
+  100      172.16.0.0/25      172.16.0.1 – 172.16.0.126        172.16.0.127
+  50       172.16.0.128/26    172.16.0.129 – 172.16.0.190      172.16.0.191
+  20       172.16.0.192/27    172.16.0.193 – 172.16.0.222      172.16.0.223
+  2        172.16.0.224/30    172.16.0.225 – 172.16.0.226      172.16.0.227</code></pre>
+<pre class="bl-code"><code>agentchat calc route 10.1.2.3 0.0.0.0/0 10.1.0.0/16 10.1.2.0/24
+
+  ✓ 0.0.0.0/0 passt
+  ✓ 10.1.0.0/16 passt
+  ✓ 10.1.2.0/24 passt
+  → gewählt: 10.1.2.0/24 (längstes Präfix /24)</code></pre>
+<p>Daneben gibt es <code>ip</code>, <code>ospf-cost</code>, <code>eigrp</code>, <code>eui64</code>, <code>base</code>, <code>hash</code>, <code>epoch</code> und einige mehr. `agentchat
+calc` ohne weitere Angabe listet alle auf.</p>
 <h2 id="fallen-beim-bauen">Fallen beim Bauen</h2>
 <ul><li><strong>Zwei Server auf einem Port.</strong> <code>allow_reuse_address</code> erlaubt unter Windows zwei Prozessen denselben Port. Anfragen landeten dann beim alten. Unter Windows ist es jetzt aus, dazu gibt es einen Ersatzport.</li><li><strong>Fremde Webseiten.</strong> Die POST-Endpunkte prüften anfangs keine Herkunft. Jede Webseite hätte dem lokalen Agenten Aufgaben schicken können. Jetzt gibt es für fremde Herkunft ein 403.</li><li><strong>Unsichtbares Denken.</strong> Cline schreibt den Denktext ins Feld <code>reasoning</code>, nicht in <code>text</code>. Bis ich das fand, zeigte die App ihn nicht an.</li><li><strong>Token-Limit.</strong> Endete ein Schritt am Ausgabelimit, galt er als abgebrochen. Jetzt setzt der Agent an der Stelle fort, statt von vorn zu beginnen.</li><li><strong>PowerShell 5.1</strong> kennt kein <code>&amp;&amp;</code>. Der Agent ersetzt es durch <code>;</code>.</li><li><strong>Kaltstart.</strong> Ohne vorgeladenes Modell dauerte schon das Laden länger als das Zeitlimit von 120 Sekunden. Die App meldete „Modell nicht erreichbar“. Das Limit liegt jetzt bei 300 Sekunden.</li><li><strong>Hängendes Fenster.</strong> Das eingebettete WebView2 von pywebview blieb beim Laden in einer Verklemmung hängen. Seit Version 1.15.2 vom 19. November öffnet die App stattdessen Edge oder Chrome im App-Modus.</li></ul>
+<h2 id="selbst-bauen">Selbst bauen</h2>
+<p>Die Kommandozeile braucht nur Go ab 1.22, fremde Pakete gibt es keine:</p>
+<pre class="bl-code"><code>winget install GoLang.Go
+powershell -ExecutionPolicy Bypass -File cli\build.ps1</code></pre>
+<p>Die App mit der Oberfläche startet über <code>Agent-Chat.bat</code> und ist unter <code>http://127.0.0.1:8777</code> erreichbar,
+nur vom eigenen Rechner aus.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/agentwerkbank" rel="noopener" title="Privates Repo – Anmeldung nötig">Repo ansehen →</a><span class="link-tag" title="Privates Repo – Anmeldung nötig">Privat</span></div>
         </div>

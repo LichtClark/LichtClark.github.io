@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-12-20-dt990-equalizer-apo.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-12-20-dt990-equalizer-apo.md</span><span class="link-tag">≈ 3 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-12-20-dt990-equalizer-apo.md</span><span class="link-tag">≈ 4 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">DT 990 an der Sound Blaster AE-7: neutral entzerrt und nachgemessen</h1>
-                <div class="bl-meta"><time datetime="2026-12-20">So, 20.12.2026</time><span class="pj-tech">Audio</span><span class="pj-tech">Equalizer APO</span><span class="pj-tech">Messen</span></div>
+                <div class="bl-meta"><time datetime="2026-12-20">So, 20.12.2026</time> · geändert 26.12.2026<span class="pj-tech">Audio</span><span class="pj-tech">Equalizer APO</span><span class="pj-tech">Messen</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-12-20-dt990-frequenzgang.png" alt="Gemessene Korrektur (blau, mit Vorverstärkung) und das Crossfeed von links nach rechts (orange)" width="1500" height="690" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Gemessene Korrektur (blau, mit Vorverstärkung) und das Crossfeed von links nach rechts (orange)</figcaption></figure><p>Der Beyerdynamic DT 990 mit 600 Ω klingt ab Werk scharf: Zischlaute und Becken stechen heraus,
@@ -51,6 +51,31 @@ akustisch ist es derselbe Hörer. Die Kurve</p>
 niemand hört und der nur Reserve kostet. Ich habe mich für die <strong>neutrale</strong> Abstimmung
 entschieden; eine Variante mit Extra-Bass (+3,5 dB bei 60 Hz) liegt fertig in der Datei, ist
 aber ausgeschaltet.</p>
+<h2 id="alle-filter-zum-abschreiben">Alle Filter zum Abschreiben</h2>
+<p>So steht die Korrektur in <code>dt990.txt</code>. Die Hauptdatei <code>config.txt</code> bindet sie nur ein:</p>
+<pre class="bl-code"><code>Include: dt990.txt
+Include: crossfeed.txt</code></pre>
+<pre class="bl-code"><code>Preamp: -6.5 dB
+Filter 1: ON LSC Fc 105 Hz Gain 10.2 dB Q 0.70
+Filter 2: ON PK Fc 536 Hz Gain 3.1 dB Q 0.49
+Filter 3: ON PK Fc 64 Hz Gain -7.5 dB Q 0.37
+Filter 4: ON PK Fc 7739 Hz Gain -4.6 dB Q 1.05
+Filter 5: ON PK Fc 633 Hz Gain 0.7 dB Q 2.48
+Filter 6: ON HSC Fc 10000 Hz Gain -11.8 dB Q 0.70
+Filter 7: ON PK Fc 8968 Hz Gain 4.4 dB Q 0.59
+Filter 8: ON PK Fc 5846 Hz Gain -5.4 dB Q 5.18
+Filter 9: ON PK Fc 3201 Hz Gain -0.2 dB Q 1.07
+Filter 10: ON PK Fc 1131 Hz Gain -1.1 dB Q 3.36
+Filter 11: OFF PK Fc 60 Hz Gain 3.5 dB Q 0.80
+Filter 12: ON HPQ Fc 14 Hz Q 0.71</code></pre>
+<p><code>PK</code> ist eine Glocke, <code>LSC</code> und <code>HSC</code> sind Kuhschwanzfilter für unten und oben, <code>HPQ</code> ist der Hochpass. Ein
+großes <code>Q</code> macht einen Filter schmal. Filter 8 mit 5,18 ist die Kerbe gegen das Zischeln, Filter 2 mit
+0,49 hebt dagegen einen breiten Bereich an.</p>
+<p>Dass Filter 1 um 10,2 dB anhebt, sieht schlimmer aus, als es ist. Filter 3 zieht im selben Bereich 7,5 dB
+wieder ab. Erst die Summe ist die Kurve, deshalb darf man keinen davon einzeln weglassen. Die beiden
+letzten sind von mir: 11 ist der Extra-Bass und ausgeschaltet, 12 der Hochpass.</p>
+<p>Die Dateien liegen unter <code>C:\Program Files\EqualizerAPO\config</code>. Equalizer APO übernimmt eine Änderung, sobald
+sie gespeichert ist, ganz ohne Neustart.</p>
 <h2 id="nie-ins-plus">Nie ins Plus</h2>
 <p>Die größte Anhebung der Kurve liegt bei +5,8 dB um 19 Hz. Die Vorverstärkung steht deshalb auf
 −6,5 dB, die lauteste Stelle landet bei −0,7 dB. Wie es nicht geht, zeigte mein altes
@@ -73,6 +98,10 @@ Lautsprechern. Weil nur L und R angefasst werden, bleiben die Surround-Kanäle v
 unberührt.</p>
 <h2 id="nachgemessen">Nachgemessen</h2>
 <ul><li><code>messen.py</code> schickt einen Impuls offline durch die aktive Konfiguration (mit <code>Benchmark.exe</code> aus Equalizer APO) und zeichnet daraus das Diagramm oben, ganz ohne Ton.</li><li><code>loopback_test.py</code> spielt vier Sekunden leises Rauschen links und hört über den WASAPI-Loopback der Karte mit, ob die Korrektur wirklich wirkt. Nach einem Neustart meldete er „Equalizer APO AKTIV“, und die Werte stimmten mit der Offline-Messung überein.</li></ul>
+<p>Aufgerufen werden beide im Ordner des Repos:</p>
+<pre class="bl-code"><code>python werkzeuge\messen.py --bild kurve.png
+python werkzeuge\loopback_test.py --selbsttest
+python werkzeuge\loopback_test.py</code></pre>
 <p>Eine Falle dabei: <code>Benchmark.exe</code> schreibt nur 16 bit. Mit einem schwachen Messimpuls rundet es
 die leisen Bass-Ausläufer weg und zeigt im Tiefbass bis zu 0,5 dB zu wenig Anhebung. Erst mit
 einem kräftigen Impuls passte die Messung zum Filtermodell – und die Vorverstärkung ging von

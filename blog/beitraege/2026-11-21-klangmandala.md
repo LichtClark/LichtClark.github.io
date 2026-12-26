@@ -1,6 +1,7 @@
 ---
 titel: Klangmandala: Bilder zum PC-Ton
 datum: 2026-11-21
+geaendert: 2026-12-26
 tags: Musik, Electron, WebGL
 bild: bilder/2026-11-21-klangmandala-pult.jpg
 bildtext: Die erste Fassung im Prüflauf: Programm „Kosmos“ zum Systemton, unten das Pult
@@ -31,6 +32,19 @@ auf stdout. Electron reicht sie an die Seite weiter, die ihre eigene FFT rechnet
 prüft der Helfer alle zwei Sekunden selbst, weil NAudio die Benachrichtigung von Windows intern
 festhält.
 
+Das Abgreifen selbst ist mit NAudio nicht viel Code. Hier auf den Kern gekürzt:
+
+```
+var geraet   = new MMDeviceEnumerator().GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+var aufnahme = new WasapiLoopbackCapture(geraet);
+aufnahme.DataAvailable += (_, e) => Verarbeite(e.Buffer, e.BytesRecorded);
+aufnahme.StartRecording();
+```
+
+`DataFlow.Render` ist der Punkt, an dem man leicht falsch abbiegt. Gemeint ist das Ausgabegerät, nicht ein
+Mikrofon. Loopback heißt, dass Windows dessen Ton noch einmal zum Mitlesen herausgibt. Ist es am PC still,
+kommen gar keine Daten. Das ist kein Fehler, das Programm muss damit nur rechnen.
+
 ## Der Musik folgen
 
 ![Vom Systemton zum Bild](bilder/2026-11-21-klangmandala-ablauf.png "Ton-Helfer, Analyse und Shader, dazu die Werte aus dem Prüflauf")
@@ -45,6 +59,17 @@ Der Pegel regelt sich je Band selbst, die Bewegung läuft mit dem Tempo mit.
 Geprüft wird ohne sichtbares Fenster. Ein Prüflauf startet die App stumm mit eigenem Profil, spielt
 einen eingebauten Demo-Beat mit Break, Aufbau und Drop und speichert Bilder und ein Protokoll. Auf
 der RTX 4080 läuft das bei voller Auflösung mit 241 Bildern pro Sekunde.
+
+Gestartet wird der Prüflauf mit einem Schalter und einem Ordner für die Ergebnisse:
+
+```
+Klangmandala.exe --pruef=D:\Temp\pruef                  ganzer Ablauf, Bilder aller Programme
+Klangmandala.exe --pruef=D:\Temp\pruef --kurz           nur der Systemton
+Klangmandala.exe --pruef=D:\Temp\pruef --demo=46        kürzerer Demo-Beat
+```
+
+Zu jedem Programm steht im Protokoll auch, welcher Anteil der Bildpunkte dunkel geblieben ist. So fallen
+Motive auf, die den Bildschirm nicht füllen, ohne dass ich 50 Bilder einzeln ansehen muss.
 
 ## 50 Programme aus 18 Motiven
 
@@ -76,3 +101,19 @@ Newton-Verfahren.
 Einen Tag später tauschte ich Wasser, Eiskristall und Pfauenrad gegen weitere Fraktale, weil es
 langsam wirkte und fraktaler sein sollte. Am 239-Hz-Monitor rechnet die App seitdem nur jedes zweite Bild und
 läuft so gleichmäßig mit 120 Bildern pro Sekunde.
+
+## Bauen
+
+Zuerst der Helfer für den Ton, dann die App:
+
+```
+cd tonabgriff
+dotnet publish -c Release -o ..\ton
+cd ..
+npm install
+node bauen.mjs
+```
+
+Das Packen steht in einer eigenen Datei und nicht als npm-Skript. Die Ausschlussliste besteht aus
+regulären Ausdrücken mit `^` am Anfang, und genau dieses Zeichen verschluckt die Windows-Konsole. Beim
+ersten Versuch flog dadurch ausgerechnet der Ton-Helfer aus dem Paket.

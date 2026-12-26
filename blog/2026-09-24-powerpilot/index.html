@@ -32,7 +32,7 @@
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">PowerPilot: der Energieplan schaltet sich selbst</h1>
-                <div class="bl-meta"><time datetime="2026-09-24">Do, 24.09.2026</time><span class="pj-tech">Windows</span><span class="pj-tech">C#</span><span class="pj-tech">.NET</span></div>
+                <div class="bl-meta"><time datetime="2026-09-24">Do, 24.09.2026</time> · geändert 26.12.2026<span class="pj-tech">Windows</span><span class="pj-tech">C#</span><span class="pj-tech">.NET</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-09-24-powerpilot-status.png" alt="Das Statusfenster: aktuelle Stufe, Messwerte, die letzten zehn Minuten und die größten Verbraucher" width="916" height="839" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Das Statusfenster: aktuelle Stufe, Messwerte, die letzten zehn Minuten und die größten Verbraucher</figcaption></figure><p>Mein i7-13700K lief im Energieplan „Ultimative Leistung“ auch bei 2 bis 5 Prozent Last dauerhaft
@@ -65,6 +65,17 @@ Bildschirm wach hält, stand bei mir dauerhaft auf <code>0x3</code>. Diese Prüf
 abschalten. Und in WinForms ist <code>Control.Visible</code> nach <code>ShowDialog()</code> immer <code>false</code>. Wer danach
 darauf prüft, prüft ins Leere. Beinahe hätte das im Willkommensdialog das Angleichen der Zeiten
 stillgelegt.</p>
+<h2 id="den-eigenen-pc-pruefen">Den eigenen PC prüfen</h2>
+<p>Ob einen die ersten Fallen auch treffen, sieht man mit <code>powercfg</code>, das in Windows steckt:</p>
+<pre class="bl-code"><code>powercfg /list                                                     alle Pläne
+powercfg /getactivescheme                                          der aktive
+powercfg /query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE               Standby in Sekunden, als Hexzahl
+powercfg /query SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX       Obergrenze der CPU in Prozent
+powercfg /requests                                                 wer hält den PC wach? (als Admin)</code></pre>
+<p><code>0x00000384</code> bei Standby sind 900 Sekunden, also die Viertelstunde, die mich erwischt hat. Eine
+Obergrenze von <code>0x00000014</code> sind die 20 Prozent aus der zweiten Falle. Ändern lässt sich der Standby am
+Netzteil im aktiven Plan mit einer Zeile, <code>0</code> heißt nie:</p>
+<pre class="bl-code"><code>powercfg /change standby-timeout-ac 0</code></pre>
 <h2 id="gebaut-ohne-visual-studio">Gebaut ohne Visual Studio</h2>
 <p>PowerPilot ist C# auf dem .NET Framework 4.8, das in Windows ohnehin steckt. Kompiliert wird mit
 <code>build.ps1</code> und dem Roslyn-Compiler aus dem .NET SDK. So geht modernes C# ohne zusätzliche
@@ -72,10 +83,20 @@ Laufzeit. Die EXE ist etwa 230 KB groß, der Quelltext hat 5 265 Zeilen.</p>
 <p>Die Oberfläche hat eigene Steuerelemente im clarkie-Stil. NumericUpDown, TabControl und CheckBox
 lassen sich in WinForms nicht dunkel färben, also habe ich sie nachgebaut. Seit dem 11. Oktober
 zählt auch der Arbeitsspeicher mit.</p>
+<p>Gebaut wird mit einem Befehl:</p>
+<pre class="bl-code"><code>powershell -ExecutionPolicy Bypass -File build.ps1</code></pre>
+<p>Mit dem alten <code>csc.exe</code> aus dem .NET Framework geht es nicht, der versteht nur C# 5. Das Skript nimmt
+deshalb die <code>csc.dll</code> aus dem SDK, übersetzt aber gegen die Bibliotheken des Frameworks.</p>
 <p>Zum Prüfen gibt es vier Schalter:</p>
 <div class="bl-tabelle"><table><thead><tr><th>Schalter</th><th>Zweck</th></tr></thead><tbody><tr><td><code>--selbsttest</code></td><td>46 Prüfungen: Logik, Regeln, Systemzugriff</td></tr><tr><td><code>--messen 60</code></td><td>60 Sekunden messen und entscheiden, ohne umzuschalten</td></tr><tr><td><code>--trocken</code></td><td>läuft als Tray-App und protokolliert nur, was sie schalten würde</td></tr><tr><td><code>--bilder</code></td><td>rendert alle Fenster unsichtbar als PNG, zur Layoutkontrolle</td></tr></tbody></table></div>
 <p>Eine Messung dauert etwa 3 Millisekunden und läuft alle 2 Sekunden. Version 1.0.0 liegt als Release
 im Repo. Inzwischen steckt PowerPilot auch als Baustein im Nachrüster.</p>
+<p>Nach jeder Änderung ist die Reihenfolge fest: erst der Selbsttest, dann ein Trockenlauf, erst dann darf
+das Programm wirklich umschalten.</p>
+<pre class="bl-code"><code>PowerPilot.exe --selbsttest
+PowerPilot.exe --messen 60
+PowerPilot.exe --trocken
+PowerPilot.exe --beenden</code></pre>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/powerpilot" rel="noopener" title="Privates Repo – Anmeldung nötig">Repo ansehen →</a><span class="link-tag" title="Privates Repo – Anmeldung nötig">Privat</span></div>
         </div>

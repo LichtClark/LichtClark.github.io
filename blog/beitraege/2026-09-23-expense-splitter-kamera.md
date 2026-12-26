@@ -1,6 +1,7 @@
 ---
 titel: Expense Splitter liest Belege mit der Kamera
 datum: 2026-09-23
+geaendert: 2026-12-26
 tags: Browser, PWA, OCR
 bild: bilder/2026-09-23-expense-splitter-kamera-ablauf.png
 bildtext: Vom Foto zum Betrag an einem selbst erzeugten Testbon. Ecken und Ergebnis stammen aus echten Läufen von docscan.js und parseReceipt(), der OCR-Text mit typischen Lesefehlern ist nachgestellt.
@@ -39,6 +40,26 @@ Spalte) trennten die rechte Preisspalte vom Rest und verloren die Beträge. Modu
 als einen Textblock und behält die Zeilen zusammen. Ist das Ergebnis unsicher, folgt ein zweiter
 Durchgang mit Modus 11 für verstreuten Text.
 
+Im Code ist das ein einziger Wert, der vor jedem Lesen gesetzt wird. Die Dateien kommen alle vom
+eigenen Server, deshalb ist auch der Umweg über einen Blob-Worker abgeschaltet:
+
+```
+const worker = await Tesseract.createWorker('deu', 1, { workerBlobURL: false, /* eigene Pfade */ });
+await worker.setParameters({ tessedit_pageseg_mode: '6' });
+const { data } = await worker.recognize(bild);
+```
+
+Wer den Unterschied selbst sehen will, kann ihn am PC mit dem Kommandozeilenprogramm von Tesseract
+nachstellen. Bei Modus 4 fehlen auf vielen Bons die Preise, bei Modus 6 stehen sie in der Zeile:
+
+```
+tesseract bon.png stdout -l deu --psm 4
+tesseract bon.png stdout -l deu --psm 6
+```
+
+Zwei Scans dürfen nie gleichzeitig laufen. Einstellung und Lesen gehören zusammen, sonst liest der
+erste Scan mit dem Modus des zweiten. Die App stellt sie deshalb in eine Warteschlange.
+
 ## Aus Text werden Zahlen
 
 Die eigentliche Arbeit macht `parseReceipt()`. Es ordnet jede Zeile ein: Summe, Zahlung,
@@ -54,6 +75,20 @@ Zwischensumme oder Rauschen. Dabei
 Bei Franken, Kronen, Złoty, Pfund oder Dollar stellt sich die Währung um. Liegt die App daneben,
 tippt man einen der anderen Beträge vom Beleg an. Was man selbst eingetippt hat, überschreibt sie
 nie.
+
+Ein paar echte Fälle, an denen man sieht, warum das nicht mit einem einzigen Suchmuster geht:
+
+| Auf dem Bon gelesen | Bedeutung |
+|---|---|
+| `2O,OO` | 20,00, das O ist eine Null |
+| `32.3S` | 32,35, das S ist eine Fünf |
+| `l2,5O` | 12,50 |
+| `5UMME` | Summe |
+| `0,2l` | bleibt eine Menge, kein Preis |
+| `6x0,33` | bleibt eine Menge, kein Preis |
+
+Die letzten beiden Zeilen sind die gemeinen. Repariert man zu eifrig, wird aus einem Glas Cola ein
+Betrag. Die Korrektur arbeitet deshalb Wort für Wort und nicht über den ganzen Text.
 
 ## Die Lektion vom Auswendiglernen
 

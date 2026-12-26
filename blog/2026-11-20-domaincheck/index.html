@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-11-20-domaincheck.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-20-domaincheck.md</span><span class="link-tag">≈ 2 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-20-domaincheck.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">DomainCheck: freie Domains finden</h1>
-                <div class="bl-meta"><time datetime="2026-11-20">Fr, 20.11.2026</time><span class="pj-tech">Werkzeug</span><span class="pj-tech">Python</span><span class="pj-tech">RDAP</span></div>
+                <div class="bl-meta"><time datetime="2026-11-20">Fr, 20.11.2026</time> · geändert 26.12.2026<span class="pj-tech">Werkzeug</span><span class="pj-tech">Python</span><span class="pj-tech">RDAP</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-11-20-domaincheck-ablauf.png" alt="Von der Wortliste zur Tabelle: erst DNS, dann RDAP, auf Wunsch Preise" width="1185" height="587" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Von der Wortliste zur Tabelle: erst DNS, dann RDAP, auf Wunsch Preise</figcaption></figure><p>Wer eine Domain sucht, tippt Namen einzeln in Suchmasken. DomainCheck nimmt eine Wortliste und
@@ -50,11 +50,28 @@ Domain scheinbar vergeben.</p>
 WHOIS und antwortet in JSON. Welcher Server für welche Endung zuständig ist, steht in einer Liste
 der IANA. DomainCheck lädt sie und hält sie sieben Tage vor. <code>.de</code> und <code>.io</code> fehlen dort, die habe
 ich von Hand ergänzt. Antwortet der Server mit 200, ist die Domain vergeben, bei 404 ist sie frei.</p>
+<p>Von Hand geht dieselbe Abfrage mit <code>curl</code>. Beide Zeilen geben nur den Statuscode aus, 200 für vergeben und
+404 für frei:</p>
+<pre class="bl-code"><code>curl -s -o /dev/null -w &quot;%{http_code}\n&quot; https://rdap.verisign.com/com/v1/domain/example.com
+curl -s -o /dev/null -w &quot;%{http_code}\n&quot; https://rdap.denic.de/domain/clarkie.de</code></pre>
+<p>Lässt man <code>-o /dev/null</code> weg, sieht man das ganze JSON mit Registrar, Nameservern und Ablaufdatum. Welcher
+Server zu welcher Endung gehört, steht in <code>https://data.iana.org/rdap/dns.json</code>.</p>
 <h2 id="die-radix-bremse">Die Radix-Bremse</h2>
 <p>Die Endungen <code>.online</code>, <code>.space</code>, <code>.site</code>, <code>.store</code>, <code>.tech</code> und <code>.website</code> gehören alle zur
 Registry Radix. Deren RDAP-Server lässt etwa 20 Anfragen am Stück zu, danach nur noch eine pro
 Sekunde. Wer schneller fragt, bekommt HTTP 429. DomainCheck hat dafür eine Bremse, die ihren Takt
 selbst einregelt. 60 Wörter mit vier Endungen dauern so etwa dreieinhalb Minuten.</p>
+<p>Der Kern der Bremse, gekürzt. Bei jedem 429 wächst der Abstand zwischen zwei Anfragen, bei jedem Erfolg
+schrumpft er um ein Prozent:</p>
+<pre class="bl-code"><code>def gebremst(self, pause):
+    if jetzt - self._letzte_bremse &gt; 1.0:        # mehrere 429 zugleich zählen einmal
+        self.abstand = min(max(self.abstand + 0.2, 0.8), 3.0)
+    self._naechster = max(self._naechster, jetzt + pause)
+
+def ok(self):
+    self.abstand *= 0.99</code></pre>
+<p>Jede Registry hat ihre eigene Bremse. Radix darf also langsam werden, ohne dass <code>.com</code> und <code>.de</code> darauf
+warten.</p>
 <h2 id="frei-heisst-nicht-guenstig">Frei heißt nicht günstig</h2>
 <p>RDAP meldete <code>pixel.online</code>, <code>pixel.space</code> und <code>pixel.site</code> als frei. Bei Hostinger sind sie aber
 Premium-Domains und kosten 750 bis 3 250 Dollar im ersten Jahr. RDAP verrät das nicht.</p>
@@ -63,6 +80,14 @@ Hostinger kam dafür nicht in Frage. Die Schnittstelle hinter der Suchseite ist 
 Skripte gesperrt, und das umgehe ich nicht. Porkbun dagegen hat eine offizielle API. Sie prüft bis
 zu 25 Domains pro Anfrage, höchstens 200 pro Minute, und liefert Preis, Verlängerung und ob die
 Domain Premium ist.</p>
+<h2 id="aufrufe">Aufrufe</h2>
+<pre class="bl-code"><code>python domaincheck.py                                    woerter.txt gegen die vier Standard-Endungen
+python domaincheck.py meine.txt --nur-frei               nur freie anzeigen
+python domaincheck.py -w pixelwerk,funkturm --tlds com,de,space
+python domaincheck.py meine.txt --tlds viele             alle 14 Endungen
+python domaincheck.py meine.txt --ohne-preise</code></pre>
+<p>Umlaute darf die Liste enthalten. Aus <code>müller</code> wird für die Abfrage <code>xn--mller-kva</code>, angezeigt wird
+weiter die lesbare Form.</p>
 <h2 id="was-herauskommt">Was herauskommt</h2>
 <p>Am Ende stehen zwei Dateien im Ordner <code>ergebnisse</code>: eine Textdatei nur mit den freien Namen und
 eine CSV mit allem. In der Tabelle steht je Domain einer dieser Werte:</p>

@@ -1,6 +1,7 @@
 ---
 titel: Fensterhüpfer: Parkour auf dem Desktop
 datum: 2026-10-07
+geaendert: 2026-12-26
 tags: Eigenbau, C#, Spiel
 link: https://git.clarkie.de/dasho/fensterhuepfer
 linktext: Repo ansehen
@@ -37,6 +38,27 @@ zusammen rund 55.000 Zeilen.
   Herausforderer mit Ansage, danach 35 bis 60 Sekunden Ruhe, und immer nur eine große Aktion zur
   selben Zeit. Eine Missions-Regie bietet in ruhigen Momenten genau ein Angebot an, etwa einen Parcours
   auf Bestzeit oder die Rätselkammer. Angenommen wird mit Enter.
+
+## Bauen ohne Visual Studio
+
+Der Compiler liegt auf jedem Windows im Ordner des .NET Frameworks. Das ganze Bauskript sind ein paar
+Zeilen:
+
+```
+taskkill /im Fensterhuepfer.exe /f >nul 2>&1
+set FW=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319
+"%FW%\csc.exe" /nologo /target:winexe /optimize+ /out:Fensterhuepfer.exe ^
+    /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
+    /r:"%FW%\WPF\UIAutomationClient.dll" /r:"%FW%\WPF\UIAutomationTypes.dll" ^
+    /r:"%FW%\WPF\WindowsBase.dll" src\*.cs
+```
+
+- `taskkill` steht am Anfang, weil Windows eine laufende EXE nicht überschreiben lässt.
+- `/target:winexe` verhindert, dass beim Start eine Konsole aufgeht.
+- Die drei WPF-Dateien braucht nur UI Automation. Die Oberfläche selbst kommt ohne WPF aus.
+
+Der Preis ist die alte Sprache: Dieser Compiler versteht nur C# 5. Kein `$"…"` für Texte, kein `?.` und
+keine `out`-Variablen direkt im Aufruf. Dafür muss niemand etwas installieren, um das Spiel zu bauen.
 
 ## Die zweite Ausbaustufe
 
@@ -79,3 +101,14 @@ Nach der zweiten Ausbaustufe war er komplett grün, unter anderem Parcours 311 v
 von 221 Prüfungen. Dazu kommt ein Autopilot-Test auf dem echten Bildschirm, der Tasten wie Win und Esc
 sendet. Er läuft deshalb nur, wenn niemand am PC arbeitet. Sein letzter Lauf vor der zweiten Stufe
 bestand 14 von 16 Schritten.
+
+Die Prüfungen startet man über Schalter an derselben EXE:
+
+```
+Fensterhuepfer.exe --selbsttest     sechs Minuten Spiel auf erfundenen Fenstern
+Fensterhuepfer.exe --uiscan         welche Knöpfe und Symbole werden als Plattform erkannt?
+Fensterhuepfer.exe --bildkarte      was findet die Bilderkennung?
+```
+
+Mit den beiden letzten lässt sich trennen, ob ein Programm eine Plattform wirklich meldet oder ob die
+Bilderkennung sich vertan hat.

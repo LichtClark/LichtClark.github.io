@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-12-24-meshtastic-kopplung.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-12-24-meshtastic-kopplung.md</span><span class="link-tag">≈ 2 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-12-24-meshtastic-kopplung.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Meshtastic: Wenn die richtige PIN falsch ist</h1>
-                <div class="bl-meta"><time datetime="2026-12-24">Do, 24.12.2026</time><span class="pj-tech">Funk</span><span class="pj-tech">Meshtastic</span><span class="pj-tech">Fehlersuche</span></div>
+                <div class="bl-meta"><time datetime="2026-12-24">Do, 24.12.2026</time> · geändert 26.12.2026<span class="pj-tech">Funk</span><span class="pj-tech">Meshtastic</span><span class="pj-tech">Fehlersuche</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-12-24-meshtastic-kopplung-ablauf.png" alt="Warum die Kopplung nach einem USB-Befehl scheitert und was hilft" width="1185" height="310" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Warum die Kopplung nach einem USB-Befehl scheitert und was hilft</figcaption></figure><p>Seit Heiligabend habe ich einen Meshtastic-Knoten: einen Elecrow ThinkNode M6 mit Solarzelle.
@@ -47,11 +47,31 @@ fremde Nachrichten weiterreichen. Dafür muss man sich nicht entscheiden: Die no
 im eigenen Gebrauch passt sie schlechter.</p>
 <p>Der Rest ist Standard: Region <code>EU_868</code>, Voreinstellung <code>LongFast</code>. Statt der vorgegebenen PIN
 123456 vergibt der Knoten bei jeder Kopplung eine zufällige.</p>
+<h2 id="einrichten-ueber-usb">Einrichten über USB</h2>
+<p>Das Kommandozeilenwerkzeug kommt in eine eigene Python-Umgebung, warum, steht unten bei den Fallen:</p>
+<pre class="bl-code"><code>python -m venv meshtastic-env
+meshtastic-env\Scripts\activate
+pip install meshtastic</code></pre>
+<p>Der erste Befehl fragt nur ab. Danach kommen Region, Name und die übrigen Werte:</p>
+<pre class="bl-code"><code>meshtastic --port COM4 --info
+meshtastic --port COM4 --set lora.region EU_868
+meshtastic --port COM4 --set-owner &quot;Mein Knoten&quot;
+meshtastic --port COM4 --set position.gps_mode ENABLED --set position.gps_update_interval 900</code></pre>
+<p>Ohne Region sendet der Knoten gar nicht. <code>EU_868</code> sorgt dafür, dass er sich an das europäische Band und
+dessen Sendezeit hält. Die Position gehört überlegt, denn wer sie im öffentlichen Kanal teilt, teilt sie
+mit allen. Wie genau sie ist, lässt sich je Kanal begrenzen, <code>13</code> steht für wenige Kilometer:</p>
+<pre class="bl-code"><code>meshtastic --port COM4 --ch-index 0 --ch-set module_settings.position_precision 13</code></pre>
+<p>Zum Schluss eine Sicherung aller Einstellungen. In der Datei stehen auch die Schlüssel des Knotens, sie
+gehört also nicht in ein öffentliches Repo:</p>
+<pre class="bl-code"><code>meshtastic --port COM4 --export-config &gt; knoten.yaml</code></pre>
 <h2 id="der-fehler">Der Fehler</h2>
 <p>Das Handy fand den Knoten, fragte nach der PIN, und der Dialog verschwand sofort wieder:
 „PIN oder Passkey falsch“. Im Protokoll des Handys stand etwas anderes:</p>
 <pre class="bl-code"><code>REMOTE_USER_TERMINATED_CONNECTION (0x13)</code></pre>
 <p>Nicht das Handy lehnte ab, sondern der Knoten legte auf, bevor eine PIN überhaupt zählen konnte.</p>
+<p>Unter Android liest man dieses Protokoll am PC mit <code>adb</code> mit, während man die Kopplung versucht:</p>
+<pre class="bl-code"><code>adb logcat | grep -iE &quot;smp|bond|pairing|TERMINATED&quot;</code></pre>
+<p>In PowerShell steht statt <code>grep</code> ein <code>Select-String &quot;smp|bond|pairing|TERMINATED&quot;</code>.</p>
 <h2 id="die-ursache">Die Ursache</h2>
 <p>Schuld war mein USB-Kabel, genauer: das, was ich darüber geschickt hatte. Nach allem, was ich im
 Quelltext der Firmware nachvollziehen konnte, läuft es auf dem nRF52-Chip so ab:</p>
@@ -68,6 +88,16 @@ Beobachtet habe ich das mit der stabilen Firmware 2.7.26, die an dem Tag aktuell
 Fassungen verhalten sich vielleicht schon anders.</p>
 <h2 id="noch-zwei-fallen">Noch zwei Fallen</h2>
 <ul><li><strong>Firmware aufspielen:</strong> Im Update-Modus meldet sich der Knoten als USB-Laufwerk, und die neue Firmware wird einfach daraufkopiert. Vorher auf den Namen des Laufwerks schauen, nicht auf den Buchstaben: Bei mir bekam er einen, den sonst eine Backup-Platte hat.</li><li><strong>Python-Pakete:</strong> Das Kommandozeilenwerkzeug <code>meshtastic</code> bringt eine neue Fassung von <code>packaging</code> mit. Bei mir passte danach ein anderes Projekt nicht mehr dazu. In einer eigenen virtuellen Umgebung passiert das nicht.</li></ul>
+<h2 id="firmware-schritt-fuer-schritt">Firmware Schritt für Schritt</h2>
+<pre class="bl-code"><code>meshtastic --port COM4 --export-config &gt; vorher.yaml
+meshtastic --port COM4 --enter-dfu</code></pre>
+<p>Nach dem zweiten Befehl erscheint ein Laufwerk mit dem Namen des Geräts, bei mir <code>ThinkNodeM6</code>. Diese Zeile
+zeigt in PowerShell, welchen Buchstaben es bekommen hat:</p>
+<pre class="bl-code"><code>Get-Volume | Where-Object FileSystemLabel -like &quot;ThinkNode*&quot;</code></pre>
+<p>Dorthin kommt die passende <code>.uf2</code>-Datei für genau dieses Modell. Der Knoten startet danach von selbst neu,
+das Laufwerk verschwindet, und Windows beschwert sich unter Umständen darüber. Das ist in Ordnung. Meine
+Einstellungen waren danach noch da. Ob die neue Fassung läuft, sagt wieder <code>--info</code>, und danach gehört ein
+<code>--reboot</code> dazu, sonst schlägt die Falle von oben gleich wieder zu.</p>
             </div>
         </div>
     </article>

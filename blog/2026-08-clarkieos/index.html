@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-08-clarkieos.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-08-clarkieos.md</span><span class="link-tag">≈ 3 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-08-clarkieos.md</span><span class="link-tag">≈ 4 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">ClarkieOS: ein Betriebssystem in Assembly</h1>
-                <div class="bl-meta"><time datetime="2026-08">August 2026</time><span class="pj-tech">Eigenbau</span><span class="pj-tech">NASM</span><span class="pj-tech">x86</span></div>
+                <div class="bl-meta"><time datetime="2026-08">August 2026</time> · geändert 26.12.2026<span class="pj-tech">Eigenbau</span><span class="pj-tech">NASM</span><span class="pj-tech">x86</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-08-clarkieos-desktop.png" alt="Der Desktop der grafischen Version in 1024 × 768, aufgenommen in QEMU" width="1024" height="768" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Der Desktop der grafischen Version in 1024 × 768, aufgenommen in QEMU</figcaption></figure><p>ClarkieOS ist ein komplett eigenes Betriebssystem für x86-PCs, geschrieben in reinem Assembly:
@@ -70,6 +70,33 @@ Sekunden. Ohne sie friert ein hängender Abruf die ganze Oberfläche ein, denn e
 <ul><li>Keine Zertifikatsprüfung. Der Client nimmt jedes Zertifikat an.</li><li>Zufall nur aus dem Zeitstempelzähler <code>rdtsc</code>, also nicht kryptografisch sicher.</li><li>Kein TLS 1.3. Server, die nur 1.3 sprechen, scheitern.</li><li>Kein CSS-Layout und kein JavaScript. Bei google.de klappt der Handshake, der Browser folgt der Weiterleitung, die Seite bleibt aber leer, weil sie nur aus Skript besteht.</li><li>UTF-8 jenseits von ASCII kann er nicht. Umlaute und Emojis werden im Bild zu Zeichensalat.</li></ul>
 <p>Später kam ein PNG-Decoder dazu, mit eigenem DEFLATE nach Mark Adlers puff.c. Der Selbsttest
 dekodiert ein Bild mit 4 × 2 Pixeln. Ob der Browser damit Bilder auf Seiten zeigt, ist noch offen.</p>
+<h2 id="bauen-und-starten">Bauen und starten</h2>
+<p>Gebraucht werden nur NASM und QEMU. Beide gibt es unter Windows per winget:</p>
+<pre class="bl-code"><code>winget install NASM.NASM
+winget install SoftwareFreedomConservancy.QEMU</code></pre>
+<p>NASM übersetzt die drei Teile in rohe Binärdateien, ohne Linker und ohne Dateikopf:</p>
+<pre class="bl-code"><code>nasm -f bin boot.asm   -o build\boot.bin
+nasm -f bin stage2.asm -o build\stage2.bin
+nasm -f bin kernel.asm -o build\kernel.bin</code></pre>
+<p><code>build.ps1</code> prüft danach die Größen. Stufe 1 muss genau 512 Byte haben, Stufe 2 genau 4096. Dann legt es
+alles hintereinander in ein leeres Diskettenabbild mit 1 474 560 Byte:</p>
+<div class="bl-tabelle"><table><thead><tr><th>Sektor</th><th>Inhalt</th></tr></thead><tbody><tr><td>0</td><td>Stufe 1, der Bootsektor</td></tr><tr><td>1 bis 8</td><td>Stufe 2</td></tr><tr><td>ab 9</td><td>Kernel</td></tr></tbody></table></div>
+<p>Gestartet wird so. <code>ne2k_pci</code> ist die Netzwerkkarte, für die ich den Treiber geschrieben habe:</p>
+<pre class="bl-code"><code>qemu-system-i386 -drive file=build\clarkieos.img,format=raw,if=floppy `
+    -boot a -m 64 -rtc base=localtime -nic user,model=ne2k_pci</code></pre>
+<h2 id="in-der-shell-von-version-2">In der Shell von Version 2</h2>
+<pre class="bl-code"><code>dhcp                Adresse holen
+net                 Netzwerkstatus
+dns clarkie.de      Namen auflösen
+ping 1.1.1.1        Echo per ICMP
+get example.com     Seite über Port 80 holen
+peek 7C00           Speicher als Hexdump
+monitor             Live-Ansicht der CPU</code></pre>
+<p>Für die automatischen Tests läuft QEMU ohne Bild, mit <code>-display none -monitor stdio</code> und
+<code>-serial file:…</code>. Über den Monitor kann das Testskript tippen und fotografieren:</p>
+<pre class="bl-code"><code>sendkey h
+sendkey ret
+screendump build/screen.png -f png</code></pre>
 <h2 id="in-zahlen">In Zahlen</h2>
 <p>Der Quelltext hat 15 566 Zeilen Assembly, der fertige Kernel 105 734 Byte. Gebaut wird mit NASM
 auf ein Diskettenabbild, getestet mit QEMU ohne Fenster: Ein Testskript tippt Befehle über den

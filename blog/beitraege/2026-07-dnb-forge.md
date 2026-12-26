@@ -1,6 +1,7 @@
 ---
 titel: DNB Forge: Drum and Bass zum Anklicken
 datum: 2026-07
+geaendert: 2026-12-26
 tags: Musik, Strudel
 bild: bilder/2026-07-dnb-forge-oberflaeche.png
 bildtext: DNB Forge mit acht Spuren links und dem erzeugten Strudel-Code rechts
@@ -56,6 +57,44 @@ klang das nur nach Durcheinander.
   Percussion meist weg. Akkorde sind standardmäßig aus.
 - **Erst testen, dann einbauen.** Strudel-Funktionen und Sample-Namen habe ich jedes Mal gegen die echte
   Engine geprüft. Ein falscher Name im erzeugten Code lässt sonst die ganze Auswertung scheitern, und das fällt erst beim Hören auf.
+
+## Starten und nachbauen
+
+Das Startskript besteht im Kern aus drei Zeilen: in den eigenen Ordner wechseln, Browser öffnen,
+Webserver starten.
+
+```
+cd /d "%~dp0"
+start "" http://localhost:8000
+python -m http.server 8000
+```
+
+Das Fenster muss offen bleiben, solange man spielt. Ohne den Server lädt der Browser die Seite zwar,
+aber keine Samples.
+
+Wer ohne den Baukasten anfangen möchte, kann auf strudel.cc direkt etwas eintippen. Dieses Beispiel
+ist absichtlich klein und nutzt nur Klänge, die Strudel mitbringt:
+
+```
+setcpm(174/4)
+stack(
+  s("bd ~ ~ ~ ~ bd ~ ~"),
+  s("~ ~ sd ~ ~ ~ sd ~"),
+  s("hh*8").gain(.4),
+  note("c1 ~ ~ eb1 ~ ~ g1 ~").s("sawtooth").lpf(300).gain(.7)
+)
+```
+
+Zeile für Zeile:
+
+- `setcpm(174/4)` stellt das Tempo ein. Strudel zählt Zyklen pro Minute, und ein Zyklus ist hier ein
+  Takt mit vier Schlägen. Aus 174 Schlägen pro Minute werden so 43,5 Zyklen.
+- `stack(…)` spielt alles darin gleichzeitig.
+- In den Anführungszeichen teilen sich die Einträge den Takt gleichmäßig. `~` ist eine Pause. Acht
+  Einträge sind Achtel, die Snare fällt damit auf die Schläge 2 und 4.
+- `hh*8` ist die Kurzform für acht Hi-Hats.
+- `.lpf(300)` ist der Tiefpass, der aus der Sägezahnwelle einen Bass macht. Genau diesen Wert bewegt
+  in DNB Forge der Filter-Knopf.
 
 ## Später dazugekommen
 

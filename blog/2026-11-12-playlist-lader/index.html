@@ -32,7 +32,7 @@
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Playlist-Lader: jedes Lied in drei Fassungen</h1>
-                <div class="bl-meta"><time datetime="2026-11-12">Do, 12.11.2026</time><span class="pj-tech">Musik</span><span class="pj-tech">Python</span></div>
+                <div class="bl-meta"><time datetime="2026-11-12">Do, 12.11.2026</time> · geändert 26.12.2026<span class="pj-tech">Musik</span><span class="pj-tech">Python</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-11-12-playlist-lader-ablauf.png" alt="Laden, Trennen und Schreiben laufen gleichzeitig, die Grafikkarte gibt das Tempo vor" width="1185" height="591" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Laden, Trennen und Schreiben laufen gleichzeitig, die Grafikkarte gibt das Tempo vor</figcaption></figure><p>Der Playlist-Lader legt zu jedem Lied einer Playlist drei Fassungen an: das Original, eine
@@ -49,6 +49,14 @@ Label“ fliegen aus dem Namen. In den Tags stehen Titel, Interpret, Album (der 
 Nummer, Jahr und Genre, sofern die Quelle sie liefert. Was schon geladen ist, merkt sich das Programm
 und überspringt es beim nächsten Lauf. Unterordner je Playlist gibt es nur auf Wunsch:</p>
 <figure class="media bl-bild"><img src="../bilder/2026-11-12-playlist-lader-hilfe.png" alt="Hilfe der Quelltext-Fassung" width="1184" height="839" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Die Optionen, ausgegeben von der Quelltext-Fassung</figcaption></figure>
+<p>Ohne Argumente fragt das Programm nach einem Link. Auf der Kommandozeile geht es direkt:</p>
+<pre class="bl-code"><code>Playlist-Lader.exe &lt;Link&gt;
+Playlist-Lader.exe &lt;Link&gt; --max 5                         erst einmal nur fünf Lieder
+Playlist-Lader.exe &lt;Link&gt; --ziel D:\Musik --ordner        Unterordner je Playlist
+Playlist-Lader.exe &lt;Link&gt; --ohne-vocals --ohne-instrumental
+Playlist-Lader.exe &lt;Link&gt; --bitrate 256 --parallel 4</code></pre>
+<p>Die vorletzte Zeile lädt nur die Originale und braucht die Grafikkarte gar nicht. <code>--parallel 4</code> hilft,
+wenn YouTube bei acht gleichzeitigen Abrufen zickt.</p>
 <h2 id="drei-stufen-gleichzeitig">Drei Stufen gleichzeitig</h2>
 <p>Die Trennung macht BS-RoFormer, dasselbe Modell wie im Karaoke Maker. Das Instrumental ist die
 Mischung minus Gesang. So geht nichts verloren, was nicht Gesang ist.</p>
@@ -67,6 +75,14 @@ Hintergrund, während noch Links eingelesen werden.</p>
 <p>Geschrieben wird mit 320 kbit und gründlicher LAME-Einstellung. Der Ton geht als Fließkomma an
 ffmpeg, umgerechnet wird mit dem soxr-Resampler. Kommt die Quelle schon als MP3 (SoundCloud), wird
 sie unverändert übernommen statt ein zweites Mal verlustbehaftet kodiert.</p>
+<p>Als ffmpeg-Aufruf sieht das so aus. <code>-compression_level 2</code> ist die gründliche Einstellung von LAME, der
+Standard wäre 5:</p>
+<pre class="bl-code"><code>ffmpeg -i quelle.webm -vn -af aresample=resampler=soxr:precision=28 -ar 44100 \
+    -c:a libmp3lame -compression_level 2 -b:a 320k ziel.mp3</code></pre>
+<p>Die 320 kbit machen den Ton nicht besser als die Quelle. Sie halten nur den Verlust beim zweiten
+Kodieren klein, denn YouTube liefert schon komprimiertes Opus oder AAC. Was in einer Datei wirklich
+steckt, zeigt ffprobe:</p>
+<pre class="bl-code"><code>ffprobe -hide_banner lied.mp3</code></pre>
 <p>Seit dem zweiten Tag stehen auch die BPM in den Tags. Die Erkennung ist selbst geschrieben: Anschläge
 im Spektrum finden, Autokorrelation, dann ein Kamm über alle Vielfachen des Schlagabstands bis vier
 Sekunden. Nur beim echten Tempo liegen alle Zähne auf Schlägen. Bei geradem Vier-Viertel-Takt stimmt
@@ -83,6 +99,12 @@ sich das neueste yt-dlp, damit Downloads weiter gehen, wenn YouTube etwas änder
 <p>Die EXE ist größer als die 2048 MB, die mein Forge je Anhang erlaubt. Das Release trägt sie deshalb
 in zwei Teilen und eine kleine Batch-Datei, die sie zusammensetzt und die Prüfsumme kontrolliert.
 Der Ordner mit den drei Fassungen ist heute die Grundlage für den DJ im Mischwerk.</p>
+<p>Zusammensetzen lässt sich so etwas mit Bordmitteln. Das <code>/b</code> steht für binär, ohne es bricht <code>copy</code> bei
+einem bestimmten Steuerzeichen ab:</p>
+<pre class="bl-code"><code>copy /b Playlist-Lader.exe.001+Playlist-Lader.exe.002 Playlist-Lader.exe
+certutil -hashfile Playlist-Lader.exe SHA256</code></pre>
+<p>Die Namen der Teile sind hier Beispiele. Gebaut wird mit <code>.\BAUEN.ps1</code>. Wer Python und die Pakete ohnehin
+hat, startet stattdessen <code>python playlist_lader.py &lt;Link&gt;</code>.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/playlist-lader" rel="noopener" title="Privates Repo – Anmeldung nötig">Repo ansehen →</a><span class="link-tag" title="Privates Repo – Anmeldung nötig">Privat</span></div>
         </div>

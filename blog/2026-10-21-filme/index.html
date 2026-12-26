@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-10-21-filme.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-21-filme.md</span><span class="link-tag">≈ 2 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-21-filme.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Filmempfehlungen unter filme.clarkie.de</h1>
-                <div class="bl-meta"><time datetime="2026-10-21">Mi, 21.10.2026</time><span class="pj-tech">clarkie.de</span><span class="pj-tech">HTML</span></div>
+                <div class="bl-meta"><time datetime="2026-10-21">Mi, 21.10.2026</time> · geändert 26.12.2026<span class="pj-tech">clarkie.de</span><span class="pj-tech">HTML</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-10-21-filme-thriller.png" alt="Die Thriller-Liste unter filme.clarkie.de, von harmlos nach hart sortiert. Ganz unten die Höchstwertung." width="740" height="900" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Die Thriller-Liste unter filme.clarkie.de, von harmlos nach hart sortiert. Ganz unten die Höchstwertung.</figcaption></figure><p>Meine Filmempfehlungen haben eine eigene Adresse: filme.clarkie.de. Die Filme sind nach Härte und
@@ -71,6 +71,30 @@ alle Seiten ohnehin laden. Jede Seite sagt nur, zu welchem Bereich sie gehört, 
 <code>&lt;body data-section=&quot;filme&quot;&gt;</code>, und die Leiste markiert diesen Eintrag. Kommt ein neuer Bereich
 dazu, ergänze ich eine Zeile in <code>site.js</code>, und er erscheint überall. Am 21. Oktober standen sechs
 Einträge in der Liste, im Dezember sind es zehn.</p>
+<h2 id="die-liste-im-code">Die Liste im Code</h2>
+<p>Ein Eintrag besteht aus einer Kennung, der Adresse, einem Zeichen, dem Namen und einem Untertitel. Die
+Filmseite sieht dort so aus:</p>
+<pre class="bl-code"><code>var NAV = [
+    [&#x27;start&#x27;, &#x27;https://clarkie.de/&#x27;,       &#x27;🏠&#x27;, &#x27;Start&#x27;, &#x27;Startseite&#x27;],
+    [&#x27;filme&#x27;, &#x27;https://filme.clarkie.de/&#x27;, &#x27;🎬&#x27;, &#x27;Filme&#x27;, &#x27;Empfehlungen&#x27;],
+    /* … */
+];</code></pre>
+<p>Beim Laden liest das Skript die Kennung der Seite und baut daraus die Links. Passt eine Kennung, bekommt
+die Zeile die Klasse <code>active</code>:</p>
+<pre class="bl-code"><code>var section = document.body.getAttribute(&#x27;data-section&#x27;);
+
+NAV.map(function (n) {
+    return &#x27;&lt;a class=&quot;link-row&#x27; + (n[0] === section ? &#x27; active&#x27; : &#x27;&#x27;) + &#x27;&quot; href=&quot;&#x27; + n[1] + &#x27;&quot;&gt;&#x27; +
+           n[3] + &#x27;&lt;/a&gt;&#x27;;
+}).join(&#x27;&#x27;);</code></pre>
+<p>Vergisst man das Attribut, geht nichts kaputt. Es ist dann nur kein Eintrag markiert. Die Adressen stehen
+bewusst vollständig da und nicht als <code>/Filme/</code>, denn dieselbe Datei läuft auf mehreren Subdomains.</p>
+<p>Die alten Pfade leitet der Webserver um. In nginx ist das eine Zeile je Bereich:</p>
+<pre class="bl-code"><code>rewrite ^/Filme(/.*)?$  https://filme.clarkie.de$1  redirect;</code></pre>
+<p>Was hinter <code>/Filme</code> steht, landet in <code>$1</code> und wandert mit. Ein Lesezeichen auf die Thriller-Liste führt
+deshalb genau dorthin und nicht nur auf die Übersicht. Ob es klappt, zeigt <code>curl</code> in den Kopfzeilen, dort
+steht unter <code>location</code> das neue Ziel:</p>
+<pre class="bl-code"><code>curl -sI https://clarkie.de/Filme/</code></pre>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://filme.clarkie.de/" rel="noopener">Filme ansehen →</a></div>
         </div>

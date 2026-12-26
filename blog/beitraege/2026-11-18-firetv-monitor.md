@@ -1,6 +1,7 @@
 ---
 titel: Ein Fire TV als zweiter Monitor
 datum: 2026-11-18
+geaendert: 2026-12-26
 tags: Werkzeug, Sunshine, Moonlight
 bild: bilder/2026-11-18-firetv-monitor-aufbau.png
 bildtext: Aufbau und Bitrate: ein virtueller Monitor, kodiert auf der Grafikkarte, gebremst vom Netzwerkanschluss des Cube
@@ -49,6 +50,43 @@ Jetzt fordert Moonlight 80 Mbit/s an. Sunshine nutzt davon 70 988 kbit/s fürs B
 Fehlerkorrektur und Overhead. Mehr geht nicht, denn der Netzwerkanschluss des Cube kann nur
 100 Mbit/s.
 
+## Die Konfiguration
+
+Das ist der Teil der `sunshine.conf`, auf den es ankommt. Den Monitor trägt man mit seiner eigenen Kennung
+ein, die auf jedem PC anders ist:
+
+```
+encoder = nvenc
+nvenc_preset = 7
+nvenc_twopass = full_res
+nvenc_spatial_aq = enabled
+nvenc_vbv_increase = 0
+fec_percentage = 10
+max_bitrate = 0
+
+output_name = {Kennung-des-virtuellen-Monitors}
+dd_configuration_option = ensure_active
+dd_resolution_option = manual
+dd_manual_resolution = 1920x1080
+dd_refresh_rate_option = manual
+dd_manual_refresh_rate = 60
+dd_config_revert_on_disconnect = enabled
+```
+
+`max_bitrate = 0` heißt, dass Moonlight die Bitrate bestimmt. Die Zeilen mit `dd_` steuern den Bildschirm:
+beim Verbinden einschalten, festen Modus setzen, beim Trennen alles zurück.
+
+Eingerichtet wird mit drei Skripten, die beiden ersten in einer PowerShell mit Adminrechten:
+
+```
+.\setup\01-sunshine-installieren.ps1
+.\setup\02-vdd-installieren.ps1
+.\setup\03-sunshine-konfig.ps1 -VddIdErmitteln
+```
+
+Danach koppelt man Moonlight einmal mit einer PIN über `https://localhost:47990`, die Oberfläche von
+Sunshine. Die Warnung des Browsers ist normal, das Zertifikat hat sich Sunshine selbst ausgestellt.
+
 ## Drei Fehler
 
 **Abbruch nach 11 Sekunden.** Ich hatte `nvenc_vbv_increase` auf 200 gesetzt, damit einzelne Bilder
@@ -72,3 +110,17 @@ ich umgehe es nicht. Für alles andere ist der Fernseher jetzt ein Monitor mit s
 liegen die Skripte zum Einrichten, die Konfiguration und ein Prüfskript, das aus dem Protokoll von
 Sunshine liest, was wirklich ankommt: Auflösung, Bildrate, Bitrate, Codec und Anforderungen von
 Schlüsselbildern.
+
+Aufgerufen wird es so. Mit `-Warten` startet man es vor dem Verbinden, es wartet dann auf Moonlight:
+
+```
+.\werkzeuge\stream-pruefen.ps1 -Warten
+```
+
+Dafür muss in der Konfiguration vorübergehend `min_log_level = 1` stehen, sonst fehlen Bitrate und
+Anforderungen im Protokoll. Eine Anforderung eines Schlüsselbilds beim Start ist normal. Viele davon
+heißen, dass Pakete verloren gehen. Wer nur schnell nachzählen will, kommt mit einer Zeile aus:
+
+```
+(Select-String 'IDX_REQUEST_IDR_FRAME' 'C:\Program Files\Sunshine\config\sunshine.log').Count
+```

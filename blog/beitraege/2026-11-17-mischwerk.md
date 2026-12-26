@@ -1,6 +1,7 @@
 ---
 titel: Mischwerk: ein DJ mit vier Spuren
 datum: 2026-11-17
+geaendert: 2026-12-26
 tags: Musik, Python, FastAPI
 link: https://git.clarkie.de/dasho/mischwerk
 linktext: Repo ansehen
@@ -68,6 +69,17 @@ kommt nur etwa alle 40 Sekunden und geht nie ganz zu: Das Gate fällt höchstens
 Damit es nicht nach Zufall klingt, wählt der DJ je Lied zwei große und zwei kleine Kniffe als Motiv.
 Sie kehren an denselben Stellen jeder 16-Takt-Phrase wieder, etwa jedes fünfte Mal abgewandelt.
 
+## Starten und einrichten
+
+```
+python server.py                                       öffnet das Pult auf Port 8050
+python server.py --no-browser --stay                   nur der Server, bleibt an
+python server.py --port 8052 --no-browser --nur-lesen  Prüf-Instanz neben der laufenden
+```
+
+`--nur-lesen` habe ich zum Testen eingebaut. Diese Instanz misst und schneidet nichts, kommt der
+laufenden also nicht in die Quere. Ohne `--stay` beendet sich der Server, wenn das letzte Fenster zugeht.
+
 ## Gemessen
 
 - **Strecken.** ffmpegs atempo wanderte beim Angleichen um ±20 ms, das klang nach Galopp. Mit
@@ -79,6 +91,25 @@ Sie kehren an denselben Stellen jeder 16-Takt-Phrase wieder, etwa jedes fünfte 
   wie viele Schläge einen Kick haben.
 - **Spuren C und D blieben still.** Der Gast auf Spur C wurde als Letztes geplant, da waren die
   Takte schon mit Füllern belegt. Er wird jetzt zuerst eingeplant.
+
+Der Filter für das Angleichen sieht so aus. `tempo` ist das Verhältnis der Geschwindigkeiten, `pitch` die
+Tonhöhe:
+
+```
+rubberband=tempo=1.028571:pitch=1.0:transients=crisp:detector=percussive:phase=independent
+```
+
+Im Beispiel wird ein Lied mit 140 BPM auf 144 gebracht, 144 geteilt durch 140. Einen Halbton höher wäre
+`pitch=1.059463`, die zwölfte Wurzel aus 2. Bei Gesang kommt `formant=preserved` dazu, damit eine höher
+gestimmte Stimme nicht nach Zeichentrick klingt. Zum Vergleichen am eigenen Lied:
+
+```
+ffmpeg -i lied.mp3 -af "atempo=1.028571" a.wav
+ffmpeg -i lied.mp3 -af "rubberband=tempo=1.028571:transients=crisp:detector=percussive" b.wav
+```
+
+Der zweite Aufruf braucht ein ffmpeg, das mit librubberband gebaut ist. Ob das so ist, zeigt
+`ffmpeg -filters`, dort muss `rubberband` in der Liste stehen.
 
 In den Testläufen am 17. November kamen rund 8,5 Kniffe pro Minute. Alle acht Übergangsarten
 liefen ohne Fehler, und Stille gab es nur in einer gewollten Pause von höchstens 0,3 Sekunden.

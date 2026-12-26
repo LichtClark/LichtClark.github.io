@@ -1,6 +1,7 @@
 ---
 titel: Ein Netzwerklabor zum Mitnehmen
 datum: 2026-12-06
+geaendert: 2026-12-26
 tags: CCNP, PNETLab
 bild: bilder/2026-12-06-pnetlab-lernlabor-banner.png
 bildtext: Das Banner des Installers im Repo
@@ -39,6 +40,35 @@ Schritte überspringt er. Aus einer Basis-Installation wird mit einem Lauf im Vo
 volle Variante. Für Linux gibt es eine Fassung mit QEMU/KVM und libvirt. Die habe ich bisher
 nur mit `bash -n` auf Syntax geprüft, nicht auf einem echten System.
 
+## Installieren und Images nachladen
+
+Für jede Variante gibt es eine eigene Startdatei:
+
+```
+INSTALLIEREN-AUSWAHL.bat
+INSTALLIEREN.bat
+INSTALLIEREN-VOLL.bat
+```
+
+Weitere Abbilder bringt der Importer ins Labor. Er erkennt gepackte Ordner ebenso wie einzelne Platten:
+
+```
+.\IMPORTIEREN.bat -Liste
+.\IMPORTIEREN.bat D:\Images\mikrotik-chr-7.20.tgz
+.\IMPORTIEREN.bat D:\Images\debian13.qcow2 -Name linux-debian13
+```
+
+Von Hand geht es in der VM genauso. Der Ordnername beginnt mit dem Namen der Vorlage, die Platte heißt nach
+ihrem Bus, und am Ende müssen die Rechte stimmen:
+
+```
+mkdir -p /opt/unetlab/addons/qemu/linux-debian13
+qemu-img convert -O qcow2 debian13.vmdk /opt/unetlab/addons/qemu/linux-debian13/virtioa.qcow2
+/opt/unetlab/wrappers/unl_wrapper -a fixpermissions
+```
+
+Vergisst man die letzte Zeile, taucht das Gerät zwar in der Liste auf, startet aber oft nicht.
+
 ## Was im Labor steckt
 
 - 46 Labs für ENCOR und 79 für ENARSI, später kamen 40 Prüfungssimulationen dazu,
@@ -72,6 +102,40 @@ den Plattenbus (`hda`, `virtioa` oder `sataa`).
 - **z statt y:** Ohne `-k` startet qemu mit US-Tastatur. Mit `-k de` passt es, aber Optionen am
   Knoten überschreiben die der Vorlage.
 - **Merksatz zur CPU:** Ohne KVM will ein moderner Linux-Kernel `qemu64`, NX-OS dagegen `max`.
+
+## Der Shim im Detail
+
+Die Lösung für die erste Falle im Ganzen: Die echte Programmdatei wird umbenannt, an
+ihre Stelle tritt ein kleines Skript. Es sieht sich nur das Wort nach `-cpu` an und reicht alles andere
+unverändert weiter:
+
+```
+#!/bin/sh
+DIR=$(dirname "$0")
+args=""
+next_is_cpu=0
+for a in "$@"; do
+  if [ "$next_is_cpu" = "1" ]; then
+    case "$a" in max|max,*|host|host,*) a="qemu64" ;; esac
+    next_is_cpu=0
+  elif [ "$a" = "-cpu" ]; then
+    next_is_cpu=1
+  fi
+  args="$args '$(printf '%s' "$a" | sed "s/'/'\\\\''/g")'"
+done
+eval exec "$DIR/qemu-system-x86_64.real" $args
+```
+
+Das Einpacken in Anführungszeichen am Ende ist nötig, weil manche Argumente Leerzeichen enthalten, etwa
+der Name des Knotens. Eingebaut wird das Skript je Version mit drei Befehlen:
+
+```
+cd /opt/qemu-2.4.0/bin
+mv qemu-system-x86_64 qemu-system-x86_64.real
+cp /tmp/shim qemu-system-x86_64 && chmod +x qemu-system-x86_64
+```
+
+## Nachgezählt
 
 Am 12.12. habe ich auf einer VM nachgezählt, die der Installer eingerichtet hatte: 245 Labs,
 keinem fehlt ein Image.

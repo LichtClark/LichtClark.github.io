@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-10-12-ramlaufwerk.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-12-ramlaufwerk.md</span><span class="link-tag">≈ 3 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-12-ramlaufwerk.md</span><span class="link-tag">≈ 4 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">RamLaufwerk: Arbeitsspeicher als Laufwerk</h1>
-                <div class="bl-meta"><time datetime="2026-10-12">Mo, 12.10.2026</time><span class="pj-tech">Windows</span><span class="pj-tech">C#</span><span class="pj-tech">WinFsp</span></div>
+                <div class="bl-meta"><time datetime="2026-10-12">Mo, 12.10.2026</time> · geändert 26.12.2026<span class="pj-tech">Windows</span><span class="pj-tech">C#</span><span class="pj-tech">WinFsp</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-10-12-ramlaufwerk-aufbau.png" alt="Vom Explorer bis in den Arbeitsspeicher: jede Dateianfrage geht durch WinFsp in mein Programm" width="1185" height="436" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Vom Explorer bis in den Arbeitsspeicher: jede Dateianfrage geht durch WinFsp in mein Programm</figcaption></figure><p>RamLaufwerk ist eine Tray-App für Windows, die einen Teil des Arbeitsspeichers als Laufwerk
@@ -72,6 +72,13 @@ Laufwerks.</p>
 <p><strong>Unsichtbar für Admin-Programme.</strong> Ohne Adminrechte eingebunden ist das Laufwerk nur in der
 eigenen Anmeldesitzung sichtbar. Eine Konsole, die als Administrator läuft, sieht R: unter
 Umständen nicht.</p>
+<p>Der Aufruf, der den Cache leert, sieht in C# so aus. Der Trick steckt im Flag <code>0x02000000</code>, das ist
+<code>FILE_FLAG_BACKUP_SEMANTICS</code>. Ohne es lässt sich ein Verzeichnis gar nicht öffnen:</p>
+<pre class="bl-code"><code>foreach (var ziel in new[] { @&quot;R:\&quot;, @&quot;\\.\R:&quot; })
+    using (var h = CreateFileW(ziel, 0xC0000000, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero))
+        if (!h.IsInvalid &amp;&amp; FlushFileBuffers(h)) return true;
+return false;</code></pre>
+<p>Zuerst kommt der Weg ohne Adminrechte, der andere ist nur die Reserve.</p>
 <h2 id="gemessen">Gemessen</h2>
 <figure class="media bl-bild"><img src="../bilder/2026-10-12-ramlaufwerk-messwerte.png" alt="Balken für Lesen, Schreiben und kleine Dateien" width="1184" height="359" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Messwerte mit 4 GB fest reserviertem Speicher</figcaption></figure>
 <p>Mit 4 GB fest reserviert schreibt RamLaufwerk 3,6 GB/s und liest 7,7 GB/s. Das Einbinden dauert
@@ -81,6 +88,28 @@ Umwege kosten mehr, als der schnellere Speicher spart. Es lohnt sich also vor al
 Dateien.</p>
 <p>Der Selbsttest prüft den Kern mit 21 Fällen über echte Windows-Dateizugriffe. RamLaufwerk war mein
 erstes Projekt mit eigenem Release auf meiner Git-Plattform.</p>
+<h2 id="bauen-und-bedienen">Bauen und bedienen</h2>
+<p>Gebaut wird mit einem Skript, das nur das .NET Framework und eine installierte WinFsp braucht:</p>
+<pre class="bl-code"><code>winget install WinFsp.WinFsp
+powershell -ExecutionPolicy Bypass -File build.ps1</code></pre>
+<p>Die App kennt eine Handvoll Schalter. Damit lässt sie sich auch aus einer Aufgabe oder einem Skript
+steuern:</p>
+<pre class="bl-code"><code>RamLaufwerk.exe --minimiert      startet nur im Infobereich
+RamLaufwerk.exe --einbinden      Laufwerk anlegen
+RamLaufwerk.exe --auswerfen      sichern, falls eingestellt, und auswerfen
+RamLaufwerk.exe --beenden</code></pre>
+<p>Beim Selbsttest gab es eine kleine Überraschung. Die EXE ist ein Fensterprogramm, deshalb wartet die
+Konsole nicht auf ihr Ende. Wer den Rückgabewert haben will, muss das Warten ausdrücklich verlangen:</p>
+<pre class="bl-code"><code>$p = Start-Process .\RamLaufwerk.exe --selbsttest -Wait -PassThru
+$p.ExitCode</code></pre>
+<p>In der alten Eingabeaufforderung heißt es <code>start /wait RamLaufwerk.exe --selbsttest</code>.</p>
+<p>Wie schnell das eigene Laufwerk ist, lässt sich mit einem Windows-Werkzeug nachmessen. <code>winsat</code> braucht
+eine Konsole mit Adminrechten. Sieht die das Laufwerk nicht, ist das die dritte Falle von oben:</p>
+<pre class="bl-code"><code>winsat disk -seq -read -drive r</code></pre>
+<p>Sinnvoll ist so ein Laufwerk für Zwischendateien, die nach der Arbeit weg dürfen, etwa entpackte Archive
+oder Videoschnitt. Den Ordner für temporäre Dateien stellt man für die laufende Konsole so um:</p>
+<pre class="bl-code"><code>$env:TEMP = &quot;R:\Temp&quot;; $env:TMP = $env:TEMP
+New-Item -ItemType Directory -Force $env:TEMP</code></pre>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/ramlaufwerk" rel="noopener">Repo ansehen →</a></div>
         </div>

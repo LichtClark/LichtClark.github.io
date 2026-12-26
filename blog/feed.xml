@@ -26,7 +26,7 @@ zum Nachbauen.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-1
     <link href="https://blog.clarkie.de/2026-12-24-rex-neues-gehirn/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-12-24-rex-neues-gehirn/</id>
     <published>2026-12-24T12:00:00+01:00</published>
-    <updated>2026-12-24T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="Eigenbau"/>
     <category term="Python"/>
     <category term="Ollama"/>
@@ -40,7 +40,7 @@ wie er selbst funktioniert.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clar
     <link href="https://blog.clarkie.de/2026-12-24-meshtastic-kopplung/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-12-24-meshtastic-kopplung/</id>
     <published>2026-12-24T12:00:00+01:00</published>
-    <updated>2026-12-24T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="Funk"/>
     <category term="Meshtastic"/>
     <category term="Fehlersuche"/>
@@ -54,7 +54,7 @@ richtige PIN für falsch.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarki
     <link href="https://blog.clarkie.de/2026-12-20-dt990-equalizer-apo/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-12-20-dt990-equalizer-apo/</id>
     <published>2026-12-20T12:00:00+01:00</published>
-    <updated>2026-12-20T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="Audio"/>
     <category term="Equalizer APO"/>
     <category term="Messen"/>
@@ -68,7 +68,7 @@ Nachgemessen habe ich zweimal: einmal ohne Ton, einmal am echten Gerät.&lt;/p&g
     <link href="https://blog.clarkie.de/2026-12-20-blog-gestartet/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-12-20-blog-gestartet/</id>
     <published>2026-12-20T12:00:00+01:00</published>
-    <updated>2026-12-20T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="clarkie.de"/>
     <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-12-20-blog-gestartet-bauen.png&quot; alt=&quot;Aus Textdateien werden Seiten. Ein Python-Skript baut die Übersicht, eine Seite je Beitrag und den Feed.&quot; width=&quot;1185&quot; height=&quot;443&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Aus Textdateien werden Seiten. Ein Python-Skript baut die Übersicht, eine Seite je Beitrag und den Feed.&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Ab heute hat clarkie.de einen Blog. Hier schreibe ich auf, was in meinen Projekten passiert: wenn
 etwas fertig wird, wenn ich beim Bauen über eine Falle stolpere oder wenn sich etwas Neues
@@ -79,7 +79,7 @@ anzuschauen lohnt. Zum Start stehen 44 Beiträge drin, sie reichen zurück bis J
     <link href="https://blog.clarkie.de/2026-12-06-pnetlab-lernlabor/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-12-06-pnetlab-lernlabor/</id>
     <published>2026-12-06T12:00:00+01:00</published>
-    <updated>2026-12-06T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="CCNP"/>
     <category term="PNETLab"/>
     <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-12-06-pnetlab-lernlabor-banner.png&quot; alt=&quot;Das Banner des Installers im Repo&quot; width=&quot;1200&quot; height=&quot;320&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Das Banner des Installers im Repo&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Seit Ende August übe ich für CCNP in einem virtuellen Netzwerklabor mit PNETLab. Jetzt lässt es
@@ -91,7 +91,7 @@ fragt vorher, was auf den Rechner soll, und richtet die virtuelle Maschine samt 
     <link href="https://blog.clarkie.de/2026-11-22-projekte-seite/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-11-22-projekte-seite/</id>
     <published>2026-11-22T12:00:00+01:00</published>
-    <updated>2026-11-22T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="clarkie.de"/>
     <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-22-projekte-seite-uebersicht.png&quot; alt=&quot;Der Kopf von clarkie.de/projekte: drei Zahlen, sieben Kapitel als Verzeichnisliste, darunter Filter und das erste Kapitel.&quot; width=&quot;860&quot; height=&quot;750&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Der Kopf von clarkie.de/projekte: drei Zahlen, sieben Kapitel als Verzeichnisliste, darunter Filter und das erste Kapitel.&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Unter &lt;a href=&quot;https://clarkie.de/projekte/&quot;&gt;clarkie.de/projekte&lt;/a&gt; steht jetzt alles, woran ich baue und
 gebaut habe: 40 Projekte in sieben Kapiteln, von Programmen im Browser über Netzwerk-Werkzeuge
@@ -103,7 +103,7 @@ einen Blick, ob man das Projekt anklicken, den Code lesen oder nur davon lesen k
     <link href="https://blog.clarkie.de/2026-11-21-klangmandala/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-11-21-klangmandala/</id>
     <published>2026-11-21T12:00:00+01:00</published>
-    <updated>2026-11-21T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="Musik"/>
     <category term="Electron"/>
     <category term="WebGL"/>
@@ -116,7 +116,7 @@ Aufbau und Drop und wechselt im Takt.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https:/
     <link href="https://blog.clarkie.de/2026-11-21-ios-prompt-atlas/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-11-21-ios-prompt-atlas/</id>
     <published>2026-11-21T12:00:00+01:00</published>
-    <updated>2026-11-21T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="CCNP"/>
     <category term="Cisco IOS"/>
     <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-21-ios-prompt-atlas-leiter.png&quot; alt=&quot;Der Kopf des Atlas mit der Leiter: sechs Stufen von R1&amp;gt; bis in den EIGRP Named Mode&quot; width=&quot;1200&quot; height=&quot;806&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Der Kopf des Atlas mit der Leiter: sechs Stufen von R1&amp;gt; bis in den EIGRP Named Mode&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;In Cisco IOS hängt alles am Prompt: &lt;code&gt;Router(config-router)#&lt;/code&gt; ist ein anderer Ort als
@@ -129,7 +129,7 @@ man wieder herauskommt.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.
     <link href="https://blog.clarkie.de/2026-11-20-domaincheck/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-11-20-domaincheck/</id>
     <published>2026-11-20T12:00:00+01:00</published>
-    <updated>2026-11-20T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="Werkzeug"/>
     <category term="Python"/>
     <category term="RDAP"/>
@@ -142,7 +142,7 @@ prüft alle Wörter auf einmal gegen viele Endungen. Dabei habe ich gelernt, das
     <link href="https://blog.clarkie.de/2026-11-18-sonnenwaechter-maske/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-11-18-sonnenwaechter-maske/</id>
     <published>2026-11-18T12:00:00+01:00</published>
-    <updated>2026-11-18T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="Eigenbau"/>
     <category term="3D-Druck"/>
     <category term="Python"/>
@@ -155,7 +155,7 @@ einem Python-Skript berechnet, samt Prüfbericht und fertiger Druckvorlage.&lt;/
     <link href="https://blog.clarkie.de/2026-11-18-firetv-monitor/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-11-18-firetv-monitor/</id>
     <published>2026-11-18T12:00:00+01:00</published>
-    <updated>2026-11-18T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="Werkzeug"/>
     <category term="Sunshine"/>
     <category term="Moonlight"/>
@@ -169,7 +169,7 @@ abbrach.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-18-f
     <link href="https://blog.clarkie.de/2026-11-17-mischwerk/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-11-17-mischwerk/</id>
     <published>2026-11-17T12:00:00+01:00</published>
-    <updated>2026-11-17T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="Musik"/>
     <category term="Python"/>
     <category term="FastAPI"/>
@@ -182,7 +182,7 @@ getrennt überblenden.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.d
     <link href="https://blog.clarkie.de/2026-11-14-clarkie-os/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-11-14-clarkie-os/</id>
     <published>2026-11-14T12:00:00+01:00</published>
-    <updated>2026-11-14T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="Linux"/>
     <category term="Linux Mint"/>
     <category term="Bash"/>
@@ -195,7 +195,7 @@ nicht mehr erkennt, dass es Mint ist, auch nicht an der Taskleiste.&lt;/p&gt;&lt
     <link href="https://blog.clarkie.de/2026-11-13-nachruester/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-11-13-nachruester/</id>
     <published>2026-11-13T12:00:00+01:00</published>
-    <updated>2026-11-13T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="Windows"/>
     <category term="C#"/>
     <category term=".NET"/>
@@ -209,7 +209,7 @@ bringen.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clarkie.de/2026-11-13-n
     <link href="https://blog.clarkie.de/2026-11-13-ki-im-tab/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-11-13-ki-im-tab/</id>
     <published>2026-11-13T12:00:00+01:00</published>
-    <updated>2026-11-13T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="Browser"/>
     <category term="WebGPU"/>
     <category term="WebLLM"/>
@@ -222,7 +222,7 @@ sogar ohne Internet weiter.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://blog.clar
     <link href="https://blog.clarkie.de/2026-11-12-stickretter/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-11-12-stickretter/</id>
     <published>2026-11-12T12:00:00+01:00</published>
-    <updated>2026-11-12T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="Werkzeug"/>
     <category term="Go"/>
     <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-12-stickretter-karte.png&quot; alt=&quot;Die Karte in der Oberfläche: ein Kästchen pro MB, gelb sind Stellen mit Lesefehlern, die trotzdem gerettet wurden&quot; width=&quot;920&quot; height=&quot;270&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Die Karte in der Oberfläche: ein Kästchen pro MB, gelb sind Stellen mit Lesefehlern, die trotzdem gerettet wurden&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Ein USB-Stick meldete beim Kopieren CRC-Fehler, also Daten, die nicht mehr so zurückkommen, wie
@@ -234,7 +234,7 @@ Software das kann. Beim ersten Einsatz ging am Ende ein einziges Kilobyte verlor
     <link href="https://blog.clarkie.de/2026-11-12-playlist-lader/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-11-12-playlist-lader/</id>
     <published>2026-11-12T12:00:00+01:00</published>
-    <updated>2026-11-12T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="Musik"/>
     <category term="Python"/>
     <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-12-playlist-lader-ablauf.png&quot; alt=&quot;Laden, Trennen und Schreiben laufen gleichzeitig, die Grafikkarte gibt das Tempo vor&quot; width=&quot;1185&quot; height=&quot;591&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Laden, Trennen und Schreiben laufen gleichzeitig, die Grafikkarte gibt das Tempo vor&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Der Playlist-Lader legt zu jedem Lied einer Playlist drei Fassungen an: das Original, eine
@@ -246,7 +246,7 @@ Ganze ist eine einzelne EXE ohne Installation.&lt;/p&gt;&lt;p&gt;&lt;a href=&quo
     <link href="https://blog.clarkie.de/2026-11-10-ciscoops/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-11-10-ciscoops/</id>
     <published>2026-11-10T12:00:00+01:00</published>
-    <updated>2026-11-10T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="Netzwerk"/>
     <category term="Python"/>
     <category term="React"/>
@@ -259,7 +259,7 @@ An echten Geräten ist es noch nicht erprobt, bisher nur mit Tests und einem sim
     <link href="https://blog.clarkie.de/2026-11-02-netzkoffer/" rel="alternate" type="text/html"/>
     <id>https://blog.clarkie.de/2026-11-02-netzkoffer/</id>
     <published>2026-11-02T12:00:00+01:00</published>
-    <updated>2026-11-02T12:00:00+01:00</updated>
+    <updated>2026-12-26T12:00:00+01:00</updated>
     <category term="Netzwerk"/>
     <category term="Go"/>
     <content type="html">&lt;figure class=&quot;media bl-bild&quot;&gt;&lt;img src=&quot;https://blog.clarkie.de/bilder/2026-11-02-netzkoffer-banner.png&quot; alt=&quot;Netzkoffer: 51 Netzwerk-Werkzeuge in einer einzigen Exe&quot; width=&quot;1200&quot; height=&quot;320&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot;&gt;&lt;figcaption&gt;Netzkoffer: 51 Netzwerk-Werkzeuge in einer einzigen Exe&lt;/figcaption&gt;&lt;/figure&gt;&lt;p&gt;Ping, Traceroute, mtr, DNS-Abfragen, WLAN-Analyse, Zertifikate, Speedtest: Für jedes davon hatte

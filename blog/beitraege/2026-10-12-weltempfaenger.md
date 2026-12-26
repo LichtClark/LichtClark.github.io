@@ -1,6 +1,7 @@
 ---
 titel: Weltempfänger: Radio, Musik und Kassetten
 datum: 2026-10-12
+geaendert: 2026-12-26
 tags: Musik, Python, FastAPI
 link: https://git.clarkie.de/dasho/weltempfaenger
 linktext: Repo ansehen
@@ -59,6 +60,32 @@ Drei Messungen haben dabei viel geändert:
 - ffmpegs Zeitstrecker rubberband bringt etwa 0,5 s Verzögerung mit, die er nicht meldet. Für
   Ausschnitte nehme ich deshalb atempo, das bleibt bei ±5 ms.
 
+## Vom Lied zur Zahlenreihe
+
+Jede dieser Messungen beginnt gleich: ffmpeg liest die Quelle, wirft das Bild weg und gibt eine
+Mono-Spur als Fließkommazahlen auf die Standardausgabe. Von dort landet sie ohne Umweg über eine Datei
+in NumPy:
+
+```
+args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin",
+        "-t", str(MAX_SECONDS), "-i", src,
+        "-vn", "-ac", "1", "-ar", str(SR), "-f", "f32le", "pipe:1"]
+out = subprocess.run(args, capture_output=True, timeout=180)
+ton = np.frombuffer(out.stdout, dtype=np.float32)
+```
+
+`-nostdin` ist wichtig, sonst wartet ffmpeg im Hintergrund unter Umständen auf eine Taste.
+
+Lautheit und Stille eines Liedes kann man mit ffmpeg auch von Hand nachsehen. Der erste Befehl endet mit
+einer Zeile `I:` in LUFS, der zweite nennt Anfang und Ende jeder stillen Stelle:
+
+```
+ffmpeg -hide_banner -i lied.mp3 -af ebur128 -f null -
+ffmpeg -hide_banner -i lied.mp3 -af silencedetect=noise=-50dB:d=0.5 -f null -
+```
+
+Steht dort zum Beispiel −9 LUFS, spielt der Weltempfänger das Lied 5 dB leiser, damit es bei −14 liegt.
+
 ## Ohne Anmeldung, ohne Aussetzer
 
 YouTube weist Server ohne Anmeldung zeitweise als Bot ab. Ein Titel, der nicht spielt, ist deshalb
@@ -71,6 +98,16 @@ Fassung von yt-dlp keine Tonspur mehr bekam, fragte der Weltempfänger für jede
 gleichzeitig. YouTube sperrte daraufhin die ganze Adresse. Seitdem wartet er eine Sperre mit
 wachsenden Pausen von 5 bis 60 Minuten ab, statt sie mit weiteren Anfragen zu verlängern.
 
+Die Tonspur sucht yt-dlp nach einer Wunschliste aus. Zuerst Opus über eine einfache Verbindung, dann
+jede andere Tonspur, die ohne zerstückeltes HLS auskommt:
+
+```
+bestaudio[protocol=https][acodec=opus]/bestaudio[protocol=https]/bestaudio[protocol=http]
+```
+
+Welche Fassungen es zu einem Titel überhaupt gibt, zeigt `yt-dlp -F <Adresse>`. Spielt etwas nicht, ist
+das der erste Blick. Der zweite ist `yt-dlp -U`, denn oft ist nur die Fassung zu alt.
+
 ## Was sonst knifflig war
 
 - **Fehlende Symbole.** Im App-Fenster fehlten Icons und Cover. Schuld waren Browser-Erweiterungen: Ein
@@ -80,5 +117,35 @@ wachsenden Pausen von 5 bis 60 Minuten ab, statt sie mit weiteren Anfragen zu ve
   der Entwickler-App. Links und Überspielen gehen trotzdem, das Deezer-Band liefert denselben Katalog.
 - **Taskleiste.** Angeheftet zeigte das App-Fenster das Symbol des Browsers. Jetzt bekommt jedes
   Fenster eine eigene App-Kennung samt Symbol und Startbefehl.
+
+## Installieren und starten
+
+Unter Windows ist es das Setup aus dem Repo. Die Prüfsumme steht im Release daneben und lässt sich mit
+Bordmitteln vergleichen:
+
+```
+certutil -hashfile Weltempfaenger-Setup-1.3.exe SHA256
+```
+
+Unter Debian, Ubuntu und Mint:
+
+```
+sudo apt install ./weltempfaenger_1.3_all.deb
+weltempfaenger
+```
+
+Das `./` ist nötig, sonst sucht apt das Paket in den Paketquellen statt im Ordner. Auf anderen
+Distributionen hilft `sh linux/install.sh`. Aus dem Quelltext geht es überall, wo Python und ffmpeg da
+sind:
+
+```
+python -m pip install -r requirements.txt
+python server.py --no-browser --port 8043
+```
+
+Danach liegt die Oberfläche unter `http://localhost:8043`. Das Debian-Paket baue ich mit
+`python installer/build-deb.py`. Ein `.deb` ist nur ein ar-Archiv mit zwei tar.gz-Dateien darin, das
+kann Python ohne fremde Hilfe schreiben. Eine Falle gibt es trotzdem: Shell-Skripte müssen vorher auf
+LF-Zeilenenden umgestellt werden, sonst starten sie unter Linux nicht.
 
 Den Weltempfänger gibt es auch als [eigene App fürs Handy](2026-10-19-weltempfaenger-android/).

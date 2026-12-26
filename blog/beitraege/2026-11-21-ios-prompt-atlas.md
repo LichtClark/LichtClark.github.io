@@ -1,6 +1,7 @@
 ---
 titel: IOS Prompt-Atlas: wo bin ich gerade?
 datum: 2026-11-21
+geaendert: 2026-12-26
 tags: CCNP, Cisco IOS
 bild: bilder/2026-11-21-ios-prompt-atlas-leiter.png
 bildtext: Der Kopf des Atlas mit der Leiter: sechs Stufen von R1> bis in den EIGRP Named Mode
@@ -42,6 +43,33 @@ EXEC-Befehl, ohne den Modus zu verlassen.
 Eine Beobachtung, die mir geholfen hat: Die Einrückung in der `running-config` verrät den Modus.
 Was eingerückt unter `router eigrp` steht, wurde in dessen Untermodus getippt.
 
+Als Sitzung am Gerät sieht die Leiter so aus. Jede Zeile ist eine Stufe tiefer:
+
+```
+R1> enable
+R1# configure terminal
+R1(config)# router eigrp LAB
+R1(config-router)# address-family ipv4 unicast autonomous-system 100
+R1(config-router-af)# af-interface GigabitEthernet0/1
+R1(config-router-af-interface)# hello-interval 2
+R1(config-router-af-interface)# do show ip eigrp neighbors
+R1(config-router-af-interface)# end
+R1#
+```
+
+In der Konfiguration steht das Ergebnis eingerückt. Die Stufen der Einrückung sind die Stufen der Leiter:
+
+```
+router eigrp LAB
+ !
+ address-family ipv4 unicast autonomous-system 100
+  !
+  af-interface GigabitEthernet0/1
+   hello-interval 2
+  exit-af-interface
+ exit-address-family
+```
+
 ## Suche mit ganzen Lab-Zeilen
 
 Die Suche nimmt ganze Zeilen aus einem Lab, mit Prompt. Werte wie Nummern oder Adressen ignoriert
@@ -54,6 +82,34 @@ Jeder Treffer zeigt, in welchem Prompt man ihn tippt und welche Befehle dorthin 
 diese Zeile war übrigens der Anlass für die zweite Fassung. In der ersten fehlte `area 3 stub`,
 weil die Listen nur typische Befehle enthielten. Seitdem sind die Befehlslisten je Modus
 vollständig.
+
+Der Fall `area 3 stub` als Beispiel. Oben die falsche Stelle, unten die richtige:
+
+```
+R1(config)# area 3 stub
+             ^
+% Invalid input detected at '^' marker.
+
+R1(config)# router ospf 1
+R1(config-router)# area 3 stub
+```
+
+Das Dach zeigt auf die Stelle, an der IOS nicht mehr weiterweiß. Steht es ganz vorn unter dem ersten Wort,
+ist man fast immer im falschen Modus. Steht es weiter hinten, stimmt der Modus, und nur ein Parameter ist
+verkehrt. Was an einer Stelle erlaubt ist, verrät ein Fragezeichen:
+
+```
+R1(config-router)# area 3 ?
+R1(config-router)# area 3 stub ?
+```
+
+Auch die Konfiguration lässt sich gezielt lesen, ohne sie ganz durchzublättern:
+
+```
+R1# show running-config | section router ospf
+R1# show running-config interface GigabitEthernet0/1
+R1# show running-config | include area
+```
 
 ## Aufbau und Prüfung
 

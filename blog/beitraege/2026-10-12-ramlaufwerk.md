@@ -1,6 +1,7 @@
 ---
 titel: RamLaufwerk: Arbeitsspeicher als Laufwerk
 datum: 2026-10-12
+geaendert: 2026-12-26
 tags: Windows, C#, WinFsp
 bild: bilder/2026-10-12-ramlaufwerk-aufbau.png
 bildtext: Vom Explorer bis in den Arbeitsspeicher: jede Dateianfrage geht durch WinFsp in mein Programm
@@ -63,6 +64,18 @@ Laufwerks.
 eigenen Anmeldesitzung sichtbar. Eine Konsole, die als Administrator läuft, sieht R: unter
 Umständen nicht.
 
+Der Aufruf, der den Cache leert, sieht in C# so aus. Der Trick steckt im Flag `0x02000000`, das ist
+`FILE_FLAG_BACKUP_SEMANTICS`. Ohne es lässt sich ein Verzeichnis gar nicht öffnen:
+
+```
+foreach (var ziel in new[] { @"R:\", @"\\.\R:" })
+    using (var h = CreateFileW(ziel, 0xC0000000, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero))
+        if (!h.IsInvalid && FlushFileBuffers(h)) return true;
+return false;
+```
+
+Zuerst kommt der Weg ohne Adminrechte, der andere ist nur die Reserve.
+
 ## Gemessen
 
 ![Balken für Lesen, Schreiben und kleine Dateien](bilder/2026-10-12-ramlaufwerk-messwerte.png "Messwerte mit 4 GB fest reserviertem Speicher")
@@ -75,3 +88,47 @@ Dateien.
 
 Der Selbsttest prüft den Kern mit 21 Fällen über echte Windows-Dateizugriffe. RamLaufwerk war mein
 erstes Projekt mit eigenem Release auf meiner Git-Plattform.
+
+## Bauen und bedienen
+
+Gebaut wird mit einem Skript, das nur das .NET Framework und eine installierte WinFsp braucht:
+
+```
+winget install WinFsp.WinFsp
+powershell -ExecutionPolicy Bypass -File build.ps1
+```
+
+Die App kennt eine Handvoll Schalter. Damit lässt sie sich auch aus einer Aufgabe oder einem Skript
+steuern:
+
+```
+RamLaufwerk.exe --minimiert      startet nur im Infobereich
+RamLaufwerk.exe --einbinden      Laufwerk anlegen
+RamLaufwerk.exe --auswerfen      sichern, falls eingestellt, und auswerfen
+RamLaufwerk.exe --beenden
+```
+
+Beim Selbsttest gab es eine kleine Überraschung. Die EXE ist ein Fensterprogramm, deshalb wartet die
+Konsole nicht auf ihr Ende. Wer den Rückgabewert haben will, muss das Warten ausdrücklich verlangen:
+
+```
+$p = Start-Process .\RamLaufwerk.exe --selbsttest -Wait -PassThru
+$p.ExitCode
+```
+
+In der alten Eingabeaufforderung heißt es `start /wait RamLaufwerk.exe --selbsttest`.
+
+Wie schnell das eigene Laufwerk ist, lässt sich mit einem Windows-Werkzeug nachmessen. `winsat` braucht
+eine Konsole mit Adminrechten. Sieht die das Laufwerk nicht, ist das die dritte Falle von oben:
+
+```
+winsat disk -seq -read -drive r
+```
+
+Sinnvoll ist so ein Laufwerk für Zwischendateien, die nach der Arbeit weg dürfen, etwa entpackte Archive
+oder Videoschnitt. Den Ordner für temporäre Dateien stellt man für die laufende Konsole so um:
+
+```
+$env:TEMP = "R:\Temp"; $env:TMP = $env:TEMP
+New-Item -ItemType Directory -Force $env:TEMP
+```

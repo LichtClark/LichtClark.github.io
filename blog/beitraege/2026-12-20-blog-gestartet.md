@@ -1,6 +1,7 @@
 ---
 titel: Hier gibt es jetzt einen Blog
 datum: 2026-12-20
+geaendert: 2026-12-26
 tags: clarkie.de
 bild: bilder/2026-12-20-blog-gestartet-bauen.png
 bildtext: Aus Textdateien werden Seiten. Ein Python-Skript baut die Übersicht, eine Seite je Beitrag und den Feed.
@@ -38,6 +39,22 @@ Standardbibliothek von Python, kein Paket, nichts zu installieren. Es versteht e
 Auswahl an Markdown: Überschriften, Listen, Tabellen, Codeblöcke, Links und Bilder. HTML im Text
 reicht es nicht durch.
 
+Ein neuer Beitrag geht damit so. Die Datei bekommt Datum und Kurznamen, der Rest sind drei Befehle:
+
+```
+blog/beitraege/2027-01-05-mein-neues-projekt.md
+
+python blog/bauen.py --entwuerfe      mit Entwürfen, nur zum Ansehen
+python blog/bauen.py                  Seiten und Feed schreiben
+python blog/bauen.py --pruefen        passt alles zusammen?
+```
+
+Ansehen kann ich ihn vor dem Hochladen auf dem eigenen Rechner:
+
+```
+python -m http.server 8061
+```
+
 ## Was dabei herauskommt
 
 - **Die Übersicht.** Alle Beiträge, das Neueste oben, nach Monaten gruppiert. Von längeren
@@ -66,6 +83,24 @@ Ein paar Dinge erzwingt `bauen.py`, statt dass ich daran denken muss:
 
 Unfertiges liegt in einem eigenen Ordner für Entwürfe. Der wird nicht gebaut und landet auch nie
 im öffentlichen Repo.
+
+Die Schaubilder in den Beiträgen sind kleine HTML-Seiten. Zum Bild macht sie ein Browser ohne Fenster.
+Edge ist unter Windows ohnehin da:
+
+```
+msedge --headless=new --disable-gpu --hide-scrollbars ^
+    --window-size=1200,630 --virtual-time-budget=6000 ^
+    --screenshot=C:\Temp\bild.png file:///C:/Temp/schaubild.html
+```
+
+`--virtual-time-budget` gibt der Seite Zeit, Schriften zu laden, bevor das Bild entsteht. Der Pfad hinter
+`--screenshot` muss vollständig sein, sonst landet die Datei irgendwo, nur nicht im aktuellen Ordner.
+
+## Nachtrag: mehr Befehle
+
+Am 26. Dezember 2026 habe ich die älteren Beiträge noch einmal überarbeitet. In fast allen stehen jetzt die
+Befehle, die ich benutzt habe, und mehr davon, warum etwas so gelöst ist. Adressen, Pfade und Namen in den
+Beispielen sind teilweise durch Platzhalter ersetzt.
 
 ## Mitlesen
 

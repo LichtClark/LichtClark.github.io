@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-12-24-rex-neues-gehirn.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-12-24-rex-neues-gehirn.md</span><span class="link-tag">≈ 3 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-12-24-rex-neues-gehirn.md</span><span class="link-tag">≈ 4 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Rex bekommt ein besseres Gedächtnis und weiß, wie sein Gehirn heißt</h1>
-                <div class="bl-meta"><time datetime="2026-12-24">Do, 24.12.2026</time><span class="pj-tech">Eigenbau</span><span class="pj-tech">Python</span><span class="pj-tech">Ollama</span></div>
+                <div class="bl-meta"><time datetime="2026-12-24">Do, 24.12.2026</time> · geändert 26.12.2026<span class="pj-tech">Eigenbau</span><span class="pj-tech">Python</span><span class="pj-tech">Ollama</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-12-24-rex-neues-gehirn-mindmap.png" alt="Welche Hirnregion bei Rex welche Aufgabe übernimmt, Stand 24. Dezember" width="1200" height="810" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Welche Hirnregion bei Rex welche Aufgabe übernimmt, Stand 24. Dezember</figcaption></figure><p>Mein Roboterhund <a href="../2026-07-29-rex-roboterhund/">Rex</a> hatte ein Problem, das man von Sprachmodellen
@@ -61,6 +61,14 @@ viel kürzer: Er beschreibt nur noch, wer da redet. Auf dieselben Fragen antwort
 22 statt 34 Wörtern, und das klingt deutlich mehr nach Gespräch.</p>
 <p>Beispielsätze und Verbote stehen nicht mehr im Auftrag. Das Modell hatte sie irgendwann einfach
 nachgeplappert.</p>
+<p>Das Modell kommt wie gewohnt über Ollama:</p>
+<pre class="bl-code"><code>ollama pull gemma4:12b-it-qat
+ollama ps</code></pre>
+<p><code>qat</code> heißt, dass es schon beim Training auf kleine Zahlen vorbereitet wurde. Es verliert beim Verkleinern
+deshalb weniger als ein Modell, das man erst hinterher schrumpft. Eine Einstellung musste ich anpassen:
+<code>repeat_penalty</code> steht auf 1,0, also aus. Mit den üblichen Werten darüber verschrieb sich das Modell.</p>
+<p>Mit dem Schalter <code>--altes-modell</code> startet das Gehirn wieder mit der alten Aufteilung. So lassen sich
+beide Fassungen auf demselben Stand vergleichen.</p>
 <h2 id="was-macht-dein-kleinhirn">„Was macht dein Kleinhirn?“</h2>
 <p>Rex kennt jetzt seinen eigenen Aufbau. Hinterlegt sind 39 Hirnregionen mit der Aufgabe, die ihr
 Gegenstück im Code hat: Der Thalamus ist die Weiche für Befehle, der Hippocampus das Gedächtnis,
@@ -74,6 +82,13 @@ gewinnt.</p>
 <p>Auf diesen Satz legt Rex sich hin, schaltet den Rechner im Hund aus und beendet dann das Programm
 am PC. Weil ein versehentliches Ausschalten ärgerlich wäre, zählt der Befehl nur, wenn zwei
 getrennte Durchgänge der Spracherkennung ihn verstanden haben.</p>
+<h2 id="gespraeche-ohne-hund">Gespräche ohne Hund</h2>
+<p>Zum Prüfen muss der Hund nicht laufen. Ein Skript schickt feste
+Sätze an das Gehirn, als hätte die Spracherkennung sie verstanden:</p>
+<pre class="bl-code"><code>REX-SIM.bat /nur-sim
+python rex_gespraech_test.py --sagen &quot;Ich heiße Alex&quot; &quot;Wie heiße ich?&quot; &quot;Was ist 17 mal 23?&quot;
+python rex_gespraech_test.py --datei szenario_kontext.txt --frisch</code></pre>
+<ul><li><code>--datei</code> liest ein ganzes Gespräch, ein Satz je Zeile.</li><li><code>--frisch</code> leert vorher das Gedächtnis der Testumgebung. Rex&#x27; echte Erinnerungen bleiben unberührt, die benutzt der Test nur mit <code>--echt</code>.</li><li><code>--guete</code> täuscht vor, wie sicher sich die Spracherkennung war. Damit lässt sich prüfen, ob Rex bei schlecht verstandenen Sätzen nachfragt, statt zu raten.</li><li><code>--hoerbar</code> lässt ihn wirklich sprechen. Ohne den Schalter bleibt es still.</li></ul>
 <h2 id="was-noch-offen-ist">Was noch offen ist</h2>
 <p>Die Änderungen vom Heiligabend sind am PC und im Simulator geprüft, am echten Hund noch nicht. Eine
 Grenze bleibt auch danach: Das Mikrofon sitzt am Hund. Redet Rex laut, hört er vor allem sich

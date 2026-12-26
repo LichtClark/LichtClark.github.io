@@ -1,6 +1,7 @@
 ---
 titel: Der Weltempfänger fürs Handy
 datum: 2026-10-19
+geaendert: 2026-12-26
 tags: Musik, Android, Kotlin
 link: https://git.clarkie.de/dasho/weltempfaenger-android
 linktext: Repo ansehen
@@ -69,6 +70,36 @@ und auf Knopfdruck. Neue APKs bietet der PC beim Abgleich gleich mit an.
 Vor jeder Abgabe lief eine Code-Prüfung in Runden. Für 1.2 waren es 38 bestätigte Funde, alle
 behoben. Chromecast und DLNA (kein Gerät im Netz) sowie Android Auto waren damals nur gebaut, nicht
 real ausprobiert.
+
+## Bauen auf der Kommandozeile
+
+Android Studio muss dafür nicht laufen, es liefert nur das passende Java mit. Unter Windows:
+
+```
+$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
+.\gradlew.bat assembleDebug
+.\gradlew.bat assembleRelease
+.\gradlew.bat testDebugUnitTest --tests "de.clarkie.weltempfaenger.dj.*"
+```
+
+- `assembleDebug` baut schnell und groß, gut zum Ausprobieren.
+- `assembleRelease` schickt den Code zusätzlich durch R8. Das wirft weg, was niemand benutzt, und ist der
+  Grund, warum die App nur wenige MB groß ist.
+- Der letzte Befehl prüft nur den DJ-Teil, also Tempo und Taktraster. Das läuft auf dem PC, ohne Handy und
+  ohne Emulator.
+
+Über USB kommt eine neue Fassung mit `adb` aufs Handy. Vorher muss dort in den Entwickleroptionen das
+USB-Debugging an sein:
+
+```
+adb devices
+adb install -r app-release.apk
+adb logcat --pid=$(adb shell pidof -s de.clarkie.weltempfaenger)
+```
+
+`-r` ersetzt die alte Fassung und lässt die Daten stehen. Das klappt nur, wenn beide mit demselben
+Schlüssel signiert sind. Die dritte Zeile zeigt nur die Meldungen der App statt die des ganzen Handys.
+Sie läuft so in der Git Bash und in PowerShell.
 
 ## Stand
 

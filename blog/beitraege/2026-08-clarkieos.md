@@ -1,6 +1,7 @@
 ---
 titel: ClarkieOS: ein Betriebssystem in Assembly
 datum: 2026-08
+geaendert: 2026-12-26
 tags: Eigenbau, NASM, x86
 bild: bilder/2026-08-clarkieos-desktop.png
 bildtext: Der Desktop der grafischen Version in 1024 × 768, aufgenommen in QEMU
@@ -63,6 +64,60 @@ Sekunden. Ohne sie friert ein hängender Abruf die ganze Oberfläche ein, denn e
 
 Später kam ein PNG-Decoder dazu, mit eigenem DEFLATE nach Mark Adlers puff.c. Der Selbsttest
 dekodiert ein Bild mit 4 × 2 Pixeln. Ob der Browser damit Bilder auf Seiten zeigt, ist noch offen.
+
+## Bauen und starten
+
+Gebraucht werden nur NASM und QEMU. Beide gibt es unter Windows per winget:
+
+```
+winget install NASM.NASM
+winget install SoftwareFreedomConservancy.QEMU
+```
+
+NASM übersetzt die drei Teile in rohe Binärdateien, ohne Linker und ohne Dateikopf:
+
+```
+nasm -f bin boot.asm   -o build\boot.bin
+nasm -f bin stage2.asm -o build\stage2.bin
+nasm -f bin kernel.asm -o build\kernel.bin
+```
+
+`build.ps1` prüft danach die Größen. Stufe 1 muss genau 512 Byte haben, Stufe 2 genau 4096. Dann legt es
+alles hintereinander in ein leeres Diskettenabbild mit 1 474 560 Byte:
+
+| Sektor | Inhalt |
+|---|---|
+| 0 | Stufe 1, der Bootsektor |
+| 1 bis 8 | Stufe 2 |
+| ab 9 | Kernel |
+
+Gestartet wird so. `ne2k_pci` ist die Netzwerkkarte, für die ich den Treiber geschrieben habe:
+
+```
+qemu-system-i386 -drive file=build\clarkieos.img,format=raw,if=floppy `
+    -boot a -m 64 -rtc base=localtime -nic user,model=ne2k_pci
+```
+
+## In der Shell von Version 2
+
+```
+dhcp                Adresse holen
+net                 Netzwerkstatus
+dns clarkie.de      Namen auflösen
+ping 1.1.1.1        Echo per ICMP
+get example.com     Seite über Port 80 holen
+peek 7C00           Speicher als Hexdump
+monitor             Live-Ansicht der CPU
+```
+
+Für die automatischen Tests läuft QEMU ohne Bild, mit `-display none -monitor stdio` und
+`-serial file:…`. Über den Monitor kann das Testskript tippen und fotografieren:
+
+```
+sendkey h
+sendkey ret
+screendump build/screen.png -f png
+```
 
 ## In Zahlen
 

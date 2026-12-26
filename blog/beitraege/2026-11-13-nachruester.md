@@ -1,6 +1,7 @@
 ---
 titel: Nachrüster: was Windows fehlt
 datum: 2026-11-13
+geaendert: 2026-12-26
 tags: Windows, C#, .NET
 bild: bilder/2026-11-13-nachruester-ton.png
 bildtext: Die Seite Ton: jedes angekreuzte Gerät spielt mit, je Gerät mit eigener Verzögerung und Lautstärke
@@ -68,6 +69,24 @@ Monitor ein (VCP-Codes `0x10` und `0x12`), am Laptop über WMI. Für den Abendmo
 wollte ich auch die Farbtemperatur am Monitor senken. Mein AOC ignoriert die Farb-Codes aber. Die
 Wärme kommt deshalb über `SetDeviceGammaRamp` aus der Grafikkarte.
 
+Welche Codes ein Monitor versteht, ist von Modell zu Modell verschieden. Die wichtigsten:
+
+| VCP-Code | Bedeutung |
+|---|---|
+| `0x10` | Helligkeit |
+| `0x12` | Kontrast |
+| `0x14` | Farbvorwahl |
+| `0x16`, `0x18`, `0x1A` | Verstärkung Rot, Grün, Blau |
+| `0x60` | Eingang wählen |
+
+Unter Linux lässt sich dasselbe mit ddcutil ausprobieren, ganz ohne eigenes Programm:
+
+```
+ddcutil detect
+ddcutil getvcp 10
+ddcutil setvcp 10 60
+```
+
 ## Fallen
 
 - `Application.DoEvents()` wirft den SynchronizationContext von WinForms weg. Ein `await` landet
@@ -85,3 +104,19 @@ Wärme kommt deshalb über `SetDeviceGammaRamp` aus der Grafikkarte.
 C# auf dem .NET Framework 4.8, das in Windows ohnehin steckt, 6 542 Zeilen, keine Installation.
 Zum Prüfen ohne Nebenwirkungen gibt es `--diag` für einzelne Bereiche, `--trocken` und `--bilder`,
 das alle Seiten als PNG rendert. Daher stammen auch die Bildschirmfotos hier.
+
+Die Prüfaufrufe schreiben ihr Ergebnis in eine Textdatei, weil ein Fensterprogramm keine Konsole hat:
+
+```
+.\build.ps1
+Nachruester.exe --trocken
+Nachruester.exe --bilder D:\Temp\bilder
+Nachruester.exe --diag ton ton.txt
+Nachruester.exe --diag usb usb.txt
+Nachruester.exe --diag blockierer E blockierer.txt        wer hält Laufwerk E: fest?
+Nachruester.exe --diag vcp 10 vcp.txt                     Helligkeit am Monitor lesen
+```
+
+Wer nur einmal wissen will, wer eine Datei festhält, braucht dafür kein eigenes Programm. Der
+Ressourcenmonitor (`resmon`) hat unter „CPU“ eine Suche nach zugeordneten Handles. Dort `E:\` eintippen,
+und die Schuldigen stehen in der Liste.

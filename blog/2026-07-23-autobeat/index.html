@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-07-23-autobeat.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-07-23-autobeat.md</span><span class="link-tag">≈ 3 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-07-23-autobeat.md</span><span class="link-tag">≈ 4 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">AutoBeat: ein Auto-DJ, der nie Pause macht</h1>
-                <div class="bl-meta"><time datetime="2026-07-23">Do, 23.07.2026</time><span class="pj-tech">Musik</span><span class="pj-tech">Python</span><span class="pj-tech">Web Audio</span></div>
+                <div class="bl-meta"><time datetime="2026-07-23">Do, 23.07.2026</time> · geändert 26.12.2026<span class="pj-tech">Musik</span><span class="pj-tech">Python</span><span class="pj-tech">Web Audio</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-07-23-autobeat-pult.png" alt="Das Pult der ACE-Fassung, ohne laufenden Generator aufgenommen – daher sind Decks und Bibliothek leer" width="900" height="910" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Das Pult der ACE-Fassung, ohne laufenden Generator aufgenommen – daher sind Decks und Bibliothek leer</figcaption></figure><p>AutoBeat ist ein Auto-DJ als Web-App. Nach einem Klick auf Start erzeugt er elektronische Tracks,
@@ -69,6 +69,38 @@ Echo-Cut für Wechsel zwischen den Genres. Eine Regel kam direkt vom Zuhören: D
 abreißen. Kleine Pausen vor dem Drop sind deshalb wieder rausgeflogen.</p>
 <p>Zwischen den Übergängen arbeitet ein Performer im 4-Takt-Raster mit Filter, Echo, Hall und Rolls. Er
 fährt die Regler im FX-Rack selbst, man sieht sie also wandern.</p>
+<h2 id="die-befehle-dahinter">Die Befehle dahinter</h2>
+<p>Gestartet wird die ACE-Fassung mit einer Batch-Datei. Sie fragt zuerst, ob der Server schon läuft,
+und startet ihn nur, wenn keine Antwort kommt:</p>
+<pre class="bl-code"><code>curl -s -m 2 http://127.0.0.1:8765/api/status &gt;nul 2&gt;&amp;1
+if errorlevel 1 (
+    start &quot;AutoBeat DJ Server&quot; /min &quot;%ACE_PY%&quot; &quot;%DJ%&quot;
+    timeout /t 3 /nobreak &gt;nul
+)
+start http://127.0.0.1:8765</code></pre>
+<p><code>%ACE_PY%</code> ist das Python aus der Umgebung von ACE-Step, <code>%DJ%</code> mein <code>ace_dj_server.py</code>. Beide Pfade
+sind relativ zur Batch-Datei (<code>%~dp0</code>). So übersteht der Start auch einen Umzug des Ordners.</p>
+<p>Der DJ-Server spricht mit ACE-Step über dessen lokale HTTP-Schnittstelle. Drei Aufrufe genügen:</p>
+<ol><li><code>/release_task</code> nimmt den Auftrag an und gibt eine Kennung zurück.</li><li><code>/query_result</code> wird mit dieser Kennung abgefragt, bis das Stück fertig ist.</li><li><code>/v1/audio</code> liefert die Datei.</li></ol>
+<p>Ein Auftrag sieht gekürzt so aus:</p>
+<pre class="bl-code"><code>payload = {
+    &quot;prompt&quot;: style[&quot;caption&quot;],
+    &quot;lyrics&quot;: style[&quot;lyrics&quot;],
+    &quot;bpm&quot;: style[&quot;bpm&quot;],
+    &quot;key_scale&quot;: style[&quot;key&quot;],
+    &quot;time_signature&quot;: &quot;4/4&quot;,
+    &quot;audio_duration&quot;: float(style[&quot;duration&quot;]),
+    &quot;audio_format&quot;: AUDIO_FMT,
+    &quot;inference_steps&quot;: INFER_STEPS,
+    &quot;task_type&quot;: &quot;text2music&quot;,
+}
+neg = &quot;background noise, hiss, static, white noise, lo-fi artifacts, muffled&quot;
+if style[&quot;vocal&quot;]:
+    payload[&quot;lm_cfg_scale&quot;] = 3.0
+    neg += &quot;, off-key vocals, out of tune singing, pitchy amateur vocals&quot;
+payload[&quot;lm_negative_prompt&quot;] = neg</code></pre>
+<p><code>AUDIO_FMT</code> und <code>INFER_STEPS</code> sind die zwei Werte aus dem ersten Punkt oben: FLAC und 20 Schritte.
+Der Negativ-Prompt gegen schiefen Gesang kommt nur dazu, wenn das Stück überhaupt Gesang hat.</p>
 <h2 id="stand">Stand</h2>
 <p>Beide Fassungen laufen lokal, nichts wird hochgeladen. Die Synthesizer-Fassung braucht nur einen
 Browser, die ACE-Fassung eine starke Grafikkarte. Fällt der ACE-Step-Server aus, startet der

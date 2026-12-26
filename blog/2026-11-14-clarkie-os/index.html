@@ -32,7 +32,7 @@
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">clarkie OS: Linux Mint im eigenen Design</h1>
-                <div class="bl-meta"><time datetime="2026-11-14">Sa, 14.11.2026</time><span class="pj-tech">Linux</span><span class="pj-tech">Linux Mint</span><span class="pj-tech">Bash</span></div>
+                <div class="bl-meta"><time datetime="2026-11-14">Sa, 14.11.2026</time> · geändert 26.12.2026<span class="pj-tech">Linux</span><span class="pj-tech">Linux Mint</span><span class="pj-tech">Bash</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-11-14-clarkie-os-hintergrund.jpg" alt="Einer der Hintergründe, gerendert mit bau_grafik.py in 3840 × 2160" width="1200" height="675" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Einer der Hintergründe, gerendert mit bau_grafik.py in 3840 × 2160</figcaption></figure><p>Auf meinem Laptop läuft jetzt clarkie OS: Linux Mint, umgebaut zu einem System im
@@ -58,11 +58,43 @@ Mint aussieht: Logos, das Startmenü-Symbol, die Mint-eigenen Programme.</p>
 <p><strong>Name.</strong> <code>PRETTY_NAME</code> heißt jetzt „clarkie OS 22.3“, ebenso die Anzeige in <code>lsb-release</code> und
 beim Anmelden. <code>ID=linuxmint</code> bleibt aber stehen, damit Updates weiter funktionieren. Die
 Originaldateien liegen als Sicherung daneben.</p>
+<h2 id="die-befehle-dazu">Die Befehle dazu</h2>
+<p>Ein eigenes Startbild meldet man bei Plymouth als Alternative an und baut danach die Startdateien neu. Der
+letzte Befehl zählt nach, ob das Theme wirklich darin gelandet ist:</p>
+<pre class="bl-code"><code>sudo install -d /usr/share/plymouth/themes/clarkie
+sudo install -m 644 plymouth/clarkie/* /usr/share/plymouth/themes/clarkie/
+sudo update-alternatives --install /usr/share/plymouth/themes/default.plymouth \
+    default.plymouth /usr/share/plymouth/themes/clarkie/clarkie.plymouth 300
+sudo update-alternatives --set default.plymouth /usr/share/plymouth/themes/clarkie/clarkie.plymouth
+sudo update-initramfs -u -k all
+lsinitramfs /boot/initrd.img-$(uname -r) | grep -c plymouth/themes/clarkie</code></pre>
+<p>Kommt am Ende <code>0</code> heraus, sieht man beim Start weiter das alte Bild.</p>
+<p>Die Symbol-Ebene ist ein Ordner mit einer kleinen Beschreibung. Entscheidend ist die Zeile <code>Inherits</code>. Was
+im eigenen Ordner fehlt, kommt von Papirus:</p>
+<pre class="bl-code"><code>[Icon Theme]
+Name=Clarkie-Symbole
+Inherits=Papirus-Dark,Adwaita,hicolor
+Directories=scalable/apps,scalable/places,symbolic/apps,symbolic/places</code></pre>
+<p>Umgeschaltet wird mit <code>gsettings</code>, als normaler Benutzer und ohne <code>sudo</code>:</p>
+<pre class="bl-code"><code>gsettings set org.cinnamon.desktop.interface icon-theme &#x27;Clarkie-Symbole&#x27;
+gsettings set org.cinnamon.desktop.interface gtk-theme &#x27;Clarkie&#x27;
+gsettings set org.cinnamon.theme name &#x27;Clarkie&#x27;
+gsettings set org.gnome.desktop.interface monospace-font-name &#x27;Cascadia Mono 11&#x27;</code></pre>
 <h2 id="fallen">Fallen</h2>
 <ul><li>Die grünen Ordner von Papirus entstehen durch umgebogene Symlinks. Ein Paket-Update setzt sie zurück.</li><li>Der Anmeldebildschirm (slick-greeter) setzt sein Logo unten links. Damit die Wortmarke nicht doppelt erscheint, hat der Anmelde-Hintergrund keine.</li><li><code>org.cinnamon.desktop.interface</code> hat keinen Schlüssel für die Monospace-Schrift. Sie steht unter <code>org.gnome.desktop.interface</code>.</li><li>Ein neues Uhrformat in der Leiste greift erst nach einem Neustart von Cinnamon.</li></ul>
 <h2 id="schlanker-als-vorher">Schlanker als vorher</h2>
 <p>Neben dem Aussehen habe ich unnötige Autostarts, Applets und Dienste abgeschaltet.</p>
 <div class="bl-tabelle"><table><thead><tr><th>Messwert</th><th>vorher</th><th>nachher</th></tr></thead><tbody><tr><td>Start bis Desktop</td><td>32,7 s</td><td>18,1 s</td></tr><tr><td>RAM nach dem Anmelden</td><td>1,3 GB</td><td>1,05 GB</td></tr><tr><td>Speicher der eigenen Programme (PSS)</td><td>719 MB</td><td>etwa 400 MB</td></tr></tbody></table></div>
+<p>Wo die Zeit beim Start bleibt, sagt systemd selbst. <code>blame</code> listet die Dauer je Dienst, <code>critical-chain</code>
+zeigt, worauf der Desktop wirklich gewartet hat. Der zweite Befehl ist der wichtigere, denn ein langsamer
+Dienst stört nicht, wenn nichts auf ihn wartet:</p>
+<pre class="bl-code"><code>systemd-analyze
+systemd-analyze critical-chain graphical.target
+systemd-analyze blame | head -15
+systemctl list-unit-files --state=enabled</code></pre>
+<p>Was nicht gebraucht wird, schaltet <code>sudo systemctl disable --now &lt;dienst&gt;</code> ab. Mit <code>enable --now</code> ist es
+wieder da. Die Programme, die beim Anmelden starten, liegen als <code>.desktop</code>-Dateien in <code>/etc/xdg/autostart</code>
+und <code>~/.config/autostart</code>.</p>
 <h2 id="neu-aufsetzen">Neu aufsetzen</h2>
 <p>Damit das alles beim nächsten Neuaufsetzen nicht verloren ist, gibt es zwei Wege. Der erste ist eine
 automatische Installation vom USB-Stick mit Preseed. Getippt werden nur Name und Passwort. Eine
@@ -74,6 +106,12 @@ Sicherungen an. Mit <code>--trocken</code> zeigt es nur, was es tun würde. Dazu
 und <code>--erzwingen</code>, um Schritte auszuwählen oder zu erzwingen. Gebaut habe ich die
 Dotfiles, während der Laptop aus war. Getestet sind sie bisher nur in einer Sandbox mit
 Attrappen, auf dem Laptop selbst noch nicht.</p>
+<p>Die Aufrufe in der Reihenfolge, in der man sie benutzen sollte:</p>
+<pre class="bl-code"><code>bash install.sh --liste               welche Schritte gibt es?
+bash install.sh --trocken             nur anzeigen
+bash install.sh --nur benutzer        nur einen Schritt
+bash install.sh --ohne design         alles außer einem Schritt
+bash install.sh</code></pre>
 <p>Nicht zu verwechseln mit ClarkieOS, dem Betriebssystem in Assembly.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/clarkie-os" rel="noopener" title="Privates Repo – Anmeldung nötig">Repo ansehen →</a><span class="link-tag" title="Privates Repo – Anmeldung nötig">Privat</span></div>

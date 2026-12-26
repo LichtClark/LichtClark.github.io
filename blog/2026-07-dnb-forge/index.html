@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-07-dnb-forge.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-07-dnb-forge.md</span><span class="link-tag">≈ 3 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-07-dnb-forge.md</span><span class="link-tag">≈ 4 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">DNB Forge: Drum and Bass zum Anklicken</h1>
-                <div class="bl-meta"><time datetime="2026-07">Juli 2026</time><span class="pj-tech">Musik</span><span class="pj-tech">Strudel</span></div>
+                <div class="bl-meta"><time datetime="2026-07">Juli 2026</time> · geändert 26.12.2026<span class="pj-tech">Musik</span><span class="pj-tech">Strudel</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-07-dnb-forge-oberflaeche.png" alt="DNB Forge mit acht Spuren links und dem erzeugten Strudel-Code rechts" width="1200" height="857" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · DNB Forge mit acht Spuren links und dem erzeugten Strudel-Code rechts</figcaption></figure><p>Strudel ist eine Umgebung, in der man Musik im Browser live programmiert. DNB Forge ist ein
@@ -64,6 +64,25 @@ aus der umgestimmten 808-Cowbell, bei 140 bis 150 BPM und ohne Sidechain. Mit Dr
 klang das nur nach Durcheinander.</p>
 <h2 id="was-knifflig-war">Was knifflig war</h2>
 <ul><li><strong>Ruckler beim Drehen.</strong> Jede Änderung am Knopf löste eine neue Auswertung aus, und Strudel kompiliert dabei neu. Beim Ziehen eines Knopfes stotterte die Musik. Jetzt wartet die Seite 150 ms, bis sich nichts mehr ändert, und übergibt dann einmal.</li><li><strong>Samples registrieren.</strong> Die Sample-Liste über den Editor einzuspielen brachte Fehler im Syntax-Hervorheber, weil die Dateipfade Prozentzeichen enthalten. Die Pfade sind je Segment kodiert, denn die Paketnamen haben Leerzeichen. Registriert wird deshalb global an der Engine vorbei.</li><li><strong>Nur über einen Server.</strong> Direkt als Datei geöffnet lädt der Browser keine Samples. Ein Startskript startet einen kleinen lokalen Webserver und öffnet die Seite.</li><li><strong>Zu viel Zufall.</strong> Frei gewürfelte Kombinationen klangen wirr. Eine kleine Regel räumt danach auf: Lead und Vocals spielen nie zusammen, ein Bass-Loop ersetzt den Sub, zu einem echten Break fällt die Percussion meist weg. Akkorde sind standardmäßig aus.</li><li><strong>Erst testen, dann einbauen.</strong> Strudel-Funktionen und Sample-Namen habe ich jedes Mal gegen die echte Engine geprüft. Ein falscher Name im erzeugten Code lässt sonst die ganze Auswertung scheitern, und das fällt erst beim Hören auf.</li></ul>
+<h2 id="starten-und-nachbauen">Starten und nachbauen</h2>
+<p>Das Startskript besteht im Kern aus drei Zeilen: in den eigenen Ordner wechseln, Browser öffnen,
+Webserver starten.</p>
+<pre class="bl-code"><code>cd /d &quot;%~dp0&quot;
+start &quot;&quot; http://localhost:8000
+python -m http.server 8000</code></pre>
+<p>Das Fenster muss offen bleiben, solange man spielt. Ohne den Server lädt der Browser die Seite zwar,
+aber keine Samples.</p>
+<p>Wer ohne den Baukasten anfangen möchte, kann auf strudel.cc direkt etwas eintippen. Dieses Beispiel
+ist absichtlich klein und nutzt nur Klänge, die Strudel mitbringt:</p>
+<pre class="bl-code"><code>setcpm(174/4)
+stack(
+  s(&quot;bd ~ ~ ~ ~ bd ~ ~&quot;),
+  s(&quot;~ ~ sd ~ ~ ~ sd ~&quot;),
+  s(&quot;hh*8&quot;).gain(.4),
+  note(&quot;c1 ~ ~ eb1 ~ ~ g1 ~&quot;).s(&quot;sawtooth&quot;).lpf(300).gain(.7)
+)</code></pre>
+<p>Zeile für Zeile:</p>
+<ul><li><code>setcpm(174/4)</code> stellt das Tempo ein. Strudel zählt Zyklen pro Minute, und ein Zyklus ist hier ein Takt mit vier Schlägen. Aus 174 Schlägen pro Minute werden so 43,5 Zyklen.</li><li><code>stack(…)</code> spielt alles darin gleichzeitig.</li><li>In den Anführungszeichen teilen sich die Einträge den Takt gleichmäßig. <code>~</code> ist eine Pause. Acht Einträge sind Achtel, die Snare fällt damit auf die Schläge 2 und 4.</li><li><code>hh*8</code> ist die Kurzform für acht Hi-Hats.</li><li><code>.lpf(300)</code> ist der Tiefpass, der aus der Sägezahnwelle einen Bass macht. Genau diesen Wert bewegt in DNB Forge der Filter-Knopf.</li></ul>
 <h2 id="spaeter-dazugekommen">Später dazugekommen</h2>
 <ul><li><strong>MP3-Decks:</strong> zwei Decks im Stil einer DJ-Software für eigene Dateien. Tempo und Beat-Raster erkennt die Seite selbst per Autokorrelation, mit Auflösung von halbem und doppeltem Tempo. Dazu Sync, Loops, 3-Band-EQ, Crossfader und ein automatischer Übergang über 8 bis 64 Schläge mit Bass-Tausch.</li><li><strong>Auto-DJ:</strong> gleicht geladene Stücke auf ein Ziel-Tempo an (Drum and Bass 174, Psytrance 146) und legt einen einfachen Beat darunter.</li><li><strong>Live-Coder:</strong> ein Panel, das den Code sichtbar selbst tippt, mit Tippfehlern und Korrekturen. Im Automatikbetrieb ändert es alle 2 bis 16 Takte etwas. Auf Wunsch entscheidet ein lokales Sprachmodell über Ollama, was sich ändert. Es darf dabei nur gültige Optionen wählen und keine gesperrten Spuren anfassen.</li></ul>
 <p>Alles ist auf Deutsch beschriftet und läuft lokal. Strudel selbst steht unter AGPL-3.0.</p>

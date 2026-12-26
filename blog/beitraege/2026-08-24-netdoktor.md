@@ -1,6 +1,7 @@
 ---
 titel: NetDoktor: wenn das Netz kurz weg ist
 datum: 2026-08-24
+geaendert: 2026-12-26
 tags: Netzwerk, PowerShell, Windows
 bild: bilder/2026-08-24-netdoktor-banner.png
 bildtext: NetDoktor sucht die kurzen Aussetzer, die beim Nachsehen schon wieder vorbei sind
@@ -50,6 +51,57 @@ Die Aussetzer, die ich bisher gesehen habe, gingen fast immer auf eins von drei 
 Bei mir kamen die ersten beiden zusammen. `monitor` hilft beim Auseinanderhalten: Es markiert
 Link-Wechsel mit `L` und Routen-Wechsel mit `R`. So sieht man, ob die Karte den Link verliert
 oder Windows nur umleitet.
+
+## Selbst nachsehen, auch ohne NetDoktor
+
+Alle drei Klassiker lassen sich mit Bordmitteln prüfen. Zuerst die Metrik. Hier zählt, ob ein Adapter
+mit dem Status `Disconnected` eine kleinere Zahl hat als der aktive:
+
+```
+Get-NetIPInterface -AddressFamily IPv4 | Sort-Object InterfaceMetric |
+    Format-Table InterfaceAlias, InterfaceMetric, ConnectionState
+Get-NetRoute -DestinationPrefix 0.0.0.0/0
+```
+
+Behoben wird es, indem der unbenutzte Adapter eine sehr schlechte Metrik bekommt und der aktive eine
+gute. Genau diese zwei Zeilen führt auch NetDoktor aus, mit den passenden Namen:
+
+```
+Set-NetIPInterface -InterfaceAlias "WLAN" -InterfaceMetric 9999
+Set-NetIPInterface -InterfaceAlias "Ethernet" -InterfaceMetric 10
+```
+
+Zurück geht es mit `-AutomaticMetric Enabled`. Die Stromsparfunktionen der Karte zeigt der nächste
+Befehl. Die Bezeichnungen hängen vom Treiber ab, gesucht sind Einträge wie Green Ethernet oder EEE:
+
+```
+Get-NetAdapterAdvancedProperty -Name "Ethernet"
+```
+
+Und so sieht man, welcher Prozess die meisten UDP-Ports hält:
+
+```
+Get-NetUDPEndpoint | Group-Object OwningProcess | Sort-Object Count -Descending |
+    Select-Object -First 5 Count, Name
+```
+
+Die Spalte `Name` ist die Prozessnummer. Mit `Get-Process -Id <Nummer>` wird daraus ein Programmname.
+
+## NetDoktor im Einsatz
+
+Der übliche Ablauf ist: nachsehen, trocken durchspielen, einzeln beheben.
+
+```
+netdoktor                          Diagnose, ändert nichts
+netdoktor fix -DryRun              nur zeigen, was passieren würde
+netdoktor fix -Only NET-METRIC     nur einen Befund beheben
+netdoktor undo                     letzte Änderung zurücknehmen
+netdoktor check -Json > funde.json
+netdoktor monitor -Duration 3600 -Target 192.168.1.1,8.8.8.8
+```
+
+Zwei Ziele bei `monitor` sind Absicht: der eigene Router und ein Server im Internet. Fallen beide aus,
+liegt es am PC, am Kabel oder am Router. Fällt nur das zweite aus, liegt das Problem dahinter.
 
 ## Wenn das Kabel unschuldig ist
 

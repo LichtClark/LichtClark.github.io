@@ -32,7 +32,7 @@
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">BrowserLab: Netzwerklabore ohne Cisco-Geräte</h1>
-                <div class="bl-meta"><time datetime="2026-09-02">Mi, 02.09.2026</time><span class="pj-tech">CCNP</span><span class="pj-tech">Netzwerk</span><span class="pj-tech">JavaScript</span></div>
+                <div class="bl-meta"><time datetime="2026-09-02">Mi, 02.09.2026</time> · geändert 26.12.2026<span class="pj-tech">CCNP</span><span class="pj-tech">Netzwerk</span><span class="pj-tech">JavaScript</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-09-02-browserlab-ospf-dreieck.png" alt="Das Übungslab OSPF-Dreieck nach „Lösung einspielen“. Alle drei Ziele sind erfüllt, die Konsole zeigt die Nachbarn und die gelernten Routen von R1." width="1200" height="737" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Das Übungslab OSPF-Dreieck nach „Lösung einspielen“. Alle drei Ziele sind erfüllt, die Konsole zeigt die Nachbarn und die gelernten Routen von R1.</figcaption></figure><p>BrowserLab ist ein Netzwerksimulator, der im Browser läuft und CCNA/CCNP-Übungslabs abspielt.
@@ -63,12 +63,32 @@ Themen-Konfiguration heraus und behält die Grundkonfiguration. Die herausgelös
 dann die Musterlösung. Beim Öffnen ist deshalb kein Ziel erfüllt. Troubleshooting-Labs bleiben,
 wie sie sind: Dort ist der eingebaute Fehler die Aufgabe, und die Ziele bleiben rot, bis er
 behoben ist.</p>
+<h2 id="ein-lab-ohne-oberflaeche">Ein Lab ohne Oberfläche</h2>
+<p>Zum Ausprobieren muss kein Browser offen sein. <code>tools/try.js</code> lädt ein Lab samt Startkonfiguration in
+Node und tippt Befehle auf einem Gerät. Ein <code>@</code> davor heißt Konfigurationsmodus, ein <code>!</code> wechselt das
+Gerät:</p>
+<pre class="bl-code"><code>node tools/try.js &lt;lab&gt; R1 &quot;show ip route&quot; &quot;@interface e0/0&quot; &quot;@ip ospf cost 50&quot; &quot;!R2&quot; &quot;show ip ospf neighbor&quot;</code></pre>
+<p>Im Lab selbst geht alles wie am Gerät. Für das OSPF-Dreieck auf dem Titelbild sieht eine typische
+Runde so aus, hier für einen Router mit einem Beispielnetz:</p>
+<pre class="bl-code"><code>R1# configure terminal
+R1(config)# router ospf 1
+R1(config-router)# router-id 1.1.1.1
+R1(config-router)# network 10.0.12.0 0.0.0.3 area 0
+R1(config-router)# end
+R1# show ip ospf neighbor
+R1# show ip route ospf</code></pre>
 <h2 id="so-genau-wie-moeglich">So genau wie möglich</h2>
 <p>Das Ziel war: gleiche Befehle, gleiche Ausgaben, gleiche Fehlermeldungen wie am echten Gerät. Als
 Maßstab dient ein IOSv 15.6, an dem ich Befehlsbäume, Ausgaben und Meldungen abgeerntet habe.
 Mehrere Testsuiten halten das fest. Anfang September bestanden 212 von 212 IOS-Prüfungen und 793
 von 793 Szenarien an echten Labs.</p>
 <figure class="media bl-bild"><img src="../bilder/2026-09-02-browserlab-tests.png" alt="Terminal mit den Ergebnissen der vier Testsuiten und des Befehlsabgleichs" width="985" height="483" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Die Testläufe, für diesen Text im Dezember noch einmal ausgeführt</figcaption></figure>
+<p>Diese Befehle laufen nach jeder Änderung. Ein Filter am Ende schränkt auf einen Teil ein:</p>
+<pre class="bl-code"><code>node tools/run-tests.js ios      IOS-Konformität
+node tools/run-tests.js lab      Szenarien an echten Labs
+node tools/run-tests.js alle     alle Labs laden und anpingen
+node tools/plugin-tests.js       Plugins wie NTP oder VRRP</code></pre>
+<p>Zum Schreiben dieses Abschnitts habe ich den ersten noch einmal gestartet: 212 von 212 bestanden.</p>
 <p>Ein Teil der Fallen, in die ich dabei gelaufen bin:</p>
 <ul><li><strong>Hintergrund-Tabs.</strong> Ein Browser drosselt die Timer eines versteckten Tabs stark. Lange Tests im Browser sahen deshalb aus, als hingen sie. Die Suiten laufen seitdem in Node, ohne Oberfläche.</li><li><strong>Stumme Fehler.</strong> In den Node-Läufen war <code>console.error</code> abgeschaltet. Eine nie definierte Variable im OSPFv3-Code, ein Rest eines Umbaus, ließ die komplette Neuberechnung mancher Labs platzen, und keiner sah es. Aufgefallen ist es erst in der Browser-Konsole. Jetzt sammelt die Engine solche Fehler, und der Rauchtest über alle Labs meldet sie.</li><li><strong>Verlorene Prüfungen.</strong> Beim Laden kopiert BrowserLab ein Lab mit <code>JSON.parse(JSON.stringify(…))</code>. Das wirft Funktionen weg, auch die Prüffunktionen der Ziele. Die Aufgabe wird seitdem direkt vom Original übernommen.</li></ul>
 <h2 id="unveroeffentlicht">Unveröffentlicht</h2>

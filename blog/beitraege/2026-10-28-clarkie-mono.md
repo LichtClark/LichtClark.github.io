@@ -1,6 +1,7 @@
 ---
 titel: Eine eigene Schrift: Clarkie Mono
 datum: 2026-10-28
+geaendert: 2026-12-26
 tags: Schrift, Python, clarkie.de
 bild: bilder/2026-10-28-clarkie-mono-schriftmuster.png
 bildtext: Schriftmuster von Clarkie Mono: alle Strichenden im selben Winkel angeschnitten, Null mit Strich, i und l mit Füßen.
@@ -46,6 +47,33 @@ eine Kappe: `"s"` für den Schrägschnitt oder `"b"` für stumpf, wenn der Stric
 stößt. Die Stämme stehen bei 95, 300 und 505 Einheiten. Wer ein Zeichen ändern will, ändert ein
 paar Zahlen und baut neu.
 
+So stehen ein paar Buchstaben wirklich im Skript. `XL`, `XM` und `XR` sind die drei Stämme, `CAP` ist die
+Versalhöhe, `YT`, `YM` und `YB` sind die Höhen der waagrechten Striche:
+
+```
+XL, XM, XR = 95, 300, 505
+YT, YM, YB = 655, 350, 45
+
+g("H", V(XL, 0, CAP, "s", "s"), V(XR, 0, CAP, "s", "s"), Hz(YM, XL, XR, "b", "b"))
+g("L", V(XL, 0, CAP, "b", "s"), Hz(YB, XL, R, "b", "s"))
+g("E", V(XL, 0, CAP, "b", "b"), Hz(YT, XL, R, "b", "s"),
+       Hz(YM, XL, 480, "b", "s"), Hz(YB, XL, R, "b", "s"))
+```
+
+Beim H liest sich das so: ein Stamm links, ein Stamm rechts, beide oben und unten schräg geschnitten.
+Dazwischen ein Querstrich auf mittlerer Höhe, der an beiden Seiten stumpf an einen Stamm stößt. Die
+Umlaute sind keine eigenen Zeichnungen, sie sind A, O und U mit zwei Punkten.
+
+Gebaut wird mit einem Aufruf. Neben den beiden Schriftdateien entsteht ein Übersichtsblatt mit allen
+Zeichen, auf dem Fehler sofort auffallen:
+
+```
+pip install fonttools shapely brotli
+python build_font.py
+```
+
+`brotli` braucht fontTools für WOFF2, ohne es klappt nur die TTF.
+
 ## Maße
 
 | | Einheiten von 1000 |
@@ -70,3 +98,18 @@ Die WOFF2-Datei für die Website ist 4128 Byte groß, die TTF zum Installieren 1
 
 Auf clarkie.de lädt `style.css` die WOFF2-Datei per `@font-face`. Fehlt sie, springt Courier New
 ein.
+
+Eingebunden ist das in wenigen Zeilen:
+
+```
+@font-face {
+  font-family: "Clarkie Mono";
+  src: url("/assets/fonts/ClarkieMono-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+:root { --mono: "Clarkie Mono", "Courier New", monospace; }
+body  { font-family: var(--mono); }
+```
+
+`font-display: swap` zeigt den Text sofort in der Ersatzschrift und tauscht ihn aus, sobald die Datei da
+ist. Bei gut 4 KB sieht man den Wechsel kaum.

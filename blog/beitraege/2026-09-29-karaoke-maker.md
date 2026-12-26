@@ -1,6 +1,7 @@
 ---
 titel: Karaoke Maker: jedes Lied zum Mitsingen
 datum: 2026-09-29
+geaendert: 2026-12-26
 tags: Musik, Python, Whisper
 link: https://git.clarkie.de/dasho/karaoke-maker
 linktext: Repo ansehen
@@ -32,6 +33,28 @@ Für die Wortzeiten läuft faster-whisper mit large-v3-turbo. Die Zeiten von Whi
 0,5 s zu früh, weil das erste Wort einer Phrase am Ende der vorigen klebte. Deshalb richtet ein
 zweiter Schritt den fertigen Text per CTC-Feinausrichtung auf die Gesangsspur aus, Wort für Wort.
 Die Notenbahn zeigt die Tonhöhe der Originalstimme je Wort.
+
+Der Aufruf von Whisper ist kurz, aber fast jede Einstellung hat eine Vorgeschichte:
+
+```
+segments, info = model.transcribe(
+    audio,
+    word_timestamps=True,
+    vad_filter=True,
+    vad_parameters={"min_silence_duration_ms": 700, "speech_pad_ms": 300},
+    beam_size=5,
+    condition_on_previous_text=False,
+    temperature=[0.0, 0.2, 0.4],
+    no_speech_threshold=0.6,
+)
+```
+
+- `word_timestamps` liefert Zeiten je Wort statt je Satz.
+- `vad_filter` überspringt Stellen ohne Stimme. Sonst erfindet Whisper im Zwischenspiel Text.
+- `condition_on_previous_text=False` nimmt Whisper das Gedächtnis an den vorigen Abschnitt. Das macht
+  Wiederholungsschleifen seltener.
+- `temperature` als Liste heißt: erst streng lesen und nur lockerer werden, wenn das Ergebnis schlecht
+  ist.
 
 ## Singen und Wertung
 
@@ -67,6 +90,27 @@ In der ersten Fassung brauchte ein Lied 35,6 Sekunden. Danach bleiben die Modell
 Grafikkarte, die Gesangsspur geht direkt als Array an Whisper, Online-Abfragen laufen parallel, und
 das nächste Lied wird schon vorbereitet. Jetzt sind es 13,7 Sekunden, zwölf Lieder in 124 Sekunden.
 
+## Einrichten und starten
+
+```
+INSTALL.bat          eigene Python-Umgebung mit torch für CUDA
+START.bat            Server starten, öffnet http://localhost:8020
+START-KONSOLE.bat    dasselbe mit sichtbarer Konsole zur Fehlersuche
+```
+
+Nach jedem `git pull` muss `INSTALL.bat` noch einmal laufen, damit neue Pakete dazukommen. Den Port
+ändert die Umgebungsvariable `KARAOKE_PORT`.
+
+Wer nur Stimme und Musik trennen will, braucht mein Programm nicht. Das Modell der ersten Fassung hat
+eine eigene Kommandozeile:
+
+```
+pip install demucs
+demucs --two-stems=vocals lied.mp3
+```
+
+Heraus kommen `vocals.wav` und `no_vocals.wav` in einem Unterordner von `separated`.
+
 ## Ein Installer in einer Datei
 
 Das Programm sollte als eine einzige Datei ohne Internet installierbar sein. Windows und Inno Setup
@@ -75,3 +119,11 @@ als int8-Modell: gleiche Erkennung, dreimal schneller. Das Ganze steckt als 7z-A
 selbstentpackenden Starter. Eine Falle zum Schluss: Heißt eine EXE ohne Manifest „Setup“, verlangt
 Windows Administratorrechte. Ein eigenes Manifest erlaubt jetzt die Installation nur für den eigenen
 Benutzer.
+
+Gebaut wird in drei Stufen, vom Programmordner bis zur einen großen Datei:
+
+```
+powershell -ExecutionPolicy Bypass -File exe\BAUEN.ps1
+powershell -ExecutionPolicy Bypass -File exe\BAUEN.ps1 -Installer
+powershell -ExecutionPolicy Bypass -File exe\BAUEN.ps1 -EineDatei
+```

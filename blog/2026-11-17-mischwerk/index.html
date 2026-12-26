@@ -32,7 +32,7 @@
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Mischwerk: ein DJ mit vier Spuren</h1>
-                <div class="bl-meta"><time datetime="2026-11-17">Di, 17.11.2026</time><span class="pj-tech">Musik</span><span class="pj-tech">Python</span><span class="pj-tech">FastAPI</span></div>
+                <div class="bl-meta"><time datetime="2026-11-17">Di, 17.11.2026</time> · geändert 26.12.2026<span class="pj-tech">Musik</span><span class="pj-tech">Python</span><span class="pj-tech">FastAPI</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-11-17-mischwerk-pult.png" alt="Das Pult mit den Spuren A bis D, Kanälen und Effekt-Einheit (Liednamen ausgeblendet)" width="1200" height="592" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Das Pult mit den Spuren A bis D, Kanälen und Effekt-Einheit (Liednamen ausgeblendet)</figcaption></figure><p>Mischwerk ist ein automatischer DJ mit vier Spuren. Er mischt beatgenau und harmonisch passend,
@@ -79,8 +79,24 @@ kommt nur etwa alle 40 Sekunden und geht nie ganz zu: Das Gate fällt höchstens
 „raus“ heißt nach hinten, also 12 dB leiser und dumpfer.</p>
 <p>Damit es nicht nach Zufall klingt, wählt der DJ je Lied zwei große und zwei kleine Kniffe als Motiv.
 Sie kehren an denselben Stellen jeder 16-Takt-Phrase wieder, etwa jedes fünfte Mal abgewandelt.</p>
+<h2 id="starten-und-einrichten">Starten und einrichten</h2>
+<pre class="bl-code"><code>python server.py                                       öffnet das Pult auf Port 8050
+python server.py --no-browser --stay                   nur der Server, bleibt an
+python server.py --port 8052 --no-browser --nur-lesen  Prüf-Instanz neben der laufenden</code></pre>
+<p><code>--nur-lesen</code> habe ich zum Testen eingebaut. Diese Instanz misst und schneidet nichts, kommt der
+laufenden also nicht in die Quere. Ohne <code>--stay</code> beendet sich der Server, wenn das letzte Fenster zugeht.</p>
 <h2 id="gemessen">Gemessen</h2>
 <ul><li><strong>Strecken.</strong> ffmpegs atempo wanderte beim Angleichen um ±20 ms, das klang nach Galopp. Mit rubberband und Einstellungen für Schlagzeug sind es ±3 ms, auch beim Gesang.</li><li><strong>Drum and Bass als 116 BPM.</strong> Der Two-Step wiederholt sich alle anderthalb Schläge, deshalb kam 174 als 116 heraus. Die Analyse prüft jetzt die Kandidaten ×1,5, ×⅔, ×2 und ×½ auf Taktebene. Danach stimmte das Tempo bei 25 von 25 bekannten Titeln.</li><li><strong>Genre.</strong> Nur nach Tempo landeten UK-Bass und Dubstep bei 140 BPM im Techno. Jetzt zählt auch, wie viele Schläge einen Kick haben.</li><li><strong>Spuren C und D blieben still.</strong> Der Gast auf Spur C wurde als Letztes geplant, da waren die Takte schon mit Füllern belegt. Er wird jetzt zuerst eingeplant.</li></ul>
+<p>Der Filter für das Angleichen sieht so aus. <code>tempo</code> ist das Verhältnis der Geschwindigkeiten, <code>pitch</code> die
+Tonhöhe:</p>
+<pre class="bl-code"><code>rubberband=tempo=1.028571:pitch=1.0:transients=crisp:detector=percussive:phase=independent</code></pre>
+<p>Im Beispiel wird ein Lied mit 140 BPM auf 144 gebracht, 144 geteilt durch 140. Einen Halbton höher wäre
+<code>pitch=1.059463</code>, die zwölfte Wurzel aus 2. Bei Gesang kommt <code>formant=preserved</code> dazu, damit eine höher
+gestimmte Stimme nicht nach Zeichentrick klingt. Zum Vergleichen am eigenen Lied:</p>
+<pre class="bl-code"><code>ffmpeg -i lied.mp3 -af &quot;atempo=1.028571&quot; a.wav
+ffmpeg -i lied.mp3 -af &quot;rubberband=tempo=1.028571:transients=crisp:detector=percussive&quot; b.wav</code></pre>
+<p>Der zweite Aufruf braucht ein ffmpeg, das mit librubberband gebaut ist. Ob das so ist, zeigt
+<code>ffmpeg -filters</code>, dort muss <code>rubberband</code> in der Liste stehen.</p>
 <p>In den Testläufen am 17. November kamen rund 8,5 Kniffe pro Minute. Alle acht Übergangsarten
 liefen ohne Fehler, und Stille gab es nur in einer gewollten Pause von höchstens 0,3 Sekunden.</p>
             </div>

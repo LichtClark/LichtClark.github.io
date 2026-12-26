@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-09-23-expense-splitter-kamera.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-09-23-expense-splitter-kamera.md</span><span class="link-tag">≈ 3 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-09-23-expense-splitter-kamera.md</span><span class="link-tag">≈ 4 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Expense Splitter liest Belege mit der Kamera</h1>
-                <div class="bl-meta"><time datetime="2026-09-23">Mi, 23.09.2026</time><span class="pj-tech">Browser</span><span class="pj-tech">PWA</span><span class="pj-tech">OCR</span></div>
+                <div class="bl-meta"><time datetime="2026-09-23">Mi, 23.09.2026</time> · geändert 26.12.2026<span class="pj-tech">Browser</span><span class="pj-tech">PWA</span><span class="pj-tech">OCR</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-09-23-expense-splitter-kamera-ablauf.png" alt="Vom Foto zum Betrag an einem selbst erzeugten Testbon. Ecken und Ergebnis stammen aus echten Läufen von docscan.js und parseReceipt(), der OCR-Text mit typischen Lesefehlern ist nachgestellt." width="1185" height="554" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Vom Foto zum Betrag an einem selbst erzeugten Testbon. Ecken und Ergebnis stammen aus echten Läufen von docscan.js und parseReceipt(), der OCR-Text mit typischen Lesefehlern ist nachgestellt.</figcaption></figure><p>Der Expense Splitter teilt Gruppenausgaben fair auf: wer was bezahlt hat und wer wem wie viel
@@ -58,6 +58,17 @@ im Kontrast angehoben und auf höchstens 1800 × 3200 Pixel begrenzt.</p>
 Spalte) trennten die rechte Preisspalte vom Rest und verloren die Beträge. Modus 6 liest den Bon
 als einen Textblock und behält die Zeilen zusammen. Ist das Ergebnis unsicher, folgt ein zweiter
 Durchgang mit Modus 11 für verstreuten Text.</p>
+<p>Im Code ist das ein einziger Wert, der vor jedem Lesen gesetzt wird. Die Dateien kommen alle vom
+eigenen Server, deshalb ist auch der Umweg über einen Blob-Worker abgeschaltet:</p>
+<pre class="bl-code"><code>const worker = await Tesseract.createWorker(&#x27;deu&#x27;, 1, { workerBlobURL: false, /* eigene Pfade */ });
+await worker.setParameters({ tessedit_pageseg_mode: &#x27;6&#x27; });
+const { data } = await worker.recognize(bild);</code></pre>
+<p>Wer den Unterschied selbst sehen will, kann ihn am PC mit dem Kommandozeilenprogramm von Tesseract
+nachstellen. Bei Modus 4 fehlen auf vielen Bons die Preise, bei Modus 6 stehen sie in der Zeile:</p>
+<pre class="bl-code"><code>tesseract bon.png stdout -l deu --psm 4
+tesseract bon.png stdout -l deu --psm 6</code></pre>
+<p>Zwei Scans dürfen nie gleichzeitig laufen. Einstellung und Lesen gehören zusammen, sonst liest der
+erste Scan mit dem Modus des zweiten. Die App stellt sie deshalb in eine Warteschlange.</p>
 <h2 id="aus-text-werden-zahlen">Aus Text werden Zahlen</h2>
 <p>Die eigentliche Arbeit macht <code>parseReceipt()</code>. Es ordnet jede Zeile ein: Summe, Zahlung,
 Zwischensumme oder Rauschen. Dabei</p>
@@ -65,6 +76,10 @@ Zwischensumme oder Rauschen. Dabei</p>
 <p>Bei Franken, Kronen, Złoty, Pfund oder Dollar stellt sich die Währung um. Liegt die App daneben,
 tippt man einen der anderen Beträge vom Beleg an. Was man selbst eingetippt hat, überschreibt sie
 nie.</p>
+<p>Ein paar echte Fälle, an denen man sieht, warum das nicht mit einem einzigen Suchmuster geht:</p>
+<div class="bl-tabelle"><table><thead><tr><th>Auf dem Bon gelesen</th><th>Bedeutung</th></tr></thead><tbody><tr><td><code>2O,OO</code></td><td>20,00, das O ist eine Null</td></tr><tr><td><code>32.3S</code></td><td>32,35, das S ist eine Fünf</td></tr><tr><td><code>l2,5O</code></td><td>12,50</td></tr><tr><td><code>5UMME</code></td><td>Summe</td></tr><tr><td><code>0,2l</code></td><td>bleibt eine Menge, kein Preis</td></tr><tr><td><code>6x0,33</code></td><td>bleibt eine Menge, kein Preis</td></tr></tbody></table></div>
+<p>Die letzten beiden Zeilen sind die gemeinen. Repariert man zu eifrig, wird aus einem Glas Cola ein
+Betrag. Die Korrektur arbeitet deshalb Wort für Wort und nicht über den ganzen Text.</p>
 <h2 id="die-lektion-vom-auswendiglernen">Die Lektion vom Auswendiglernen</h2>
 <p>Mein erster Parser bestand eine Sammlung von 84 Bons aus acht Ländern. Dann kam eine zweite
 Sammlung mit 61 gezielt schweren Bons aus zwölf Ländern, und er las nur 32 davon richtig. Er

@@ -1,6 +1,7 @@
 ---
 titel: PowerPilot: der Energieplan schaltet sich selbst
 datum: 2026-09-24
+geaendert: 2026-12-26
 tags: Windows, C#, .NET
 bild: bilder/2026-09-24-powerpilot-status.png
 bildtext: Das Statusfenster: aktuelle Stufe, Messwerte, die letzten zehn Minuten und die größten Verbraucher
@@ -55,6 +56,26 @@ abschalten. Und in WinForms ist `Control.Visible` nach `ShowDialog()` immer `fal
 darauf prüft, prüft ins Leere. Beinahe hätte das im Willkommensdialog das Angleichen der Zeiten
 stillgelegt.
 
+## Den eigenen PC prüfen
+
+Ob einen die ersten Fallen auch treffen, sieht man mit `powercfg`, das in Windows steckt:
+
+```
+powercfg /list                                                     alle Pläne
+powercfg /getactivescheme                                          der aktive
+powercfg /query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE               Standby in Sekunden, als Hexzahl
+powercfg /query SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX       Obergrenze der CPU in Prozent
+powercfg /requests                                                 wer hält den PC wach? (als Admin)
+```
+
+`0x00000384` bei Standby sind 900 Sekunden, also die Viertelstunde, die mich erwischt hat. Eine
+Obergrenze von `0x00000014` sind die 20 Prozent aus der zweiten Falle. Ändern lässt sich der Standby am
+Netzteil im aktiven Plan mit einer Zeile, `0` heißt nie:
+
+```
+powercfg /change standby-timeout-ac 0
+```
+
 ## Gebaut ohne Visual Studio
 
 PowerPilot ist C# auf dem .NET Framework 4.8, das in Windows ohnehin steckt. Kompiliert wird mit
@@ -64,6 +85,15 @@ Laufzeit. Die EXE ist etwa 230 KB groß, der Quelltext hat 5 265 Zeilen.
 Die Oberfläche hat eigene Steuerelemente im clarkie-Stil. NumericUpDown, TabControl und CheckBox
 lassen sich in WinForms nicht dunkel färben, also habe ich sie nachgebaut. Seit dem 11. Oktober
 zählt auch der Arbeitsspeicher mit.
+
+Gebaut wird mit einem Befehl:
+
+```
+powershell -ExecutionPolicy Bypass -File build.ps1
+```
+
+Mit dem alten `csc.exe` aus dem .NET Framework geht es nicht, der versteht nur C# 5. Das Skript nimmt
+deshalb die `csc.dll` aus dem SDK, übersetzt aber gegen die Bibliotheken des Frameworks.
 
 Zum Prüfen gibt es vier Schalter:
 
@@ -76,3 +106,13 @@ Zum Prüfen gibt es vier Schalter:
 
 Eine Messung dauert etwa 3 Millisekunden und läuft alle 2 Sekunden. Version 1.0.0 liegt als Release
 im Repo. Inzwischen steckt PowerPilot auch als Baustein im Nachrüster.
+
+Nach jeder Änderung ist die Reihenfolge fest: erst der Selbsttest, dann ein Trockenlauf, erst dann darf
+das Programm wirklich umschalten.
+
+```
+PowerPilot.exe --selbsttest
+PowerPilot.exe --messen 60
+PowerPilot.exe --trocken
+PowerPilot.exe --beenden
+```

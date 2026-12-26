@@ -1,6 +1,7 @@
 ---
 titel: Netzkoffer: alle Netzwerk-Werkzeuge in einem Programm
 datum: 2026-11-02
+geaendert: 2026-12-26
 tags: Netzwerk, Go
 bild: bilder/2026-11-02-netzkoffer-banner.png
 bildtext: Netzkoffer: 51 Netzwerk-Werkzeuge in einer einzigen Exe
@@ -28,6 +29,24 @@ Datei. Ein neues Werkzeug ist damit eine neue Datei, sonst nichts. Dazu kommen w
 Bibliotheken: gopacket für Pakete, miekg/dns für DNS, x/crypto für SSH und go.bug.st/serial für
 die serielle Konsole.
 
+## Ein paar Aufrufe
+
+```
+netzkoffer ping 1.1.1.1 -n 3
+netzkoffer mtr 1.1.1.1 -c 20
+netzkoffer dns clarkie.de -type MX -server 1.1.1.1
+netzkoffer dnspfad clarkie.de               welchen Weg nimmt eine Namensabfrage?
+netzkoffer cert clarkie.de                  Zertifikat und Ablaufdatum
+netzkoffer netstat -l                       nur Ports, an denen jemand lauscht
+netzkoffer uptime https://clarkie.de -n 5
+netzkoffer weltping clarkie.de -c DE,US,JP  Ping aus anderen Ländern
+```
+
+Der Unterschied zwischen `traceroute` und `mtr` ist die Zeit. Traceroute misst jeden Sprung einmal. `mtr`
+misst in Runden weiter und zeigt den Verlust je Sprung. Verlust an einem Sprung in der Mitte, der
+dahinter wieder verschwindet, ist meist harmlos. Der Router beantwortet Pings dann nur nicht mit Vorrang.
+Ernst wird es, wenn der Verlust ab einer Stelle bis zum Ziel bleibt.
+
 ## Ohne Adminrechte, wo es geht
 
 Ping und Traceroute brauchen normalerweise Rohsockets und damit Adminrechte. Netzkoffer nutzt
@@ -52,12 +71,56 @@ eine Adresse in einem Netz liegt:
 
 ![Terminal mit Subnetz-Aufteilung und Prüfung einer Adresse](bilder/2026-11-02-netzkoffer-rechner.png "Echte Ausgabe, mit Adressen aus den Dokumentationsbereichen")
 
+Einzelne Adressen rechnet `ipcalc`. Die Ausgabe, hier gekürzt, zeigt alles, was man in einer Prüfung von
+Hand herleiten muss:
+
+```
+netzkoffer ipcalc 192.0.2.77/26
+
+  Netzmaske          255.255.255.192   /26
+  Wildcard-Maske     0.0.0.63
+  Netzadresse        192.0.2.64
+  Broadcast          192.0.2.127
+  Erster Host        192.0.2.65
+  Letzter Host       192.0.2.126
+  Hosts nutzbar      62
+```
+
+Und so sieht eine Aufteilung nach Bedarf aus:
+
+```
+netzkoffer subnetze 192.0.2.0/24 -hosts 50,20,10
+
+  Nr.  Bedarf  Netz/Präfix    Host-Bereich              Broadcast    Hosts
+    1      50  192.0.2.0/26   192.0.2.1 – 192.0.2.62    192.0.2.63      62
+    2      20  192.0.2.64/27  192.0.2.65 – 192.0.2.94   192.0.2.95      30
+    3      10  192.0.2.96/28  192.0.2.97 – 192.0.2.110  192.0.2.111     14
+  · Frei: ab 192.0.2.112 noch 144 Adressen.
+```
+
+Der Rechenweg dahinter: das größte Netz zuerst, dann jeweils die kleinste Zweierpotenz, in die Bedarf plus
+Netz- und Broadcast-Adresse passen. 50 Hosts brauchen 52 Adressen, also 64, also `/26`.
+
 ## An welchem Port hänge ich?
 
 Das Werkzeug „Nachbarn“ zeigt, an welchem Switch-Port der Rechner hängt. Es sendet dafür nichts,
 sondern lauscht auf LLDP- und CDP-Ankündigungen, die Switches ohnehin regelmäßig verschicken.
 Ein Test baut dafür echte LLDP-Pakete mit gopacket und prüft, ob Switch, Port und VLAN richtig
 erkannt werden. Die Länge jedes Feldes muss man dabei selbst eintragen.
+
+Gefiltert wird dabei schon im Treiber, damit nur die richtigen Pakete ankommen. LLDP hat einen eigenen
+Ethertype, CDP eine feste Zieladresse:
+
+```
+netzkoffer nachbarn
+
+# Filter im Hintergrund, funktioniert so auch in Wireshark und tcpdump:
+ether proto 0x88cc or ether dst 01:00:0c:cc:cc:cc
+```
+
+Etwas Geduld gehört dazu. Üblich sind Ankündigungen alle 30 Sekunden bei LLDP und alle 60 bei CDP. Am
+Cisco-Switch selbst zeigt `show lldp neighbors detail` oder `show cdp neighbors detail` die andere
+Richtung. LLDP muss dort oft erst mit `lldp run` eingeschaltet werden.
 
 ## Bedienung im Terminal
 
@@ -74,3 +137,24 @@ erkannt werden. Die Länge jedes Feldes muss man dabei selbst eintragen.
 
 Den Anfang machte Netzkoffer am 02.11.2026. Am 05. und 06.11. kamen die Abfragen, der Rechner und
 die Nachbarn dazu.
+
+## Ein neues Werkzeug, eine neue Datei
+
+Gebaut wird mit einem C-Compiler im Hintergrund, weil der Mitschnitt über Npcap CGO braucht:
+
+```
+$env:CGO_ENABLED = "1"
+$env:CC = "C:\TDM-GCC-64\bin\gcc.exe"
+go build -o netzkoffer.exe .
+```
+
+Ein neues Werkzeug meldet sich in seiner Datei selbst an, im Kern so:
+
+```
+func init() {
+    ui.Register(ui.Tool{ /* Name, Kategorie, Hilfetext, Funktion */ })
+}
+```
+
+Go ruft jede `init()` vor `main()` auf. Das Menü und die Unterbefehle lesen danach dieselbe Liste, deshalb
+kann nichts nur im Menü oder nur in der Kommandozeile stehen.

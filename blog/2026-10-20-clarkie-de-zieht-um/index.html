@@ -32,7 +32,7 @@
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">clarkie.de zieht nach Hause</h1>
-                <div class="bl-meta"><time datetime="2026-10-20">Di, 20.10.2026</time><span class="pj-tech">clarkie.de</span><span class="pj-tech">Homelab</span></div>
+                <div class="bl-meta"><time datetime="2026-10-20">Di, 20.10.2026</time> · geändert 26.12.2026<span class="pj-tech">clarkie.de</span><span class="pj-tech">Homelab</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-10-20-clarkie-de-zieht-um-vorher-nachher.png" alt="Der Weg einer Änderung vor und nach dem Umzug. Das Repo bleibt die Quelle, nur der Server, der ausliefert, ist neu." width="1185" height="512" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Der Weg einer Änderung vor und nach dem Umzug. Das Repo bleibt die Quelle, nur der Server, der ausliefert, ist neu.</figcaption></figure><p>clarkie.de kam bisher von GitHub Pages. Seit heute liefern zwei Raspberry Pis bei mir zu Hause die
@@ -56,6 +56,34 @@ bauen und nirgends hochladen. Der Ablauf ist:</p>
 <p>Der Haken steckt in Schritt 2. Ohne Neustart passiert gar nichts, die Pods liefern weiter den
 Stand aus, den sie beim Start geklont haben. GitHub Pages hat nach jedem Push von selbst neu
 gebaut. Jetzt muss ich daran denken.</p>
+<p>Das Gerüst dafür ist kurz. Hier ist es auf das Wesentliche gekürzt, mit Beispielnamen. Der Init-Container
+schreibt in ein leeres Volume, nginx liest daraus:</p>
+<pre class="bl-code"><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: website
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: website } }
+  template:
+    metadata: { labels: { app: website } }
+    spec:
+      volumes:
+        - name: seite
+          emptyDir: {}
+      initContainers:
+        - name: holen
+          image: alpine/git
+          args: [&quot;clone&quot;, &quot;--depth&quot;, &quot;1&quot;, &quot;https://github.com/&lt;name&gt;/&lt;repo&gt;.git&quot;, &quot;/seite&quot;]
+          volumeMounts: [{ name: seite, mountPath: /seite }]
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          volumeMounts: [{ name: seite, mountPath: /usr/share/nginx/html, readOnly: true }]
+          readinessProbe: { httpGet: { path: /, port: 80 } }</code></pre>
+<p>Die <code>readinessProbe</code> sorgt dafür, dass ein neuer Pod erst Besucher bekommt, wenn er antwortet. Startet
+der Klon nicht durch, etwa weil GitHub gerade nicht erreichbar ist, bleiben die alten Pods einfach in
+Betrieb.</p>
 <h2 id="groesse">Größe</h2>
 <p>Die Website hat inzwischen rund 291 MB. Gut die Hälfte davon, 150 MB, ist BrowserLinux mit
 seinen Systemabbildern. Der flache Klon holt davon nur den letzten Stand, nicht die ganze
@@ -74,6 +102,13 @@ Seitdem gilt eine feste Reihenfolge:</p>
 <ol><li>pushen</li><li><code>kubectl rollout restart</code></li><li><code>kubectl rollout status</code> abwarten, bis alle neuen Pods laufen</li><li>erst dann die Seite mit der neuen Marke öffnen</li></ol>
 <p>Zum Ausprobieren vorher hänge ich einen zusätzlichen Parameter an. Der verbrennt dann nur eine
 Adresse, die sonst niemand benutzt.</p>
+<p>Der ganze Ablauf in der Konsole:</p>
+<pre class="bl-code"><code>git push
+kubectl rollout restart deployment/website
+kubectl rollout status deployment/website
+curl -sI &quot;https://clarkie.de/assets/style.css?probe=1&quot;</code></pre>
+<p><code>rollout status</code> kehrt erst zurück, wenn alle neuen Pods bereit sind. Deshalb steht es zwischen Neustart
+und erstem Abruf und nicht dahinter.</p>
             </div>
         </div>
     </article>

@@ -1,6 +1,7 @@
 ---
 titel: StickRetter: Daten von kaputten USB-Sticks
 datum: 2026-11-12
+geaendert: 2026-12-26
 tags: Werkzeug, Go
 bild: bilder/2026-11-12-stickretter-karte.png
 bildtext: Die Karte in der Oberfläche: ein Kästchen pro MB, gelb sind Stellen mit Lesefehlern, die trotzdem gerettet wurden
@@ -47,6 +48,35 @@ Das Retten läuft in drei Durchgängen:
 Der Fortschritt wird mitgeschrieben, das Retten lässt sich also fortsetzen. Meldet sich der Stick
 mitten im Lesen ab, wartet das Programm, bis er wieder da ist.
 
+## Auf der Kommandozeile
+
+Ohne Argumente öffnet sich die Oberfläche im Browser. Jeder Schritt geht auch einzeln, die Schalter stehen
+dabei vor dem Befehl:
+
+```
+stickretter liste                                    welche USB-Datenträger gibt es?
+stickretter --ziel D:\Rettung --versuche 4 retten <stick>
+stickretter --ziel D:\Rettung auspacken <stick>
+stickretter reparieren <stick>
+stickretter volltest <stick>
+```
+
+Das Ziel muss auf einem anderen Datenträger liegen und so viel Platz haben, wie der Stick groß ist, denn
+das Abbild enthält auch die leeren Bereiche.
+
+Unter Linux gibt es für das Retten ein Werkzeug, das nach demselben Prinzip arbeitet und viel erprobter
+ist, GNU ddrescue. Erst das Gesunde, dann die Reste mit mehreren Versuchen:
+
+```
+lsblk -o NAME,SIZE,MODEL,TRAN
+sudo ddrescue -n  /dev/sdX stick.img stick.map
+sudo ddrescue -d -r3 /dev/sdX stick.img stick.map
+```
+
+`/dev/sdX` ist ein Platzhalter. Quelle und Ziel zu verwechseln überschreibt den Datenträger, deshalb steht
+`lsblk` davor. Die Datei `stick.map` ist das Gedächtnis: Mit ihr setzt der zweite Lauf dort an, wo der
+erste aufgehört hat.
+
 ## Schutz vor Fehlgriffen
 
 Ein Programm, das Datenträger roh beschreibt, darf sich nicht vertun. StickRetter zeigt deshalb nur
@@ -70,3 +100,20 @@ Die erste Fassung war ein PowerShell-Skript. Noch am selben Tag habe ich StickRe
 geschrieben, nur mit der Standardbibliothek. Es sind 2 451 Zeilen, Version 2.0.0 gibt es für
 Windows und Linux, jeweils für amd64 und arm64. Unter Linux braucht es `lsblk` und je nach Schritt
 `7z`, `fsck` und `mkfs`. Der Linux-Teil ist an echter Hardware noch nicht getestet.
+
+Gebaut wird für beide Systeme auf demselben Rechner. In der Git Bash:
+
+```
+go build -o stickretter.exe .
+GOOS=linux GOARCH=amd64 go build -o stickretter-linux-amd64 .
+GOOS=linux GOARCH=arm64 go build -o stickretter-linux-arm64 .
+```
+
+Zum Testen braucht es keinen kaputten Stick. Das Programm kann eine Abbilddatei lesen und an gewählten
+Stellen Fehler vortäuschen:
+
+```
+stickretter --quelle test.img --defekt 1048576,5242880 retten
+```
+
+So lässt sich prüfen, ob alle drei Durchgänge greifen, ohne dass etwas verloren gehen kann.

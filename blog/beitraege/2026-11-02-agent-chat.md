@@ -1,6 +1,7 @@
 ---
 titel: Agent Chat: ein Coding-Agent, der zu Hause bleibt
 datum: 2026-11-02
+geaendert: 2026-12-26
 tags: Werkzeug, Go, Ollama
 bild: bilder/2026-11-02-agent-chat-oberflaeche.png
 bildtext: Die Oberfläche: links der Chat, rechts laufende Prozesse und Agenten-Jobs, unten Modell und Modus
@@ -14,6 +15,30 @@ es ihn auch als Kommandozeile in Go. Die meiste Arbeit steckt nicht im Modell, s
 nicht blind zu glauben.
 
 <!-- mehr -->
+
+## Starten
+
+Das Modell kommt einmal von Ollama. Danach zeigt `ollama ps`, wie es zwischen CPU und GPU aufgeteilt ist:
+
+```
+ollama pull qwen3.6:35b-a3b-coding
+ollama ps
+```
+
+Die Kommandozeile öffnet ohne Argumente ein Gespräch. Mit einer Aufgabe in Anführungszeichen arbeitet
+sie diese ab und beendet sich:
+
+```
+agentchat                                      Gespräch
+agentchat -cwd D:\Projekt "Behebe den Fehler in parser.py"
+agentchat -auto "Baue eine CLI, die CSV in JSON umwandelt"
+agentchat -auto -ohne-recherche "…"            ohne Suche im Netz
+agentchat -status                              läuft Ollama, ist das Modell da?
+```
+
+`-cwd` legt den Ordner fest, in dem der Agent arbeitet. Am besten steht der unter Git und ist frisch
+committet. Dann zeigt `git diff` hinterher jede Änderung, und `git restore .` nimmt sie zurück. Neu
+angelegte Dateien listet `git status`, die löscht `restore` nicht.
 
 ## Lokal statt Cloud
 
@@ -64,6 +89,31 @@ Für Subnetze, Routing-Metriken, Zahlensysteme und Hashes nimmt Agent Chat einen
 statt das Modell raten zu lassen. `agentchat calc` liefert immer dasselbe Ergebnis, und es stimmt.
 Das Bild zeigt drei echte Aufrufe.
 
+Zwei weitere Aufrufe mit ihrer Ausgabe. Der erste teilt ein Netz nach Bedarf auf, der zweite sagt, welche
+Route ein Router nimmt:
+
+```
+agentchat calc vlsm 172.16.0.0/22 100 50 20 2
+
+  Bedarf   Netz               Hostbereich                      Broadcast
+  100      172.16.0.0/25      172.16.0.1 – 172.16.0.126        172.16.0.127
+  50       172.16.0.128/26    172.16.0.129 – 172.16.0.190      172.16.0.191
+  20       172.16.0.192/27    172.16.0.193 – 172.16.0.222      172.16.0.223
+  2        172.16.0.224/30    172.16.0.225 – 172.16.0.226      172.16.0.227
+```
+
+```
+agentchat calc route 10.1.2.3 0.0.0.0/0 10.1.0.0/16 10.1.2.0/24
+
+  ✓ 0.0.0.0/0 passt
+  ✓ 10.1.0.0/16 passt
+  ✓ 10.1.2.0/24 passt
+  → gewählt: 10.1.2.0/24 (längstes Präfix /24)
+```
+
+Daneben gibt es `ip`, `ospf-cost`, `eigrp`, `eui64`, `base`, `hash`, `epoch` und einige mehr. `agentchat
+calc` ohne weitere Angabe listet alle auf.
+
 ## Fallen beim Bauen
 
 - **Zwei Server auf einem Port.** `allow_reuse_address` erlaubt unter Windows zwei Prozessen
@@ -80,3 +130,15 @@ Das Bild zeigt drei echte Aufrufe.
   Sekunden. Die App meldete „Modell nicht erreichbar“. Das Limit liegt jetzt bei 300 Sekunden.
 - **Hängendes Fenster.** Das eingebettete WebView2 von pywebview blieb beim Laden in einer
   Verklemmung hängen. Seit Version 1.15.2 vom 19. November öffnet die App stattdessen Edge oder Chrome im App-Modus.
+
+## Selbst bauen
+
+Die Kommandozeile braucht nur Go ab 1.22, fremde Pakete gibt es keine:
+
+```
+winget install GoLang.Go
+powershell -ExecutionPolicy Bypass -File cli\build.ps1
+```
+
+Die App mit der Oberfläche startet über `Agent-Chat.bat` und ist unter `http://127.0.0.1:8777` erreichbar,
+nur vom eigenen Rechner aus.

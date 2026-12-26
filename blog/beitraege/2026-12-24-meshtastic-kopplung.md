@@ -1,6 +1,7 @@
 ---
 titel: Meshtastic: Wenn die richtige PIN falsch ist
 datum: 2026-12-24
+geaendert: 2026-12-26
 tags: Funk, Meshtastic, Fehlersuche
 bild: bilder/2026-12-24-meshtastic-kopplung-ablauf.png
 bildtext: Warum die Kopplung nach einem USB-Befehl scheitert und was hilft
@@ -22,6 +23,40 @@ im eigenen Gebrauch passt sie schlechter.
 Der Rest ist Standard: Region `EU_868`, Voreinstellung `LongFast`. Statt der vorgegebenen PIN
 123456 vergibt der Knoten bei jeder Kopplung eine zufällige.
 
+## Einrichten über USB
+
+Das Kommandozeilenwerkzeug kommt in eine eigene Python-Umgebung, warum, steht unten bei den Fallen:
+
+```
+python -m venv meshtastic-env
+meshtastic-env\Scripts\activate
+pip install meshtastic
+```
+
+Der erste Befehl fragt nur ab. Danach kommen Region, Name und die übrigen Werte:
+
+```
+meshtastic --port COM4 --info
+meshtastic --port COM4 --set lora.region EU_868
+meshtastic --port COM4 --set-owner "Mein Knoten"
+meshtastic --port COM4 --set position.gps_mode ENABLED --set position.gps_update_interval 900
+```
+
+Ohne Region sendet der Knoten gar nicht. `EU_868` sorgt dafür, dass er sich an das europäische Band und
+dessen Sendezeit hält. Die Position gehört überlegt, denn wer sie im öffentlichen Kanal teilt, teilt sie
+mit allen. Wie genau sie ist, lässt sich je Kanal begrenzen, `13` steht für wenige Kilometer:
+
+```
+meshtastic --port COM4 --ch-index 0 --ch-set module_settings.position_precision 13
+```
+
+Zum Schluss eine Sicherung aller Einstellungen. In der Datei stehen auch die Schlüssel des Knotens, sie
+gehört also nicht in ein öffentliches Repo:
+
+```
+meshtastic --port COM4 --export-config > knoten.yaml
+```
+
 ## Der Fehler
 
 Das Handy fand den Knoten, fragte nach der PIN, und der Dialog verschwand sofort wieder:
@@ -32,6 +67,14 @@ REMOTE_USER_TERMINATED_CONNECTION (0x13)
 ```
 
 Nicht das Handy lehnte ab, sondern der Knoten legte auf, bevor eine PIN überhaupt zählen konnte.
+
+Unter Android liest man dieses Protokoll am PC mit `adb` mit, während man die Kopplung versucht:
+
+```
+adb logcat | grep -iE "smp|bond|pairing|TERMINATED"
+```
+
+In PowerShell steht statt `grep` ein `Select-String "smp|bond|pairing|TERMINATED"`.
 
 ## Die Ursache
 
@@ -67,3 +110,22 @@ Fassungen verhalten sich vielleicht schon anders.
 - **Python-Pakete:** Das Kommandozeilenwerkzeug `meshtastic` bringt eine neue Fassung von
   `packaging` mit. Bei mir passte danach ein anderes Projekt nicht mehr dazu. In einer eigenen
   virtuellen Umgebung passiert das nicht.
+
+## Firmware Schritt für Schritt
+
+```
+meshtastic --port COM4 --export-config > vorher.yaml
+meshtastic --port COM4 --enter-dfu
+```
+
+Nach dem zweiten Befehl erscheint ein Laufwerk mit dem Namen des Geräts, bei mir `ThinkNodeM6`. Diese Zeile
+zeigt in PowerShell, welchen Buchstaben es bekommen hat:
+
+```
+Get-Volume | Where-Object FileSystemLabel -like "ThinkNode*"
+```
+
+Dorthin kommt die passende `.uf2`-Datei für genau dieses Modell. Der Knoten startet danach von selbst neu,
+das Laufwerk verschwindet, und Windows beschwert sich unter Umständen darüber. Das ist in Ordnung. Meine
+Einstellungen waren danach noch da. Ob die neue Fassung läuft, sagt wieder `--info`, und danach gehört ein
+`--reboot` dazu, sonst schlägt die Falle von oben gleich wieder zu.

@@ -1,6 +1,7 @@
 ---
 titel: Sonnenwächter: eine Maske aus dem 3D-Drucker
 datum: 2026-11-18
+geaendert: 2026-12-26
 tags: Eigenbau, 3D-Druck, Python
 bild: bilder/2026-11-18-sonnenwaechter-maske-vorn.jpg
 bildtext: Die Maske von vorn und schräg, gerendert ohne Grafikkarte aus sieben Millionen Punkten
@@ -41,6 +42,42 @@ Der Vorteil dieser Bauart: Die Vorderseite ist ein Höhenfeld und zeigt deshalb 
 Der Prüfbericht meldet 0 cm² Überhang. Gedruckt wird mit dem Gesicht nach oben, Stützen braucht nur
 die hohle Innenseite, rund 270 cm², und die wachsen frei von der Platte hoch.
 
+## Die Formel und die Parameter
+
+Die Softplus-Hülle ist im Skript eine Zeile. `basis` ist die Grundwölbung, `soll` das Gesicht plus
+Abstand, `k` bestimmt, wie weich der Übergang wird:
+
+```
+innen = basis + k * np.logaddexp(0.0, (soll - basis) / k)
+```
+
+Liegt `soll` deutlich unter `basis`, ist der zweite Teil fast null, und es bleibt die Wölbung. Liegt es
+darüber, kommt genau die Differenz dazu. Ein einfaches `max()` täte dasselbe, hinterließe aber überall dort
+eine scharfe Kante, wo Gesicht und Wölbung sich treffen.
+
+Und so beginnt der Parameterblock, alle Längen in Millimetern:
+
+```
+RASTER = 0.8 if SCHNELL else 0.45    # Auflösung des Höhenfelds
+WAND = 2.6                           # Schalendicke senkrecht zur Fläche
+HUELLE = 7.5                         # Abstand der Innenseite zum Gesicht
+FREIRAUM_MIN = 6.0                   # Prüfgrenze
+LANG   = dict(rt=123.0, w0=13.5, bogen=0.0)    # gerade Strahlen
+FLAMME = dict(rt=114.0, w0=10.5, bogen=4.5)    # gebogene Flammen
+SCHLITZ_SEITE = dict(x=80.0, y=3.0, quer=4.5, lang=24.0)
+DRUCKBETT = 256.0
+```
+
+Zum Herumprobieren gibt es einen schnellen Lauf mit gröberem Raster:
+
+```
+python maske.py --schnell
+python maske.py
+python vorschau.py
+```
+
+Der volle Lauf muss mit „Alle Prüfungen bestanden.“ enden, sonst wird nicht gedruckt.
+
 ## Die Falle am Haaransatz
 
 Das Gesichtsmodell gilt nur in einem bestimmten Bereich. In einer frühen Fassung endete es 10 cm über
@@ -62,6 +99,16 @@ liegende Punkte die hinteren verdecken. Einzelne leere Pixel füllt es aus den N
 Für OrcaSlicer liegt eine kurze Anleitung bei. Drei Wände reichen, weil die Schale nur 2,6 mm dick
 ist, dazu 15 % Füllung und organische Baumstützen nur auf der Druckplatte. Die Druckzeit schätze ich
 auf 8 bis 11 Stunden bei 0,2 mm Schichthöhe. Gesliced war die Vorlage beim Bau noch nicht.
+
+OrcaSlicer lässt sich auch ohne Fenster benutzen, das ist praktisch zum Nachsehen. `--info` meldet Maße und
+ob das Netz geschlossen ist:
+
+```
+orca-slicer.exe --info Sonnenwaechter_Maske.3mf
+```
+
+Unter Windows liegt die EXE in `C:\Program Files\OrcaSlicer`. Steht bei `manifold` ein `no`, hat das Netz
+Löcher, und der Slicer muss raten, was innen und was außen ist.
 
 Getragen wird die Maske mit einem 20 mm breiten Gummiband durch die seitlichen Schlitze auf
 Augenhöhe. Ein zweites Band über den Kopf trägt auf Wunsch die Strahlen, damit die Maske nicht nach

@@ -1,6 +1,7 @@
 ---
 titel: proj: eine Kommandozeile für alle Projekte
 datum: 2026-09-30
+geaendert: 2026-12-26
 tags: Werkzeug, Python, PowerShell
 bild: bilder/2026-09-30-proj-ki-zentrale-aufbau.png
 bildtext: Eine Liste, zwei Werkzeuge: proj liest die Registry, die KI-Zentrale baut darauf auf
@@ -32,6 +33,42 @@ reicht ein eindeutiger Anfang, ich muss also nicht den ganzen Namen tippen.
 Die Ausgabe oben stammt aus einem echten Lauf, allerdings mit einer gekürzten Kopie der Liste.
 „Tool“ heißt: ein Werkzeug ohne Dauerbetrieb, das nur bei Bedarf läuft.
 
+## So sieht ein Eintrag aus
+
+Ein Webprojekt mit `npm` braucht nur diese Zeilen. Danach kennt `proj` es mit allen Befehlen:
+
+```
+{
+  "id": "mein-projekt",
+  "name": "Mein Projekt",
+  "category": "service",
+  "desc": "Kurzbeschreibung",
+  "root": "C:\\Projekte\\MeinProjekt",
+  "start":  { "available": true, "kind": "command", "run": "npm run dev", "background": true, "admin": false },
+  "stop":   { "available": true, "kind": "kill-port", "run": "5000" },
+  "status": { "kind": "port", "host": "127.0.0.1", "port": 5000, "url": "http://localhost:5000" },
+  "ports": [5000]
+}
+```
+
+Im Alltag tippe ich dann nur noch:
+
+```
+proj                     Übersicht
+proj start autobeat      starten
+proj status              was läuft gerade?
+proj stop cam            stoppen
+proj logs autobeat       Protokoll ansehen
+```
+
+Zum Testen einer anderen Liste gibt es eine Umgebungsvariable. So entstand auch das Bild oben, ohne
+die echte Liste anzufassen:
+
+```
+set PROJ_REGISTRY=C:\pfad\zu\andere-projects.json
+proj list
+```
+
 ## Stolpersteine in PowerShell
 
 - **Leerzeichen im Namen.** Eine Startdatei wie `AUTOBEAT ACE starten.bat` lässt sich weder mit
@@ -44,6 +81,17 @@ Die Ausgabe oben stammt aus einem echten Lauf, allerdings mit einer gekürzten K
   lauscht ein Kindprozess am Port. Beendet man nur ihn, startet der Elternprozess ihn neu.
   `proj stop` beendet deshalb den ganzen Prozessbaum, klettert eine Ebene zum gleichnamigen
   Elternprozess hinauf und wiederholt das, bis der Port frei ist.
+
+Wer an einem Port lauscht und zu welchem Elternprozess er gehört, zeigen in PowerShell drei Zeilen. Der
+Port ist hier als Beispiel 5000:
+
+```
+$owner = (Get-NetTCPConnection -LocalPort 5000 -State Listen).OwningProcess
+Get-CimInstance Win32_Process -Filter "ProcessId=$owner" | Select-Object Name, ParentProcessId, CommandLine
+taskkill /PID $owner /T /F
+```
+
+`/T` nimmt die Kindprozesse mit, aber nicht den Elternprozess. Deshalb der Schritt nach oben.
 
 ## Die KI-Zentrale
 
@@ -74,3 +122,7 @@ leicht zu prüfen und braucht keine Rechte.
 Eine letzte Falle: Ich hatte eine Hilfsfunktion `H` genannt. PowerShell unterscheidet nicht nach
 Groß- und Kleinschreibung, und `h` ist schon ein Alias für `Get-History`. Aliasse gehen vor, also
 heißt sie jetzt `Hd`.
+
+Den Autostart-Ordner öffnet man am schnellsten über Windows-Taste und R mit `shell:startup`. Dort liegt
+je App eine Datei nach dem Muster `KI-Zentrale - <id>.cmd`. Wer sehen will, was beim Anmelden startet,
+sieht es dort auf einen Blick.

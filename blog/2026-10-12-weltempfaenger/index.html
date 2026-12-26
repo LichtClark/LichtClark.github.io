@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-10-12-weltempfaenger.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-12-weltempfaenger.md</span><span class="link-tag">≈ 4 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-12-weltempfaenger.md</span><span class="link-tag">≈ 5 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Weltempfänger: Radio, Musik und Kassetten</h1>
-                <div class="bl-meta"><time datetime="2026-10-12">Mo, 12.10.2026</time><span class="pj-tech">Musik</span><span class="pj-tech">Python</span><span class="pj-tech">FastAPI</span></div>
+                <div class="bl-meta"><time datetime="2026-10-12">Mo, 12.10.2026</time> · geändert 26.12.2026<span class="pj-tech">Musik</span><span class="pj-tech">Python</span><span class="pj-tech">FastAPI</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-10-12-weltempfaenger-partymodus.png" alt="Der Partymodus mit zwei Decks, Pads und Auto-DJ, hier noch ohne geladene Titel" width="1004" height="504" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Der Partymodus mit zwei Decks, Pads und Auto-DJ, hier noch ohne geladene Titel</figcaption></figure><p>Der Weltempfänger ist mein Musikspieler für Windows und Linux: Internetradio aus aller Welt,
@@ -68,6 +68,21 @@ gibt es Pads wie an einem DJ-Controller und einen Auto-DJ, der den nächsten Tit
 dem Camelot-Rad und Energie wählt.</p>
 <p>Drei Messungen haben dabei viel geändert:</p>
 <ul><li>Das Schlagraster lag bei vier von fünf Titeln auf dem Offbeat, weil die Hi-Hats die Anschlagskurve beherrschen. Jetzt prüft die Analyse das Raster zusätzlich an den Anschlägen unter 150 Hz und klappt es bei Bedarf um einen halben Schlag.</li><li>Ein <code>&lt;audio&gt;</code>-Element klingt 2,9 ms hinter der Zeit, die es meldet. Das hat eine Kreuzkorrelation gezeigt, seitdem wird es ausgeglichen.</li><li>ffmpegs Zeitstrecker rubberband bringt etwa 0,5 s Verzögerung mit, die er nicht meldet. Für Ausschnitte nehme ich deshalb atempo, das bleibt bei ±5 ms.</li></ul>
+<h2 id="vom-lied-zur-zahlenreihe">Vom Lied zur Zahlenreihe</h2>
+<p>Jede dieser Messungen beginnt gleich: ffmpeg liest die Quelle, wirft das Bild weg und gibt eine
+Mono-Spur als Fließkommazahlen auf die Standardausgabe. Von dort landet sie ohne Umweg über eine Datei
+in NumPy:</p>
+<pre class="bl-code"><code>args = [&quot;ffmpeg&quot;, &quot;-hide_banner&quot;, &quot;-loglevel&quot;, &quot;error&quot;, &quot;-nostdin&quot;,
+        &quot;-t&quot;, str(MAX_SECONDS), &quot;-i&quot;, src,
+        &quot;-vn&quot;, &quot;-ac&quot;, &quot;1&quot;, &quot;-ar&quot;, str(SR), &quot;-f&quot;, &quot;f32le&quot;, &quot;pipe:1&quot;]
+out = subprocess.run(args, capture_output=True, timeout=180)
+ton = np.frombuffer(out.stdout, dtype=np.float32)</code></pre>
+<p><code>-nostdin</code> ist wichtig, sonst wartet ffmpeg im Hintergrund unter Umständen auf eine Taste.</p>
+<p>Lautheit und Stille eines Liedes kann man mit ffmpeg auch von Hand nachsehen. Der erste Befehl endet mit
+einer Zeile <code>I:</code> in LUFS, der zweite nennt Anfang und Ende jeder stillen Stelle:</p>
+<pre class="bl-code"><code>ffmpeg -hide_banner -i lied.mp3 -af ebur128 -f null -
+ffmpeg -hide_banner -i lied.mp3 -af silencedetect=noise=-50dB:d=0.5 -f null -</code></pre>
+<p>Steht dort zum Beispiel −9 LUFS, spielt der Weltempfänger das Lied 5 dB leiser, damit es bei −14 liegt.</p>
 <h2 id="ohne-anmeldung-ohne-aussetzer">Ohne Anmeldung, ohne Aussetzer</h2>
 <p>YouTube weist Server ohne Anmeldung zeitweise als Bot ab. Ein Titel, der nicht spielt, ist deshalb
 eingeplant und kein Fehler:</p>
@@ -76,8 +91,29 @@ eingeplant und kein Fehler:</p>
 Fassung von yt-dlp keine Tonspur mehr bekam, fragte der Weltempfänger für jeden Titel vier Wege
 gleichzeitig. YouTube sperrte daraufhin die ganze Adresse. Seitdem wartet er eine Sperre mit
 wachsenden Pausen von 5 bis 60 Minuten ab, statt sie mit weiteren Anfragen zu verlängern.</p>
+<p>Die Tonspur sucht yt-dlp nach einer Wunschliste aus. Zuerst Opus über eine einfache Verbindung, dann
+jede andere Tonspur, die ohne zerstückeltes HLS auskommt:</p>
+<pre class="bl-code"><code>bestaudio[protocol=https][acodec=opus]/bestaudio[protocol=https]/bestaudio[protocol=http]</code></pre>
+<p>Welche Fassungen es zu einem Titel überhaupt gibt, zeigt <code>yt-dlp -F &lt;Adresse&gt;</code>. Spielt etwas nicht, ist
+das der erste Blick. Der zweite ist <code>yt-dlp -U</code>, denn oft ist nur die Fassung zu alt.</p>
 <h2 id="was-sonst-knifflig-war">Was sonst knifflig war</h2>
 <ul><li><strong>Fehlende Symbole.</strong> Im App-Fenster fehlten Icons und Cover. Schuld waren Browser-Erweiterungen: Ein Dunkelmodus schrieb die Strichfarbe der Symbole um, ein Werbeblocker sperrte die Bildserver. Das App-Fenster läuft jetzt mit eigenem Profil und ohne Erweiterungen.</li><li><strong>Spotify.</strong> Die Suche der Spotify-API verlangt seit Februar 2026 ein Premium-Konto beim Besitzer der Entwickler-App. Links und Überspielen gehen trotzdem, das Deezer-Band liefert denselben Katalog.</li><li><strong>Taskleiste.</strong> Angeheftet zeigte das App-Fenster das Symbol des Browsers. Jetzt bekommt jedes Fenster eine eigene App-Kennung samt Symbol und Startbefehl.</li></ul>
+<h2 id="installieren-und-starten">Installieren und starten</h2>
+<p>Unter Windows ist es das Setup aus dem Repo. Die Prüfsumme steht im Release daneben und lässt sich mit
+Bordmitteln vergleichen:</p>
+<pre class="bl-code"><code>certutil -hashfile Weltempfaenger-Setup-1.3.exe SHA256</code></pre>
+<p>Unter Debian, Ubuntu und Mint:</p>
+<pre class="bl-code"><code>sudo apt install ./weltempfaenger_1.3_all.deb
+weltempfaenger</code></pre>
+<p>Das <code>./</code> ist nötig, sonst sucht apt das Paket in den Paketquellen statt im Ordner. Auf anderen
+Distributionen hilft <code>sh linux/install.sh</code>. Aus dem Quelltext geht es überall, wo Python und ffmpeg da
+sind:</p>
+<pre class="bl-code"><code>python -m pip install -r requirements.txt
+python server.py --no-browser --port 8043</code></pre>
+<p>Danach liegt die Oberfläche unter <code>http://localhost:8043</code>. Das Debian-Paket baue ich mit
+<code>python installer/build-deb.py</code>. Ein <code>.deb</code> ist nur ein ar-Archiv mit zwei tar.gz-Dateien darin, das
+kann Python ohne fremde Hilfe schreiben. Eine Falle gibt es trotzdem: Shell-Skripte müssen vorher auf
+LF-Zeilenenden umgestellt werden, sonst starten sie unter Linux nicht.</p>
 <p>Den Weltempfänger gibt es auch als <a href="../2026-10-19-weltempfaenger-android/">eigene App fürs Handy</a>.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/weltempfaenger" rel="noopener">Repo ansehen →</a></div>

@@ -32,7 +32,7 @@
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Ein Netzplan aus einer einzigen Quelle</h1>
-                <div class="bl-meta"><time datetime="2026-10-11">So, 11.10.2026</time><span class="pj-tech">CCNP</span><span class="pj-tech">Python</span><span class="pj-tech">SVG</span></div>
+                <div class="bl-meta"><time datetime="2026-10-11">So, 11.10.2026</time> · geändert 26.12.2026<span class="pj-tech">CCNP</span><span class="pj-tech">Python</span><span class="pj-tech">SVG</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-10-11-ccnp-netzplan-uebersicht.png" alt="Der ganze Plan, verkleinert: drei Standorte, darüber die Provider-Ebene, jede Verbindung doppelt" width="1200" height="611" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Der ganze Plan, verkleinert: drei Standorte, darüber die Provider-Ebene, jede Verbindung doppelt</figcaption></figure><p>Für mein CCNP-Übungsnetz mit drei Standorten wollte ich keinen Netzplan von Hand zeichnen, der
@@ -67,6 +67,19 @@ Kabel durch ein fremdes Gerät, jede Kabel-ID eindeutig, jedes Paar mit A und B.
 Abstand zwischen zwei Ports muss mindestens 14 Pixel sein, er liegt bei 15,8. Schlägt eine Prüfung
 fehl, steht es in der Ausgabe, bevor ich den Fehler im Bild suchen muss.</p>
 <figure class="media bl-bild"><img src="../bilder/2026-10-11-ccnp-netzplan-pruefung.png" alt="Terminal mit 23 erfolgreichen Prüfungen" width="1184" height="788" loading="lazy" decoding="async"><figcaption><b>Abb. 3</b> · Ein echter Lauf: 23 Prüfungen, 146 Geräte, 448 Kabel</figcaption></figure>
+<h2 id="so-sieht-die-kabelliste-aus">So sieht die Kabelliste aus</h2>
+<p>Die <code>kabel.csv</code> ist mit Semikolon getrennt und beginnt mit einer BOM, damit Excel sie auf Anhieb
+richtig öffnet. Die ersten Zeilen:</p>
+<pre class="bl-code"><code>Kabel-ID;Paar;Kabel;Kategorie;Standort A;Gerät A;Port A;Standort B;Gerät B;Port B;…
+P01A;P01;A;Upstream;PRV;AS174;et-0/0/0;PRV;INET-R1;Te0/0/0;…
+P01B;P01;B;Upstream;PRV;AS174;et-0/0/1;PRV;INET-R2;Te0/0/0;…</code></pre>
+<p>Dieselbe Verbindung heißt im Bild, in der HTML-Seite und in der Liste gleich. Die Prüfungen am Ende des
+Laufs nennen nicht nur „OK“, sondern auch die gezählten Werte. So sehe ich, ob sich etwas verschoben hat:</p>
+<pre class="bl-code"><code>[OK] Kein Kabel läuft durch ein Gerät/Panel
+[OK] Jedes Paar hat Kabel A und Kabel B
+[OK] Jeder CE: 2 Providerleitungen über getrennte PoPs
+[OK] Minimaler Portabstand ≥ 14 px (ist 15.8)
+[OK] Kanal DIST→ACC: 98 Kabel, 18 Spuren, 523 Kreuzungen (alle überbrückt)</code></pre>
 <h2 id="zwei-tage-spaeter">Zwei Tage später</h2>
 <p>Am 11.10. hatte der Plan 384 Kabel in 192 Paaren. Am 13.10. kamen Rechenzentrumsteile dazu:
 Nexus-Switches im vPC, ein vSphere-Cluster mit vier ESXi-Hosts, NetApp-Speicher mit ONTAP (zwei
@@ -77,6 +90,11 @@ Seitdem sind es 146 Geräte, 448 Kabel und 224 Paare. Ein Lauf dauert bei mir 13
 <h2 id="eine-falle">Eine Falle</h2>
 <p>Unter Windows brach die Ausgabe zuerst ab. Die Konsole schreibt dort cp1252, und Zeichen wie
 <code>↔</code> gibt es darin nicht. Mit <code>PYTHONIOENCODING=utf-8</code> läuft es durch.</p>
+<p>In PowerShell reicht dafür eine Zeile vor dem Aufruf:</p>
+<pre class="bl-code"><code>$env:PYTHONIOENCODING = &quot;utf-8&quot;
+python build.py</code></pre>
+<p>In der alten Eingabeaufforderung heißt sie <code>set PYTHONIOENCODING=utf-8</code>. Seit Python 3.7 geht auch
+<code>python -X utf8 build.py</code>, das stellt gleich noch die Kodierung beim Lesen von Dateien um.</p>
 <p>Offen ist noch, die Detailblätter je Gerät mit kleinen Schemata zu ergänzen. Bisher sind sie
 reiner Text.</p>
             </div>

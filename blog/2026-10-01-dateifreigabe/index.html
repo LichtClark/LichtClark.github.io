@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-10-01-dateifreigabe.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-01-dateifreigabe.md</span><span class="link-tag">≈ 2 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-10-01-dateifreigabe.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Dateifreigabe: ein Ordner, ein Link</h1>
-                <div class="bl-meta"><time datetime="2026-10-01">Do, 01.10.2026</time><span class="pj-tech">Werkzeug</span><span class="pj-tech">Python</span></div>
+                <div class="bl-meta"><time datetime="2026-10-01">Do, 01.10.2026</time> · geändert 26.12.2026<span class="pj-tech">Werkzeug</span><span class="pj-tech">Python</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-10-01-dateifreigabe-uebersicht.png" alt="So sieht der Empfänger die Freigabe, hier mit einem Testordner voller Beispieldateien" width="1200" height="388" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · So sieht der Empfänger die Freigabe, hier mit einem Testordner voller Beispieldateien</figcaption></figure><p>Manchmal will man jemandem einfach einen Ordner geben, ohne Cloud-Konto und ohne Anmeldung.
@@ -47,6 +47,14 @@ will, nimmt <code>Freigabe nur lokal.bat</code>, dann gibt es keinen Tunnel.</p>
 <p>Der Tunnel lebt nur, solange das Fenster offen ist. Fenster zu, Link tot. Jeder Start gibt einen
 neuen Link. Ein Konto bei Cloudflare ist dafür nicht nötig.</p>
 <figure class="media bl-bild"><img src="../bilder/2026-10-01-dateifreigabe-ablauf.png" alt="Ablauf vom Ordner bis zum Link und die echte Hilfe-Ausgabe" width="1185" height="839" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Vom Ordner zum Link, darunter die Ausgabe von freigabe.py --help</figcaption></figure>
+<h2 id="aufruf-mit-optionen">Aufruf mit Optionen</h2>
+<p>Hinter der Batch-Datei steckt ein gewöhnliches Python-Skript, das man auch direkt starten kann:</p>
+<pre class="bl-code"><code>python freigabe.py                              Unterordner „Freigabe“ freigeben
+python freigabe.py D:\Urlaubsfotos              einen bestimmten Ordner
+python freigabe.py D:\Urlaubsfotos --nur-lokal  ohne Internet-Link
+python freigabe.py --port 8031                  anderer Port als 8030</code></pre>
+<p>Für den Internet-Link muss <code>cloudflared</code> da sein. Es genügt auch, die EXE neben das Skript zu legen:</p>
+<pre class="bl-code"><code>winget install Cloudflare.cloudflared</code></pre>
 <h2 id="nur-lesen-nichts-sonst">Nur lesen, nichts sonst</h2>
 <p><code>freigabe.py</code> hat 682 Zeilen und kommt mit der Standardbibliothek von Python aus. Weil die
 Freigabe ohne Anmeldung läuft, ist sie bewusst eng gebaut:</p>
@@ -71,8 +79,20 @@ Admin-Link sieht nur der Freigebende im Konsolenfenster. Gäste bekommen keinen 
 <p>Der Tunnel läuft über <code>cloudflared</code> mit einer leeren, eigenen Konfiguration. So kann eine schon
 vorhandene Konfigurationsdatei nicht dazwischenfunken.
 Den Link zeigt das Skript erst, wenn <code>cloudflared</code> eine registrierte Verbindung meldet.</p>
+<p>Der Aufruf selbst ist eine Zeile. Die Datei hinter <code>--config</code> enthält nur einen Kommentar:</p>
+<pre class="bl-code"><code>cloudflared tunnel --config leer.yml --no-autoupdate --url http://127.0.0.1:8030</code></pre>
+<p>Ohne die leere Datei nimmt <code>cloudflared</code> die Konfiguration aus dem Benutzerordner, falls es eine gibt.
+Deren Regeln passen nicht zur neuen Adresse, und jeder Aufruf endet mit 404. Aus der Ausgabe fischt das
+Skript die Adresse, die auf <code>.trycloudflare.com</code> endet, und wartet dann auf die Zeile
+<code>Registered tunnel connection</code>.</p>
 <p>Eine Falle bleibt: Manchmal meldet der Tunnel „registriert“, und der Name lässt sich trotzdem nicht
 auflösen (NXDOMAIN). Dann hilft nur Fenster schließen und neu starten, mit einem neuen Link.</p>
+<p>Ob es daran liegt, zeigt eine Namensabfrage bei einem fremden DNS-Server:</p>
+<pre class="bl-code"><code>nslookup zufallsname.trycloudflare.com 1.1.1.1</code></pre>
+<p>Kommt auch dort „Non-existent domain“, liegt es nicht am eigenen Netz.</p>
+<p>Das Fortsetzen abgebrochener Downloads lässt sich mit <code>curl</code> ausprobieren. <code>-C -</code> setzt dort an, wo die
+vorhandene Datei endet:</p>
+<pre class="bl-code"><code>curl -C - -O http://127.0.0.1:8030/film.mkv</code></pre>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/dateifreigabe" rel="noopener">Repo ansehen →</a></div>
         </div>

@@ -1,6 +1,7 @@
 ---
 titel: Playlist-Lader: jedes Lied in drei Fassungen
 datum: 2026-11-12
+geaendert: 2026-12-26
 tags: Musik, Python
 link: https://git.clarkie.de/dasho/playlist-lader
 linktext: Repo ansehen
@@ -28,6 +29,19 @@ und überspringt es beim nächsten Lauf. Unterordner je Playlist gibt es nur auf
 
 ![Hilfe der Quelltext-Fassung](bilder/2026-11-12-playlist-lader-hilfe.png "Die Optionen, ausgegeben von der Quelltext-Fassung")
 
+Ohne Argumente fragt das Programm nach einem Link. Auf der Kommandozeile geht es direkt:
+
+```
+Playlist-Lader.exe <Link>
+Playlist-Lader.exe <Link> --max 5                         erst einmal nur fünf Lieder
+Playlist-Lader.exe <Link> --ziel D:\Musik --ordner        Unterordner je Playlist
+Playlist-Lader.exe <Link> --ohne-vocals --ohne-instrumental
+Playlist-Lader.exe <Link> --bitrate 256 --parallel 4
+```
+
+Die vorletzte Zeile lädt nur die Originale und braucht die Grafikkarte gar nicht. `--parallel 4` hilft,
+wenn YouTube bei acht gleichzeitigen Abrufen zickt.
+
 ## Drei Stufen gleichzeitig
 
 Die Trennung macht BS-RoFormer, dasselbe Modell wie im Karaoke Maker. Das Instrumental ist die
@@ -51,6 +65,22 @@ Hintergrund, während noch Links eingelesen werden.
 Geschrieben wird mit 320 kbit und gründlicher LAME-Einstellung. Der Ton geht als Fließkomma an
 ffmpeg, umgerechnet wird mit dem soxr-Resampler. Kommt die Quelle schon als MP3 (SoundCloud), wird
 sie unverändert übernommen statt ein zweites Mal verlustbehaftet kodiert.
+
+Als ffmpeg-Aufruf sieht das so aus. `-compression_level 2` ist die gründliche Einstellung von LAME, der
+Standard wäre 5:
+
+```
+ffmpeg -i quelle.webm -vn -af aresample=resampler=soxr:precision=28 -ar 44100 \
+    -c:a libmp3lame -compression_level 2 -b:a 320k ziel.mp3
+```
+
+Die 320 kbit machen den Ton nicht besser als die Quelle. Sie halten nur den Verlust beim zweiten
+Kodieren klein, denn YouTube liefert schon komprimiertes Opus oder AAC. Was in einer Datei wirklich
+steckt, zeigt ffprobe:
+
+```
+ffprobe -hide_banner lied.mp3
+```
 
 Seit dem zweiten Tag stehen auch die BPM in den Tags. Die Erkennung ist selbst geschrieben: Anschläge
 im Spektrum finden, Autokorrelation, dann ein Kamm über alle Vielfachen des Schlagabstands bis vier
@@ -80,3 +110,14 @@ Was dabei schiefging:
 Die EXE ist größer als die 2048 MB, die mein Forge je Anhang erlaubt. Das Release trägt sie deshalb
 in zwei Teilen und eine kleine Batch-Datei, die sie zusammensetzt und die Prüfsumme kontrolliert.
 Der Ordner mit den drei Fassungen ist heute die Grundlage für den DJ im Mischwerk.
+
+Zusammensetzen lässt sich so etwas mit Bordmitteln. Das `/b` steht für binär, ohne es bricht `copy` bei
+einem bestimmten Steuerzeichen ab:
+
+```
+copy /b Playlist-Lader.exe.001+Playlist-Lader.exe.002 Playlist-Lader.exe
+certutil -hashfile Playlist-Lader.exe SHA256
+```
+
+Die Namen der Teile sind hier Beispiele. Gebaut wird mit `.\BAUEN.ps1`. Wer Python und die Pakete ohnehin
+hat, startet stattdessen `python playlist_lader.py <Link>`.

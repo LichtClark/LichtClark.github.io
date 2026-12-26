@@ -1,6 +1,7 @@
 ---
 titel: Rex bekommt ein besseres Gedächtnis und weiß, wie sein Gehirn heißt
 datum: 2026-12-24
+geaendert: 2026-12-26
 tags: Eigenbau, Python, Ollama
 bild: bilder/2026-12-24-rex-neues-gehirn-mindmap.png
 bildtext: Welche Hirnregion bei Rex welche Aufgabe übernimmt, Stand 24. Dezember
@@ -52,6 +53,20 @@ viel kürzer: Er beschreibt nur noch, wer da redet. Auf dieselben Fragen antwort
 Beispielsätze und Verbote stehen nicht mehr im Auftrag. Das Modell hatte sie irgendwann einfach
 nachgeplappert.
 
+Das Modell kommt wie gewohnt über Ollama:
+
+```
+ollama pull gemma4:12b-it-qat
+ollama ps
+```
+
+`qat` heißt, dass es schon beim Training auf kleine Zahlen vorbereitet wurde. Es verliert beim Verkleinern
+deshalb weniger als ein Modell, das man erst hinterher schrumpft. Eine Einstellung musste ich anpassen:
+`repeat_penalty` steht auf 1,0, also aus. Mit den üblichen Werten darüber verschrieb sich das Modell.
+
+Mit dem Schalter `--altes-modell` startet das Gehirn wieder mit der alten Aufteilung. So lassen sich
+beide Fassungen auf demselben Stand vergleichen.
+
 ## „Was macht dein Kleinhirn?“
 
 Rex kennt jetzt seinen eigenen Aufbau. Hinterlegt sind 39 Hirnregionen mit der Aufgabe, die ihr
@@ -69,6 +84,24 @@ gewinnt.
 Auf diesen Satz legt Rex sich hin, schaltet den Rechner im Hund aus und beendet dann das Programm
 am PC. Weil ein versehentliches Ausschalten ärgerlich wäre, zählt der Befehl nur, wenn zwei
 getrennte Durchgänge der Spracherkennung ihn verstanden haben.
+
+## Gespräche ohne Hund
+
+Zum Prüfen muss der Hund nicht laufen. Ein Skript schickt feste
+Sätze an das Gehirn, als hätte die Spracherkennung sie verstanden:
+
+```
+REX-SIM.bat /nur-sim
+python rex_gespraech_test.py --sagen "Ich heiße Alex" "Wie heiße ich?" "Was ist 17 mal 23?"
+python rex_gespraech_test.py --datei szenario_kontext.txt --frisch
+```
+
+- `--datei` liest ein ganzes Gespräch, ein Satz je Zeile.
+- `--frisch` leert vorher das Gedächtnis der Testumgebung. Rex' echte Erinnerungen bleiben unberührt, die
+  benutzt der Test nur mit `--echt`.
+- `--guete` täuscht vor, wie sicher sich die Spracherkennung war. Damit lässt sich prüfen, ob Rex bei
+  schlecht verstandenen Sätzen nachfragt, statt zu raten.
+- `--hoerbar` lässt ihn wirklich sprechen. Ohne den Schalter bleibt es still.
 
 ## Was noch offen ist
 

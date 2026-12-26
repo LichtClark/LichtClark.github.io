@@ -1,6 +1,7 @@
 ---
 titel: clarkie.de bekommt ein einheitliches Design
 datum: 2026-07-28
+geaendert: 2026-12-26
 tags: clarkie.de, HTML, CSS
 bild: bilder/2026-07-28-clarkie-de-ein-design-vorher-nachher.png
 bildtext: Die Thriller-Liste vorher und nachher. Links aus dem alten Stand im Repo wiederhergestellt, rechts die Seite im Dezember 2026, inzwischen mit eigener Schrift.
@@ -67,6 +68,39 @@ Rest, und wer im System weniger Bewegung eingestellt hat, bekommt ein ruhiges Bi
 Unverändert bleibt das Grundsätzliche: Die Seite ist statisch, hat kein Tracking und steht
 bewusst nicht in Suchmaschinen.
 
+## Das Raster im Code
+
+So sieht der Umbau des Partikel-Hintergrunds aus, gekürzt aus `assets/bg.js`. Die Feldgröße ist genau
+die Entfernung, bis zu der zwei Punkte verbunden werden. Ein Partner kann deshalb nur im eigenen Feld
+oder in einem Nachbarfeld liegen:
+
+```
+var cellSize = LINK_DIST;
+cols = Math.max(1, Math.ceil(w / cellSize));
+rows = Math.max(1, Math.ceil(h / cellSize));
+
+// jeden Punkt in sein Feld legen
+var cx = Math.min(cols - 1, Math.max(0, Math.floor(dot.x / cellSize)));
+var cy = Math.min(rows - 1, Math.max(0, Math.floor(dot.y / cellSize)));
+var k  = cy * cols + cx;
+(grid[k] || (grid[k] = [])).push(dot);
+```
+
+Danach läuft die Suche einmal über alle Felder und vergleicht nur noch mit den Nachbarn. Das `min`
+und `max` fängt Punkte ab, die gerade am Rand oder knapp außerhalb liegen.
+
+## Seite lokal ansehen
+
+Weil alles statisch ist, reicht zum Ausprobieren der Webserver, den Python mitbringt. Aufgerufen wird
+er im Ordner des Repos:
+
+```
+python -m http.server 8061
+```
+
+Danach steht die Seite unter `http://localhost:8061/`. Direkt als Datei geöffnet stimmen Pfade nicht,
+die mit `/` beginnen, etwa zur Schrift.
+
 ## Die Falle am selben Abend
 
 Nach dem Hochladen sahen manche Seiten halb alt aus. GitHub Pages liefert CSS und JavaScript mit
@@ -79,3 +113,10 @@ jeder eigenen Datei eine Versionsmarke:
 
 Ändert sich die Datei, zähle ich die Marke in allen Seiten hoch, und der Browser holt sie neu.
 Das HTML selbst bleibt nur zehn Minuten im Zwischenspeicher und kommt schnell genug durch.
+
+Ob eine neue Marke wirklich in jeder Seite steht, zeigt eine Suche über alle HTML-Dateien. Kommen
+zwei verschiedene Marken heraus, habe ich eine Seite vergessen:
+
+```
+grep -rhoE "style\.css\?v=[0-9a-z]+" --include=*.html . | sort | uniq -c
+```

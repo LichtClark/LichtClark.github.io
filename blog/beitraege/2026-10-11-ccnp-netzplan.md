@@ -1,6 +1,7 @@
 ---
 titel: Ein Netzplan aus einer einzigen Quelle
 datum: 2026-10-11
+geaendert: 2026-12-26
 tags: CCNP, Python, SVG
 bild: bilder/2026-10-11-ccnp-netzplan-uebersicht.png
 bildtext: Der ganze Plan, verkleinert: drei Standorte, darüber die Provider-Ebene, jede Verbindung doppelt
@@ -56,6 +57,28 @@ fehl, steht es in der Ausgabe, bevor ich den Fehler im Bild suchen muss.
 
 ![Terminal mit 23 erfolgreichen Prüfungen](bilder/2026-10-11-ccnp-netzplan-pruefung.png "Ein echter Lauf: 23 Prüfungen, 146 Geräte, 448 Kabel")
 
+## So sieht die Kabelliste aus
+
+Die `kabel.csv` ist mit Semikolon getrennt und beginnt mit einer BOM, damit Excel sie auf Anhieb
+richtig öffnet. Die ersten Zeilen:
+
+```
+Kabel-ID;Paar;Kabel;Kategorie;Standort A;Gerät A;Port A;Standort B;Gerät B;Port B;…
+P01A;P01;A;Upstream;PRV;AS174;et-0/0/0;PRV;INET-R1;Te0/0/0;…
+P01B;P01;B;Upstream;PRV;AS174;et-0/0/1;PRV;INET-R2;Te0/0/0;…
+```
+
+Dieselbe Verbindung heißt im Bild, in der HTML-Seite und in der Liste gleich. Die Prüfungen am Ende des
+Laufs nennen nicht nur „OK“, sondern auch die gezählten Werte. So sehe ich, ob sich etwas verschoben hat:
+
+```
+[OK] Kein Kabel läuft durch ein Gerät/Panel
+[OK] Jedes Paar hat Kabel A und Kabel B
+[OK] Jeder CE: 2 Providerleitungen über getrennte PoPs
+[OK] Minimaler Portabstand ≥ 14 px (ist 15.8)
+[OK] Kanal DIST→ACC: 98 Kabel, 18 Spuren, 523 Kreuzungen (alle überbrückt)
+```
+
 ## Zwei Tage später
 
 Am 11.10. hatte der Plan 384 Kabel in 192 Paaren. Am 13.10. kamen Rechenzentrumsteile dazu:
@@ -69,6 +92,16 @@ Seitdem sind es 146 Geräte, 448 Kabel und 224 Paare. Ein Lauf dauert bei mir 13
 
 Unter Windows brach die Ausgabe zuerst ab. Die Konsole schreibt dort cp1252, und Zeichen wie
 `↔` gibt es darin nicht. Mit `PYTHONIOENCODING=utf-8` läuft es durch.
+
+In PowerShell reicht dafür eine Zeile vor dem Aufruf:
+
+```
+$env:PYTHONIOENCODING = "utf-8"
+python build.py
+```
+
+In der alten Eingabeaufforderung heißt sie `set PYTHONIOENCODING=utf-8`. Seit Python 3.7 geht auch
+`python -X utf8 build.py`, das stellt gleich noch die Kodierung beim Lesen von Dateien um.
 
 Offen ist noch, die Detailblätter je Gerät mit kleinen Schemata zu ergänzen. Bisher sind sie
 reiner Text.

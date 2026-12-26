@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-12-20-blog-gestartet.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-12-20-blog-gestartet.md</span><span class="link-tag">≈ 2 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-12-20-blog-gestartet.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Hier gibt es jetzt einen Blog</h1>
-                <div class="bl-meta"><time datetime="2026-12-20">So, 20.12.2026</time><span class="pj-tech">clarkie.de</span></div>
+                <div class="bl-meta"><time datetime="2026-12-20">So, 20.12.2026</time> · geändert 26.12.2026<span class="pj-tech">clarkie.de</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-12-20-blog-gestartet-bauen.png" alt="Aus Textdateien werden Seiten. Ein Python-Skript baut die Übersicht, eine Seite je Beitrag und den Feed." width="1185" height="443" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Aus Textdateien werden Seiten. Ein Python-Skript baut die Übersicht, eine Seite je Beitrag und den Feed.</figcaption></figure><p>Ab heute hat clarkie.de einen Blog. Hier schreibe ich auf, was in meinen Projekten passiert: wenn
@@ -58,6 +58,14 @@ nicht abgedruckt, weil sie in jedem Beitrag nur einmal vorkommen darf.</p>
 Standardbibliothek von Python, kein Paket, nichts zu installieren. Es versteht eine kleine
 Auswahl an Markdown: Überschriften, Listen, Tabellen, Codeblöcke, Links und Bilder. HTML im Text
 reicht es nicht durch.</p>
+<p>Ein neuer Beitrag geht damit so. Die Datei bekommt Datum und Kurznamen, der Rest sind drei Befehle:</p>
+<pre class="bl-code"><code>blog/beitraege/2027-01-05-mein-neues-projekt.md
+
+python blog/bauen.py --entwuerfe      mit Entwürfen, nur zum Ansehen
+python blog/bauen.py                  Seiten und Feed schreiben
+python blog/bauen.py --pruefen        passt alles zusammen?</code></pre>
+<p>Ansehen kann ich ihn vor dem Hochladen auf dem eigenen Rechner:</p>
+<pre class="bl-code"><code>python -m http.server 8061</code></pre>
 <h2 id="was-dabei-herauskommt">Was dabei herauskommt</h2>
 <ul><li><strong>Die Übersicht.</strong> Alle Beiträge, das Neueste oben, nach Monaten gruppiert. Von längeren Beiträgen steht dort nur der Anfang bis zur Trennmarke, dazu eine geschätzte Lesezeit bei 200 Wörtern pro Minute.</li><li><strong>Eine Seite je Beitrag</strong> unter einer festen Adresse aus Datum und Namen.</li><li><strong>Ein Feed</strong> im Atom-Format mit den 20 neuesten Beiträgen.</li></ul>
 <p>Unter den Neuigkeiten stehen die Projekte, an denen ich zuletzt gearbeitet habe, mit Stand und
@@ -69,6 +77,17 @@ Link. Zum Start sind es neun. Die ganze Liste, nach Themen sortiert, bleibt auf
 <ul><li>Das Datum im Kopf muss zum Dateinamen passen. Ist nur der Monat bekannt, geht auch <code>datum: 2026-08</code>, dann zeigt der Beitrag nur den Monat.</li><li>Bilder müssen als Datei im Blog liegen. Adressen fremder Server lehnt es ab, so lädt keine Seite etwas von Dritten nach.</li><li>Jedes Bild bekommt Breite und Höhe ins HTML, damit beim Laden nichts springt.</li><li>Mit <code>--pruefen</code> baut es alles im Speicher und schreibt nichts. Es meldet nur, ob die erzeugten Dateien noch zur Quelle passen, und nennt Fehler mit Datei und Zeile.</li></ul>
 <p>Unfertiges liegt in einem eigenen Ordner für Entwürfe. Der wird nicht gebaut und landet auch nie
 im öffentlichen Repo.</p>
+<p>Die Schaubilder in den Beiträgen sind kleine HTML-Seiten. Zum Bild macht sie ein Browser ohne Fenster.
+Edge ist unter Windows ohnehin da:</p>
+<pre class="bl-code"><code>msedge --headless=new --disable-gpu --hide-scrollbars ^
+    --window-size=1200,630 --virtual-time-budget=6000 ^
+    --screenshot=C:\Temp\bild.png file:///C:/Temp/schaubild.html</code></pre>
+<p><code>--virtual-time-budget</code> gibt der Seite Zeit, Schriften zu laden, bevor das Bild entsteht. Der Pfad hinter
+<code>--screenshot</code> muss vollständig sein, sonst landet die Datei irgendwo, nur nicht im aktuellen Ordner.</p>
+<h2 id="nachtrag-mehr-befehle">Nachtrag: mehr Befehle</h2>
+<p>Am 26. Dezember 2026 habe ich die älteren Beiträge noch einmal überarbeitet. In fast allen stehen jetzt die
+Befehle, die ich benutzt habe, und mehr davon, warum etwas so gelöst ist. Adressen, Pfade und Namen in den
+Beispielen sind teilweise durch Platzhalter ersetzt.</p>
 <h2 id="mitlesen">Mitlesen</h2>
 <p>Wer mitlesen will, ohne vorbeizuschauen, kann den <a href="../feed.xml">Feed</a> in einen Feed-Reader
 eintragen. Kommentare gibt es keine. Wer etwas loswerden will, findet die Kontaktadresse im

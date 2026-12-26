@@ -1,6 +1,7 @@
 ---
 titel: EDM-Playlist: die eigene Sammlung sortiert
 datum: 2026-10-06
+geaendert: 2026-12-26
 tags: Musik, Python
 bild: bilder/2026-10-06-edm-playlist-punkte.png
 bildtext: Jeder Hinweis bringt Punkte, ab drei Punkten kommt ein Titel in die Playlist
@@ -45,6 +46,52 @@ Heraus kommen gewöhnliche `.m3u8`-Listen, die jeder Player öffnet. Mit `--lade
 fehlende Titel per yt-dlp, acht gleichzeitig. Die Sammlung wird einmal in einer Datenbank indiziert.
 Beim ersten Lauf über rund 100 GB dauert das einige Minuten, danach liest es nur neue oder geänderte
 Dateien.
+
+## Die Aufrufe
+
+Ohne Argumente kommt ein Menü. Für alles, was öfter läuft, nehme ich die Befehle direkt:
+
+```
+python edm_playlist.py auto --pfad D:\Musik
+python edm_playlist.py auto --pfad D:\Musik --bpm --schwelle 2
+python edm_playlist.py liste wunschliste.txt --pfad D:\Musik --laden --format mp3
+python edm_playlist.py link <Playlist-Adresse> --pfad D:\Musik --laden --parallel 8
+```
+
+- `--schwelle 2` nimmt die Grenzfälle mit auf, voreingestellt ist 3.
+- `--offline` verzichtet auf die Nachfrage bei Deezer. Das geht schneller, trifft aber weniger.
+- `--bpm` misst zusätzlich das Tempo. Beim ersten Mal dauert das, danach steht es in der Datenbank.
+- `--format` wählt zwischen `ogg`, `mp3` und `opus`.
+
+Die Wunschliste ist eine schlichte Textdatei:
+
+```
+Pendulum - Tarantula
+Netsky - Rio
+```
+
+Heraus kommt eine Playlist, die man mit jedem Editor lesen kann. Vor jedem Pfad steht eine Zeile mit
+Länge in Sekunden und Namen:
+
+```
+#EXTM3U
+#EXTINF:251,Pendulum - Tarantula
+D:\Musik\Pendulum - Tarantula.mp3
+```
+
+Die wichtigsten Hinweise und was sie zählen:
+
+| Hinweis | Punkte |
+|---|---|
+| Genre-Tag in der Datei | 5 |
+| Künstler, Label oder EDM-Ordner erkannt | je 4 |
+| Künstler hat weitere sichere EDM-Titel | 4 |
+| Genre-Begriff im Titel | 3 |
+| Party- oder Chill-Ordner | 2 |
+| nur „Remix“ oder „Edit“ im Titel | 1 |
+
+Ein bekanntes Label reicht also allein. Ein beliebiger Remix in einem Party-Ordner kommt gerade so auf
+drei, ein Remix ohne weiteren Hinweis bleibt draußen.
 
 ## Was knifflig war
 

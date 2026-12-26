@@ -1,6 +1,7 @@
 ---
 titel: System-Info: was ein Browser verrät
 datum: 2026-08-24
+geaendert: 2026-12-26
 tags: Browser, JavaScript, WebRTC
 bild: bilder/2026-08-24-system-info-quellen.png
 bildtext: Woher die Werte der System-Info kommen. Das meiste liefert der Browser selbst, für IP und Stadt fragt die Seite drei fremde Dienste.
@@ -57,6 +58,50 @@ schreibt „Zuordnung, keine Messung“ daneben.
 
 Auch Windows 11 erkennt man nicht am User-Agent. Der steht bei „Windows NT 10.0“ fest. Erst der
 Client Hint `platformVersion` ab 13 verrät die neuere Version.
+
+## Zum Nachmachen in der Konsole
+
+Fast alles davon kann man selbst abfragen. Mit F12 öffnet sich die Konsole des Browsers. Für Client
+Hints und Speicher braucht es eine Seite mit https und einen Chromium-Browser:
+
+```
+navigator.hardwareConcurrency        // logische Kerne
+navigator.deviceMemory               // Arbeitsspeicher, grob gerundet
+Intl.DateTimeFormat().resolvedOptions().timeZone
+
+await navigator.userAgentData.getHighEntropyValues(
+    ['architecture', 'bitness', 'model', 'platformVersion', 'wow64'])
+
+await navigator.storage.estimate()   // Kontingent, nicht Plattengröße
+```
+
+Den Namen der Grafikkarte gibt WebGL über eine Erweiterung heraus:
+
+```
+const gl  = document.createElement('canvas').getContext('webgl');
+const ext = gl.getExtension('WEBGL_debug_renderer_info');
+gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+```
+
+Die eigene Adresse aus Sicht eines Servers geht auch ohne Browser. Der erste Befehl erzwingt IPv4, der
+zweite IPv6. Scheitert der zweite, hat der Anschluss kein IPv6:
+
+```
+curl https://ipv4.icanhazip.com
+curl https://ipv6.icanhazip.com
+```
+
+Der WebRTC-Teil baut eine Verbindung auf, die nie zustande kommen soll. Die Liste der Server bleibt
+leer. Der Browser sammelt trotzdem seine möglichen Adressen ein, und genau die liest die Seite mit:
+
+```
+var rtc = new RTCPeerConnection({ iceServers: [] });
+rtc.createDataChannel('');
+rtc.onicecandidate = e => e.candidate && console.log(e.candidate.candidate);
+rtc.createOffer().then(o => rtc.setLocalDescription(o));
+```
+
+Steht in der Ausgabe ein Name, der auf `.local` endet, schützt der Browser die lokale Adresse.
 
 ## Die zwei Fehler
 

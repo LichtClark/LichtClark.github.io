@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-09-30-proj-ki-zentrale.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-09-30-proj-ki-zentrale.md</span><span class="link-tag">≈ 2 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-09-30-proj-ki-zentrale.md</span><span class="link-tag">≈ 3 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">proj: eine Kommandozeile für alle Projekte</h1>
-                <div class="bl-meta"><time datetime="2026-09-30">Mi, 30.09.2026</time><span class="pj-tech">Werkzeug</span><span class="pj-tech">Python</span><span class="pj-tech">PowerShell</span></div>
+                <div class="bl-meta"><time datetime="2026-09-30">Mi, 30.09.2026</time> · geändert 26.12.2026<span class="pj-tech">Werkzeug</span><span class="pj-tech">Python</span><span class="pj-tech">PowerShell</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-09-30-proj-ki-zentrale-aufbau.png" alt="Eine Liste, zwei Werkzeuge: proj liest die Registry, die KI-Zentrale baut darauf auf" width="1185" height="457" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Eine Liste, zwei Werkzeuge: proj liest die Registry, die KI-Zentrale baut darauf auf</figcaption></figure><p>Mit der Zeit sind es so viele Projekte geworden, dass ich nicht mehr wusste, welches wie
@@ -50,8 +50,37 @@ reicht ein eindeutiger Anfang, ich muss also nicht den ganzen Namen tippen.</p>
 <figure class="media bl-bild"><img src="../bilder/2026-09-30-proj-ki-zentrale-liste.png" alt="Ausgabe von proj list mit dreizehn Projekten" width="1184" height="610" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · proj list mit einer gekürzten Liste, nur öffentliche Projekte</figcaption></figure>
 <p>Die Ausgabe oben stammt aus einem echten Lauf, allerdings mit einer gekürzten Kopie der Liste.
 „Tool“ heißt: ein Werkzeug ohne Dauerbetrieb, das nur bei Bedarf läuft.</p>
+<h2 id="so-sieht-ein-eintrag-aus">So sieht ein Eintrag aus</h2>
+<p>Ein Webprojekt mit <code>npm</code> braucht nur diese Zeilen. Danach kennt <code>proj</code> es mit allen Befehlen:</p>
+<pre class="bl-code"><code>{
+  &quot;id&quot;: &quot;mein-projekt&quot;,
+  &quot;name&quot;: &quot;Mein Projekt&quot;,
+  &quot;category&quot;: &quot;service&quot;,
+  &quot;desc&quot;: &quot;Kurzbeschreibung&quot;,
+  &quot;root&quot;: &quot;C:\\Projekte\\MeinProjekt&quot;,
+  &quot;start&quot;:  { &quot;available&quot;: true, &quot;kind&quot;: &quot;command&quot;, &quot;run&quot;: &quot;npm run dev&quot;, &quot;background&quot;: true, &quot;admin&quot;: false },
+  &quot;stop&quot;:   { &quot;available&quot;: true, &quot;kind&quot;: &quot;kill-port&quot;, &quot;run&quot;: &quot;5000&quot; },
+  &quot;status&quot;: { &quot;kind&quot;: &quot;port&quot;, &quot;host&quot;: &quot;127.0.0.1&quot;, &quot;port&quot;: 5000, &quot;url&quot;: &quot;http://localhost:5000&quot; },
+  &quot;ports&quot;: [5000]
+}</code></pre>
+<p>Im Alltag tippe ich dann nur noch:</p>
+<pre class="bl-code"><code>proj                     Übersicht
+proj start autobeat      starten
+proj status              was läuft gerade?
+proj stop cam            stoppen
+proj logs autobeat       Protokoll ansehen</code></pre>
+<p>Zum Testen einer anderen Liste gibt es eine Umgebungsvariable. So entstand auch das Bild oben, ohne
+die echte Liste anzufassen:</p>
+<pre class="bl-code"><code>set PROJ_REGISTRY=C:\pfad\zu\andere-projects.json
+proj list</code></pre>
 <h2 id="stolpersteine-in-powershell">Stolpersteine in PowerShell</h2>
 <ul><li><strong>Leerzeichen im Namen.</strong> Eine Startdatei wie <code>AUTOBEAT ACE starten.bat</code> lässt sich weder mit <code>cmd /c &quot;name.bat&quot;</code> noch in Anführungszeichen aus einer Batch-Zeile starten, weil <code>cmd</code> die Anführungszeichen verschluckt oder verdoppelt. <code>proj</code> schreibt deshalb eine kurze temporäre <code>.cmd</code> mit <code>call &quot;&lt;absoluter Pfad&gt;&quot;</code> und startet die.</li><li><strong>Reservierte Namen.</strong> <code>$host</code> und <code>$pid</code> sind automatische Variablen von PowerShell und nur lesbar. Die Engine nennt ihre Variablen deshalb <code>$addr</code> und <code>$owner</code>.</li><li><strong>Server mit Neulader.</strong> Bei Entwicklungsservern wie Flask mit <code>debug=True</code> oder <code>next dev</code> lauscht ein Kindprozess am Port. Beendet man nur ihn, startet der Elternprozess ihn neu. <code>proj stop</code> beendet deshalb den ganzen Prozessbaum, klettert eine Ebene zum gleichnamigen Elternprozess hinauf und wiederholt das, bis der Port frei ist.</li></ul>
+<p>Wer an einem Port lauscht und zu welchem Elternprozess er gehört, zeigen in PowerShell drei Zeilen. Der
+Port ist hier als Beispiel 5000:</p>
+<pre class="bl-code"><code>$owner = (Get-NetTCPConnection -LocalPort 5000 -State Listen).OwningProcess
+Get-CimInstance Win32_Process -Filter &quot;ProcessId=$owner&quot; | Select-Object Name, ParentProcessId, CommandLine
+taskkill /PID $owner /T /F</code></pre>
+<p><code>/T</code> nimmt die Kindprozesse mit, aber nicht den Elternprozess. Deshalb der Schritt nach oben.</p>
 <h2 id="die-ki-zentrale">Die KI-Zentrale</h2>
 <p>Am selben Tag kam die KI-Zentrale dazu. Die Idee war einfach: alle lokalen KI-Apps
 mit einem Befehl an- und ausschalten, ausdrücklich auch den Autostart. <code>ki.ps1</code> hat 397
@@ -73,6 +102,9 @@ leicht zu prüfen und braucht keine Rechte.</p>
 <p>Eine letzte Falle: Ich hatte eine Hilfsfunktion <code>H</code> genannt. PowerShell unterscheidet nicht nach
 Groß- und Kleinschreibung, und <code>h</code> ist schon ein Alias für <code>Get-History</code>. Aliasse gehen vor, also
 heißt sie jetzt <code>Hd</code>.</p>
+<p>Den Autostart-Ordner öffnet man am schnellsten über Windows-Taste und R mit <code>shell:startup</code>. Dort liegt
+je App eine Datei nach dem Muster <code>KI-Zentrale - &lt;id&gt;.cmd</code>. Wer sehen will, was beim Anmelden startet,
+sieht es dort auf einen Blick.</p>
             </div>
         </div>
     </article>

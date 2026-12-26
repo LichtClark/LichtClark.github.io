@@ -28,11 +28,11 @@
     <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-11-10-ciscoops.md</span></nav>
 
     <article class="card bl-artikel">
-        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-10-ciscoops.md</span><span class="link-tag">≈ 3 min</span></div>
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-11-10-ciscoops.md</span><span class="link-tag">≈ 4 min</span></div>
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">CiscoOps: ein Stellwerk für Cisco-Netze</h1>
-                <div class="bl-meta"><time datetime="2026-11-10">Di, 10.11.2026</time><span class="pj-tech">Netzwerk</span><span class="pj-tech">Python</span><span class="pj-tech">React</span></div>
+                <div class="bl-meta"><time datetime="2026-11-10">Di, 10.11.2026</time> · geändert 26.12.2026<span class="pj-tech">Netzwerk</span><span class="pj-tech">Python</span><span class="pj-tech">React</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-11-10-ciscoops-uebersicht.jpg" alt="Die Übersicht im Demo-Modus: Betriebslage, Signallampen für Alarme und das Gleisbild der Topologie" width="800" height="600" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Die Übersicht im Demo-Modus: Betriebslage, Signallampen für Alarme und das Gleisbild der Topologie</figcaption></figure><p>CiscoOps ist ein Prototyp für den Netzbetrieb: Es erkennt Störungen in Cisco-Netzen, belegt die
@@ -52,12 +52,48 @@ ein Gerät nur über einen freigegebenen Change Request. Der Adapter verlangt da
 Freigabe-Kontext. Fehlt er, bricht der Aufruf mit einem <code>UnapprovedWriteError</code> ab.</p>
 <figure class="media bl-bild"><img src="../bilder/2026-11-10-ciscoops-kette.png" alt="Die Kette von Detect bis Verify, darunter Rollback und verbotene Auto-Muster" width="1185" height="396" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Jede Änderung läuft durch diese Kette</figcaption></figure>
 <ul><li><strong>Vier Augen:</strong> Antragsteller und Genehmiger müssen verschiedene Personen sein.</li><li><strong>Kritische Befehle:</strong> Eine Liste von Mustern wie <code>router ospf</code>, <code>crypto</code>, <code>ip nat</code>, <code>reload</code> oder jedes <code>no …</code> außer <code>no shutdown</code> macht einen Change kritisch. Dann braucht er Freigabe und ein Wartungsfenster, automatisch läuft er nie.</li><li><strong>Vor dem Schreiben:</strong> Backup der Konfiguration, dann ein Probelauf.</li><li><strong>Nach dem Schreiben:</strong> Prüfungen je Protokoll. Schlagen sie fehl, spielt CiscoOps das Backup zurück.</li><li><strong>Nachweis:</strong> Das Audit-Log ist nur anhängbar und über eine Hash-Kette gesichert.</li><li><strong>Keine Geheimnisse in der Datenbank:</strong> Dort steht je Gerät nur ein Verweis. Die Zugangsdaten selbst werden erst zur Laufzeit aus der Umgebung oder einem Vault geholt.</li></ul>
+<h2 id="ausprobieren">Ausprobieren</h2>
+<p>Unter Windows genügt eine Batch-Datei. Sie nimmt Docker, wenn es läuft, sonst startet sie alles direkt auf
+dem Rechner:</p>
+<pre class="bl-code"><code>Start.bat            Docker, falls vorhanden, sonst ohne
+Start.bat lokal      immer ohne Docker
+Start.bat stop</code></pre>
+<p>Ausprobiert habe ich bisher nur den Weg ohne Docker. Von Hand sind es zwei Fenster, eines fürs Backend:</p>
+<pre class="bl-code"><code>cd backend
+python -m venv .venv
+.venv\Scripts\pip install -e &quot;.[dev]&quot; &quot;alembic&gt;=1.13,&lt;2&quot;
+$env:CISCOOPS_DEMO = &quot;1&quot;
+.venv\Scripts\uvicorn app.main:get_app --factory --reload --port 8000</code></pre>
+<p>und eines für die Oberfläche:</p>
+<pre class="bl-code"><code>cd frontend
+npm install
+npm run dev</code></pre>
+<p>Die Oberfläche läuft dann auf Port 5173, die Beschreibung aller Schnittstellen unter
+<code>http://localhost:8000/api/v1/docs</code>. Mit <code>npm run dev:mock</code> geht die Oberfläche auch ganz ohne Backend.
+<code>CISCOOPS_DEMO=1</code> schaltet das simulierte Netz ein. Damit kann nichts an ein echtes Gerät gehen.</p>
 <h2 id="der-demo-fall">Der Demo-Fall</h2>
 <p>Im Demo-Modus läuft ein simuliertes Netz mit zwölf Geräten an zwei Standorten. Sieben eingebaute
 Fehler erzeugen 18 Alarme. Durchgespielt habe ich einen OSPF-Fall: Ein Router und ein
 Core-Switch werden keine Nachbarn, weil die MTU auf beiden Seiten verschieden ist, 1400 gegen</p>
 <ol><li>Die Nachbarschaft bleibt im Zustand EXSTART hängen.</li></ol>
 <figure class="media bl-bild"><img src="../bilder/2026-11-10-ciscoops-alarm.jpg" alt="Alarmzentrale mit dem OSPF-Alarm und seiner Prüfkette" width="800" height="500" loading="lazy" decoding="async"><figcaption><b>Abb. 3</b> · Ein Alarm im simulierten Demo-Netz: Die dritte Prüfung findet den MTU-Unterschied</figcaption></figure>
+<p>Wer den Fehler selbst am Gerät sucht, geht dieselben Schritte. Zuerst der Zustand der Nachbarschaft, dann
+die MTU auf beiden Seiten:</p>
+<pre class="bl-code"><code>R1# show ip ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+10.255.0.2        1   EXSTART/DR      00:00:35    10.0.12.2       GigabitEthernet0/1
+
+R1# show ip interface GigabitEthernet0/1 | include MTU
+  MTU is 1400 bytes</code></pre>
+<p>Das ist ein nachgestelltes Beispiel, keine Ausgabe aus der Demo. EXSTART ist der verräterische Zustand:
+Die beiden sehen sich, können aber ihre Datenbanken nicht austauschen, weil OSPF beim Austausch die MTU
+vergleicht. Behoben wird es, indem beide Seiten denselben Wert bekommen:</p>
+<pre class="bl-code"><code>R1(config)# interface GigabitEthernet0/1
+R1(config-if)# ip mtu 1500
+R1(config-if)# end
+R1# show ip ospf neighbor</code></pre>
+<p>Danach sollte dort FULL stehen. <code>ip ospf mtu-ignore</code> bringt die Nachbarschaft ebenfalls hoch, verdeckt
+aber nur die Ursache. Große Pakete können dann weiter hängen bleiben.</p>
 <p>CiscoOps findet den Unterschied, schlägt die Korrektur vor, wartet auf die Freigabe, führt aus
 und prüft nach. Auch den Rückweg habe ich in diesem Fall ausprobiert.</p>
 <h2 id="technik-und-umfang">Technik und Umfang</h2>

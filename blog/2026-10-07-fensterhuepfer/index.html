@@ -32,7 +32,7 @@
         <div class="card-body">
             <header class="bl-kopf">
                 <h1 class="bl-h1">Fensterhüpfer: Parkour auf dem Desktop</h1>
-                <div class="bl-meta"><time datetime="2026-10-07">Mi, 07.10.2026</time><span class="pj-tech">Eigenbau</span><span class="pj-tech">C#</span><span class="pj-tech">Spiel</span></div>
+                <div class="bl-meta"><time datetime="2026-10-07">Mi, 07.10.2026</time> · geändert 26.12.2026<span class="pj-tech">Eigenbau</span><span class="pj-tech">C#</span><span class="pj-tech">Spiel</span></div>
             </header>
             <div class="prose bl-prosa">
 <figure class="media bl-bild"><img src="../bilder/2026-10-07-fensterhuepfer-parcours.png" alt="Parcours-Elemente auf zwei Testfenstern, gerendert im unsichtbaren Selbsttest" width="1200" height="688" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Parcours-Elemente auf zwei Testfenstern, gerendert im unsichtbaren Selbsttest</figcaption></figure><p>Ein Strichmännchen läuft über den Bildschirm und springt dabei auf die echten Fenster:
@@ -50,6 +50,18 @@ Figur einfach mitwohnt, während man arbeitet.</p>
 Windows ohnehin dabei ist. Alles ist eine einzige <code>partial class Game</code>, verteilt auf 91 Dateien mit
 zusammen rund 55.000 Zeilen.</p>
 <ul><li><strong>Die Welt lesen.</strong> Alle 30 ms holt das Spiel die Fenster in ihrer Z-Reihenfolge samt sichtbarem Rahmen. Über UI Automation werden auch Knöpfe, Tabs und Desktop-Symbole zu Plattformen. Wo ein Programm nichts verrät, hilft eine einfache Bilderkennung für Kanten, Karten und Trennlinien.</li><li><strong>Zeichnen.</strong> Die Figur und alle Effekte sind durchklickbare Overlays ganz oben. Man kann also weiterarbeiten, während sie über das Fenster läuft.</li><li><strong>Spielfluss.</strong> Die erste Fassung war überladen. Jetzt gilt „weniger ist mehr“: immer nur ein Herausforderer mit Ansage, danach 35 bis 60 Sekunden Ruhe, und immer nur eine große Aktion zur selben Zeit. Eine Missions-Regie bietet in ruhigen Momenten genau ein Angebot an, etwa einen Parcours auf Bestzeit oder die Rätselkammer. Angenommen wird mit Enter.</li></ul>
+<h2 id="bauen-ohne-visual-studio">Bauen ohne Visual Studio</h2>
+<p>Der Compiler liegt auf jedem Windows im Ordner des .NET Frameworks. Das ganze Bauskript sind ein paar
+Zeilen:</p>
+<pre class="bl-code"><code>taskkill /im Fensterhuepfer.exe /f &gt;nul 2&gt;&amp;1
+set FW=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319
+&quot;%FW%\csc.exe&quot; /nologo /target:winexe /optimize+ /out:Fensterhuepfer.exe ^
+    /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
+    /r:&quot;%FW%\WPF\UIAutomationClient.dll&quot; /r:&quot;%FW%\WPF\UIAutomationTypes.dll&quot; ^
+    /r:&quot;%FW%\WPF\WindowsBase.dll&quot; src\*.cs</code></pre>
+<ul><li><code>taskkill</code> steht am Anfang, weil Windows eine laufende EXE nicht überschreiben lässt.</li><li><code>/target:winexe</code> verhindert, dass beim Start eine Konsole aufgeht.</li><li>Die drei WPF-Dateien braucht nur UI Automation. Die Oberfläche selbst kommt ohne WPF aus.</li></ul>
+<p>Der Preis ist die alte Sprache: Dieser Compiler versteht nur C# 5. Kein <code>$&quot;…&quot;</code> für Texte, kein <code>?.</code> und
+keine <code>out</code>-Variablen direkt im Aufruf. Dafür muss niemand etwas installieren, um das Spiel zu bauen.</p>
 <h2 id="die-zweite-ausbaustufe">Die zweite Ausbaustufe</h2>
 <p>Am 7. Oktober kamen sieben Bausteine dazu: Klettern und Kriechen mit neuen Posen, mehr Spielgefühl mit
 Bildschirm-Wackeln und wegschnipsbaren Kontextmenüs, Minispiele, eine Start-Welt, der Parcours, die Rätselkammer und eine vorbereitete Steam-Fassung. Jeder
@@ -70,6 +82,12 @@ Nach der zweiten Ausbaustufe war er komplett grün, unter anderem Parcours 311 v
 von 221 Prüfungen. Dazu kommt ein Autopilot-Test auf dem echten Bildschirm, der Tasten wie Win und Esc
 sendet. Er läuft deshalb nur, wenn niemand am PC arbeitet. Sein letzter Lauf vor der zweiten Stufe
 bestand 14 von 16 Schritten.</p>
+<p>Die Prüfungen startet man über Schalter an derselben EXE:</p>
+<pre class="bl-code"><code>Fensterhuepfer.exe --selbsttest     sechs Minuten Spiel auf erfundenen Fenstern
+Fensterhuepfer.exe --uiscan         welche Knöpfe und Symbole werden als Plattform erkannt?
+Fensterhuepfer.exe --bildkarte      was findet die Bilderkennung?</code></pre>
+<p>Mit den beiden letzten lässt sich trennen, ob ein Programm eine Plattform wirklich meldet oder ob die
+Bilderkennung sich vertan hat.</p>
             </div>
             <div class="bl-fuss"><a class="btn btn-sm bl-link" href="https://git.clarkie.de/dasho/fensterhuepfer" rel="noopener" title="Privates Repo – Anmeldung nötig">Repo ansehen →</a><span class="link-tag" title="Privates Repo – Anmeldung nötig">Privat</span></div>
         </div>
