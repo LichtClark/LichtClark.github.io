@@ -69,10 +69,82 @@ beide Fassungen auf demselben Stand vergleichen.
 
 ## „Was macht dein Kleinhirn?“
 
-Rex kennt jetzt seinen eigenen Aufbau. Hinterlegt sind 39 Hirnregionen mit der Aufgabe, die ihr
-Gegenstück im Code hat: Der Thalamus ist die Weiche für Befehle, der Hippocampus das Gedächtnis,
-und das Kleinhirn hält im Körper 20-mal pro Sekunde das Gleichgewicht. Einen Riechkolben hat er
-nicht, und das sagt er auch.
+Rex kennt jetzt seinen eigenen Aufbau, und zwar mit den Fachnamen, die auch beim Menschen gelten.
+Die Namen sind ein Vergleich: Jede Region steht für ein Stück Programm, das eine ähnliche Aufgabe
+hat. Nervenzellen hat Rex keine einzige.
+
+### Von außen: Sinne, Denken, Sprechen
+
+![Seitenansicht eines Gehirns mit 14 beschrifteten Regionen und ihrer Aufgabe bei Rex](bilder/2026-12-24-rex-neues-gehirn-aussen.png "Außenansicht, die Stirn ist links. Gestrichelte Regionen liegen innen, der graue Riechkolben fehlt Rex")
+
+- **Auge und Sehrinde:** Die Kamera sitzt im Hund, gedeutet wird das Bild auf dem PC. Der Sehnerv
+  dazwischen ist der Funk. Reißt er ab, sieht Rex nichts mehr, obwohl die Kamera noch läuft.
+- **Hörrinde:** Whisper schreibt mit, was das Mikrofon hört, und zieht Rex' eigene Sätze wieder ab.
+- **Wernicke-Areal:** Es prüft, ob Rex gemeint ist, und wirft Verhörtes weg.
+- **Präfrontaler Kortex:** Hier denkt Gemma 4 und hat dabei etwa die letzten zwanzig Äußerungen im Blick.
+- **Orbitofrontaler Kortex:** Beim Menschen bremst er, was man lieber nicht sagt. Bei Rex streicht
+  eine Filterkette Wiederholungen, Floskeln und geratene Zahlen, bevor sie jemand hört.
+- **Broca-Areal:** Piper spricht den ersten Satz schon, während der nächste noch entsteht.
+- **Riechkolben:** Ausgerechnet der fehlt dem Hund. Schnüffeln ist bei ihm nur ein Geräusch.
+
+### Von innen: Gefühl, Gedächtnis, Reflexe
+
+![Schnitt durch die Mitte eines Gehirns mit elf beschrifteten Regionen und ihrer Aufgabe bei Rex](bilder/2026-12-24-rex-neues-gehirn-innen.png "Innenansicht, Schnitt durch die Mitte. Rot sind die Reflexe im Hirnstamm")
+
+- **Thalamus:** Er ist die Weiche. Feste Regeln ordnen jeden Satz einer von 23 Arten zu, zum Beispiel
+  Bewegung, Musik, Kamera oder Gespräch.
+- **Hippocampus:** Das Gedächtnis besteht aus Dateien auf dem PC, mit Platz für 500 Fakten und
+  200 Erinnerungen.
+- **Amygdala:** 28 Ereignisse, etwa Lob oder ein Sturz, lösen 18 Gefühle aus. Sie klingen von
+  selbst wieder ab.
+- **Hypothalamus:** Er wacht über den Akku. Bei 20 Prozent sagt Rex Bescheid, bei 8 Prozent legt er
+  sich hin.
+- **Basalganglien:** Sie entscheiden, wann Rex von sich aus redet. Antwortet niemand, hakt er einmal
+  nach und lässt es dann fünf Minuten bleiben.
+- **Balken:** Er verbindet acht Programmteile, die gleichzeitig laufen. Deshalb kann Rex zuhören,
+  während er spricht.
+- **Kleinhirn:** Es prüft 20-mal pro Sekunde die Lage und macht einen Ausweichschritt, wenn Rex kippt.
+- **Verlängertes Mark:** Hier sitzen die Notfallreflexe. Nach einem Sturz ist jede Bewegung gesperrt, und
+  kommt beim Laufen drei Sekunden nichts vom PC, bremst der Hund von selbst.
+
+### Ein Gehirn an zwei Orten
+
+Einen Unterschied zum Menschen sieht man auf den Bildern nicht: Rex' Gehirn ist geteilt. Das Großhirn
+läuft auf dem PC, weil der kleine Rechner im Hund für das Sprachmodell zu schwach ist. Kleinhirn und
+Notfallreflexe sitzen im Hund, weil sie nicht auf den Funk warten dürfen.
+
+### Wer mit wem arbeitet
+
+![Vier Abläufe: Befehl, Gespräch, Streicheln und Sturz mit den beteiligten Hirnregionen](bilder/2026-12-24-rex-neues-gehirn-wege.png "Vier Wege durch das Gehirn. Ein Befehl kommt ohne Sprachmodell aus, beim Sturz reagiert zuerst der Hund selbst")
+
+Ein klares „Sitz!“ geht vom Thalamus direkt an die Motorrinde. Das Sprachmodell wird gar nicht
+gefragt, deshalb geht das schneller als eine Antwort. Beim Sturz ist die Reihenfolge noch strenger:
+Erst reagiert der Körper, dann kommt das Gefühl, und ganz zuletzt sagt Rex etwas dazu.
+
+### So steht es im Code
+
+Hinterlegt sind 39 Einträge zu Hirnteilen, 16 Abläufe und 35 Ausfälle, also was Rex ohne diesen Teil
+nicht mehr könnte. Welcher Eintrag zu einer Frage passt, entscheiden feste Regeln. Das lässt sich ohne
+Hund und ohne Sprachmodell ausprobieren:
+
+```
+import rex_selbst as selbst
+
+selbst.thema("Was macht dein Kleinhirn?")
+# 'hirn:kleinhirn'
+selbst.thema("Und wenn das ausfällt?", "hirn:kleinhirn")
+# 'ausfall:kleinhirn'
+selbst.thema("Was passiert in deinem Gehirn, wenn ich dich streichle?")
+# 'weg:beruehrung'
+selbst.thema("Wie wird das Wetter morgen?")
+# ''
+```
+
+Der zweite Wert ist das Thema davor, sonst wüsste Rex nicht, was „das“ ist. Bei einem leeren Ergebnis
+geht es nicht um ihn. Sonst bekommt das Modell den passenden Eintrag und formuliert daraus die Antwort.
+Behauptet es trotzdem etwas Falsches über Rex, fängt ein Filter viele solcher Sätze ab.
+
+### Latein für eine deutsche Stimme
 
 Die Fachwörter brachten eine neue Falle mit: Die deutsche Stimme las lateinische Namen falsch vor.
 Lautschrift nach Gefühl machte es oft schlimmer. Geholfen hat ein stiller Hörtest: Mehrere
