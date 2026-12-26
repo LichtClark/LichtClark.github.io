@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex, nofollow">
+<meta name="generator" content="clarkie-blog">
+<title>Fachböden für den 10-Zoll-Schrank aus dem 3D-Drucker · Blog · Clarkie.de</title>
+<link rel="icon" href="../../favicon.gif">
+<link rel="stylesheet" href="../../assets/style.css?v=20261221a">
+<link rel="alternate" type="application/atom+xml" title="clarkie.de – Blog" href="https://blog.clarkie.de/feed.xml">
+<!-- clarkie-Toene (Musik, Klick, 2-s-Seitenwechsel) - zentral vom clarkie Login -->
+<script src="https://login.clarkie.de/static/dist/assets/clarkie-sounds/clarkie-sound.js?v=5" data-alle-links="1" data-schalter="rechts" defer></script>
+</head>
+<body data-section="blog" data-root="../../">
+<!-- Erzeugt von blog/bauen.py aus blog/beitraege/*.md und blog/projekte.json – nicht von Hand ändern (Anleitung: blog/LIESMICH.md). -->
+<div class="wrap">
+
+    <div class="masthead">
+        <h1><a href="https://clarkie.de/">CLARKIE.DE</a></h1>
+        <div class="sub">
+            <span class="badge on">BLOG</span>
+            <span>Beitrag vom 26.12.2026</span>
+        </div>
+    </div>
+
+    <nav class="bl-pfad" aria-label="Pfad"><a href="../">← alle Beiträge</a><span>~/blog/2026-12-26-netzwerkschrank-fachboeden.md</span></nav>
+
+    <article class="card bl-artikel">
+        <div class="card-h"><span class="pj-cmd"><b>$</b> cat 2026-12-26-netzwerkschrank-fachboeden.md</span><span class="link-tag">≈ 4 min</span></div>
+        <div class="card-body">
+            <header class="bl-kopf">
+                <h1 class="bl-h1">Fachböden für den 10-Zoll-Schrank aus dem 3D-Drucker</h1>
+                <div class="bl-meta"><time datetime="2026-12-26">Sa, 26.12.2026</time><span class="pj-tech">3D-Druck</span><span class="pj-tech">Homelab</span><span class="pj-tech">Netzwerk</span></div>
+            </header>
+            <div class="prose bl-prosa">
+<figure class="media bl-bild"><img src="../bilder/2026-12-26-netzwerkschrank-einbauplan.png" alt="Der Einbauplan – links die gedruckten Teile, rechts die Geräte" width="1200" height="810" loading="lazy" decoding="async"><figcaption><b>Abb. 1</b> · Der Einbauplan – links die gedruckten Teile, rechts die Geräte</figcaption></figure><p>Mein Heimlabor lag bisher als Kabelhaufen auf dem Schreibtisch. Jetzt zieht es in einen
+10-Zoll-Wandschrank mit 12 Höheneinheiten. Fachböden dafür kann man kaufen, aber keiner passt zu
+meinem Switch. Also habe ich sie selbst entworfen und drucke sie in PETG. Hier stehen alle Maße
+zum Nachbauen.</p>
+
+<h2 id="das-problem-der-switch-ist-zu-breit">Das Problem: der Switch ist zu breit</h2>
+<p>Der Schrank ist ein DIGITUS DN-10-12U, außen 592 × 312 × 300 mm. Zwischen den Schienen sind etwa
+222 mm frei. Mein Switch, ein Cisco Catalyst 1200 mit acht Ports, ist 268 mm breit. Er passt also
+nicht zwischen die Schienen, wohl aber in den Schrank: Innen sind es knapp 309 mm.</p>
+<p>Die Lösung: Der Switch liegt quer hinter den Schienen. Sein Boden wird kopfüber eingeschraubt.
+Die Kanten zeigen nach unten und versteifen ihn, oben bleibt eine glatte Fläche, auf der der
+breite Switch frei aufliegt. Unten in der Wanne hängt das Netzteil.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-12-26-netzwerkschrank-switch-boden.png" alt="Switch auf dem kopfüber eingebauten Boden" width="1200" height="445" loading="lazy" decoding="async"><figcaption><b>Abb. 2</b> · Der Switch liegt oben auf, das Netzteil hängt darunter</figcaption></figure>
+<h2 id="die-reihenfolge-im-schrank">Die Reihenfolge im Schrank</h2>
+<p>Ich habe die Geräte so sortiert, wie das Netz läuft: oben der Router, darunter der Switch, dann
+die beiden Raspberry Pi, ganz unten die Festplatte. Das Schwerste gehört nach unten.</p>
+<div class="bl-tabelle"><table><thead><tr><th>Platz</th><th>Teil</th><th>Darauf</th></tr></thead><tbody><tr><td>HE 12</td><td>Blindpanel 1 HE</td><td></td></tr><tr><td>HE 11</td><td>Wabenboden, 170 mm tief</td><td>Router, Streaming-Box</td></tr><tr><td>HE 10</td><td>offen</td><td>Luft und Kabel</td></tr><tr><td>HE 8–9</td><td>Switch-Boden, 210 mm, kopfüber</td><td>Switch, darunter Netzteil</td></tr><tr><td>HE 7</td><td>Blindpanel 1 HE</td><td></td></tr><tr><td>HE 6</td><td>Boden, 150 mm</td><td>zwei Raspberry Pi</td></tr><tr><td>HE 2–5</td><td>zwei Blindpanels 2 HE</td><td></td></tr><tr><td>HE 1</td><td>Platten-Boden, 210 mm</td><td>3,5-Zoll-Platte im Dock, SSD</td></tr></tbody></table></div>
+<p>Über dem Switch bleibt eine Höheneinheit offen. Er hat keinen Lüfter und braucht die Luft.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-12-26-netzwerkschrank-schrank.png" alt="Der Schrank schräg von vorn" width="574" height="925" loading="lazy" decoding="async"><figcaption><b>Abb. 3</b> · Der Schrank mit allen Teilen, die Steckdosenleiste hängt außen</figcaption></figure>
+<h2 id="die-masse-zum-nachbauen">Die Maße zum Nachbauen</h2>
+<p>Alle Böden folgen demselben Schema. Wer sie nachzeichnet, braucht diese Werte:</p>
+<div class="bl-tabelle"><table><thead><tr><th>Maß</th><th>Wert</th></tr></thead><tbody><tr><td>Breite über die Ohren</td><td>250 mm (normgerecht wären 254 mm, mein Druckbett hat 256 mm)</td></tr><tr><td>Höhe der Ohren</td><td>43,6 mm (1 HE mit etwas Luft)</td></tr><tr><td>Dicke der Ohren</td><td>12 mm</td></tr><tr><td>Lochabstand links–rechts</td><td>236,5 mm</td></tr><tr><td>Löcher je Ohr</td><td>drei, bei 6,35 / 22,2 / 38,1 mm über der Unterkante der HE</td></tr><tr><td>Lochdurchmesser</td><td>7 mm für M6, Senkung 13 mm</td></tr><tr><td>Breite der Wanne</td><td>216 mm</td></tr><tr><td>Bodendicke</td><td>4 mm</td></tr><tr><td>Seitenwände</td><td>6 mm dick, vorn volle Höhe, nach hinten abfallend</td></tr></tbody></table></div>
+<p>In den Boden gehört ein Raster aus Schlitzen, 4 × 18 mm groß. Sie lüften und nehmen Klettband
+auf, mit dem ich die Geräte festzurre. Befestigt wird mit M6-Käfigmuttern und Schrauben M6 × 20.</p>
+<p>Die Blindpanels sind 2 mm dicke Platten mit zwei Rippen auf der Rückseite, 43,6 mm hoch für eine
+Höheneinheit und 88 mm für zwei.</p>
+<figure class="media bl-bild"><img src="../bilder/2026-12-26-netzwerkschrank-druckteile.png" alt="Alle Druckteile einzeln" width="1200" height="640" loading="lazy" decoding="async"><figcaption><b>Abb. 4</b> · Die sechs Druckteile mit Filamentverbrauch in PETG</figcaption></figure>
+<h2 id="vorher-nachmessen">Vorher nachmessen</h2>
+<p>Zwei Maße haben meinen ersten Entwurf gekippt:</p>
+<ol><li><strong>Die Tiefe hinter den Schienen.</strong> Bei mir sind es 203 mm von der Hinterkante der Schiene bis zur Rückwand. Mein erster Switch-Boden war 230 mm tief und wäre angestoßen. Jetzt endet er 198 mm hinter der Schiene.</li><li><strong>Der Platz für den Stromstecker.</strong> Der Switch ist 185 mm tief, dahinter bleiben 18 mm. Ein gerader Stecker passt da nicht, es braucht einen Winkelstecker.</li></ol>
+<p>Die Schienen ließen sich nach vorn versetzen, dann stößt aber die Tür an. Und noch etwas: Ein
+268 mm breites Gerät lässt sich im 309 mm breiten Schrank nicht flach drehen. Es muss hochkant
+zwischen den Schienen durch und wird erst dahinter abgelegt, bevor der Boden darüber eingebaut ist.</p>
+<h2 id="drucken-und-filament-sparen">Drucken und Filament sparen</h2>
+<p>Gedruckt wird in PETG mit 0,2 mm Schichthöhe, die Böden flach auf dem Bett, ohne Stützen. PLA habe
+ich verworfen: In einem warmen Schrank gibt es unter Dauerlast langsam nach.</p>
+<p>Bei Wänden und Füllung habe ich nachgerechnet, statt zu raten. Der Switch-Boden braucht 5 Wände
+und 40 % Füllung. Mit 3 Wänden und 20 % fiel er in der Belastungsrechnung durch. Die leichter
+beladenen Böden kommen mit 3 Wänden und 20 % aus, das spart je Boden rund 50 g.</p>
+<div class="bl-tabelle"><table><thead><tr><th>Teil</th><th>Filament</th><th>Druckzeit</th></tr></thead><tbody><tr><td>Switch-Boden</td><td>270 g</td><td>8 h 14 min</td></tr><tr><td>Platten-Boden</td><td>189 g</td><td>6 h 09 min</td></tr><tr><td>Wabenboden</td><td>134 g</td><td>5 h 06 min</td></tr><tr><td>Blindpanel 2 HE</td><td>52 g</td><td>1 h 21 min</td></tr><tr><td>Blindpanel 1 HE</td><td>29 g</td><td>49 min</td></tr></tbody></table></div>
+<h2 id="stand">Stand</h2>
+<p>Fertig gedruckt ist bisher der Boden für die Raspberry Pi. Er sitzt zwischen den Schienen, und
+die Tür schließt. Die anderen Teile folgen. Die Tragfähigkeit ist gerechnet, nicht ausprobiert:
+für den Switch-Boden mit 3 kg, für den Platten-Boden mit 1,5 kg. Schrauben und Schienen sind in
+der Rechnung nicht enthalten. Wer nachbaut, sollte die Böden erst von Hand belasten, bevor Geräte
+darauf stehen.</p>
+<p>Wie das Labor aufgebaut ist, steht im Beitrag <a href="../2026-10-11-homelab/">zum Heimlabor</a>.</p>
+            </div>
+        </div>
+    </article>
+
+    <nav class="bl-blaettern" aria-label="Weitere Beiträge"><a class="bl-blatt bl-aelter" href="../2026-12-24-rex-neues-gehirn/"><span>← älter</span>Rex bekommt ein besseres Gedächtnis und weiß, wie sein Gehirn heißt</a><span class="bl-blatt bl-leer"></span></nav>
+
+    <div class="foot">
+        <a href="https://split.clarkie.de/" rel="noopener">split.clarkie.de</a> ·
+        <a href="https://clarkie.de/">Startseite</a> · &copy; <span data-year></span> Clarkie ·
+        <a href="https://clarkie.de/datenschutz/">Datenschutz</a> · <a href="https://clarkie.de/impressum/">Impressum</a>
+    </div>
+</div>
+<script src="../../assets/site.js?v=20261221a"></script>
+</body>
+</html>
